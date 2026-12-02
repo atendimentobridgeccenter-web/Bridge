@@ -5,6 +5,7 @@ import {
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 import { ACCENT, BG_CARD, BG_CARD2, BG_INPUT, BG_PAGE, BORDER, INK_FAINT, INK_MUTE, INK_SUB } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
 
 // ── Types ─────────────────────────────────────────────────────
 
@@ -47,7 +48,7 @@ function appliesToLabel(a: string) {
 }
 
 function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString('pt-BR')
+  return new Date(iso).toLocaleDateString('pt-BR', { timeZone: TZ })
 }
 
 // ── Page ──────────────────────────────────────────────────────

@@ -10,6 +10,7 @@ import type { User } from '@supabase/supabase-js'
 import { cn } from '@/lib/cn'
 import { STAGES } from '@/lib/stageConfig'
 import { BG_PAGE, BG_CARD, BORDER, SHADOW_CARD, ACCENT_GRADIENT } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
 
 // ── Types ──────────────────────────────────────────────────────
 
@@ -46,7 +47,7 @@ function fmtBRL(v: number) {
 }
 
 function fmtDateShort(iso: string) {
-  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(new Date(iso))
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: 'short' }).format(new Date(iso))
 }
 
 function timeAgo(iso: string) {
@@ -328,7 +329,7 @@ export default function AdminHome() {
     return [...leadItems, ...histItems].sort((a, b) => b.ts - a.ts).slice(0, 12)
   }, [leads, history])
 
-  const today = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+  const today = new Date().toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' })
 
   function refresh() {
     qc.invalidateQueries({ queryKey: ['dashboard-360'] })

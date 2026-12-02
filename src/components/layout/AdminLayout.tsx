@@ -450,9 +450,12 @@ function Topbar({ user }: { user: SupabaseUser | null }) {
 export default function AdminLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  // Única rota de tela cheia: o editor de formulário tem canvas próprio e
-  // gerencia a própria altura.
-  const fullBleed = pathname.endsWith('/edit')
+  // Rotas de tela cheia: gerenciam a própria largura e altura.
+  //  - o editor de formulário tem canvas próprio;
+  //  - o Pipeline (OS-027) é um quadro largo: dentro do max-w-7xl cabiam só
+  //    quatro das oito colunas em qualquer monitor, e a altura precisa ser a da
+  //    tela para a barra de rolagem horizontal ficar sempre à vista.
+  const fullBleed = pathname.endsWith('/edit') || pathname === '/admin/pipeline'
   const [ready, setReady] = useState(false)
   const [user,  setUser]  = useState<SupabaseUser | null>(null)
 

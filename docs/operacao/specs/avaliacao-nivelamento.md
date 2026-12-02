@@ -21,7 +21,11 @@
 type JlptLevel = 'N5' | 'N4' | 'N3' | 'N2' | 'N1'
 
 interface AssessmentOption   { id: string; label: string; points: number }   // points ≥ 0
-interface AssessmentQuestion { id: string; title: string; options: AssessmentOption[] }
+interface AssessmentQuestion {
+  id: string; title: string; options: AssessmentOption[]
+  instruction?:     string    // texto simples, mostrado ao aluno ANTES do enunciado (OS-025)
+  showInstruction?: boolean   // padrão false (ausente = desligada); desligar não apaga o texto
+}
 interface AssessmentBand     { minScore: number; level: JlptLevel }           // faixa vale de minScore até o próximo minScore - 1
 
 interface AssessmentConfig {

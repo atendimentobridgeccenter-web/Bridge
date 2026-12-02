@@ -9,6 +9,7 @@ import type {
 } from './FormBuilder'
 import { uid, isNodeAfterPayment } from './formConstants'
 import { bandUpperLimits, setBandUpper } from '@/lib/assessment'
+import { LARANJA_ACAO, BORDA_CONTROLE } from '@/lib/theme'
 
 const JLPT_LEVELS: JlptLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1']
 
@@ -17,6 +18,47 @@ const inputCls = 'w-full px-3.5 py-2.5 rounded-lg text-[13px] text-ink placehold
 const inputSty = { background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)' }
 const focusColor = 'rgba(232,82,26,0.45)'
 const blurColor  = 'rgba(255,255,255,0.08)'
+
+/**
+ * Interruptor de linha inteira (OS-025). Local e não exportado: o arquivo
+ * continua exportando só o componente, pela regra de fast refresh do cabeçalho.
+ *
+ * Existe porque o interruptor de "Mostrar o nível ao aluno" tem hexadecimal
+ * fixo; este usa só tokens do design system. A linha toda é o alvo do clique
+ * (mínimo 42px), e `role="switch"` + `aria-checked` dizem o estado a quem usa
+ * leitor de tela — a cor sozinha não conta.
+ */
+function Interruptor({ ligado, onChange, rotulo, ajuda }: {
+  ligado:   boolean
+  onChange: (ligado: boolean) => void
+  rotulo:   string
+  ajuda:    string
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={ligado}
+      onClick={() => onChange(!ligado)}
+      className="flex items-center justify-between gap-3 w-full min-h-[42px] text-left rounded-lg"
+    >
+      <span className="flex flex-col">
+        <span className="text-[13px] font-semibold text-ink">{rotulo}</span>
+        <span className="text-[13px] text-ink-mute">{ajuda}</span>
+      </span>
+      <span
+        aria-hidden="true"
+        className="relative rounded-full transition-all duration-200 shrink-0"
+        style={{ width: 36, height: 20, background: ligado ? LARANJA_ACAO : BORDA_CONTROLE }}
+      >
+        <span
+          className="absolute top-0.5 left-0.5 rounded-full bg-white transition-transform duration-200"
+          style={{ width: 16, height: 16, transform: ligado ? 'translateX(16px)' : 'none' }}
+        />
+      </span>
+    </button>
+  )
+}
 
 export default function AssessmentEditor({
   node, nodes, onUpdate,
@@ -216,6 +258,31 @@ export default function AssessmentEditor({
                 className="p-1 rounded text-ink-faint hover:text-red-400 transition-colors shrink-0">
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
+            </div>
+
+            {/* Instrução da questão (OS-025): vem antes do enunciado para o aluno */}
+            <div className="flex flex-col gap-2 pl-7">
+              <Interruptor
+                ligado={!!q.showInstruction}
+                onChange={ligado => updateQuestion(q.id, { showInstruction: ligado })}
+                rotulo="Instrução"
+                ajuda={q.showInstruction
+                  ? 'O aluno lê antes da pergunta'
+                  : 'Desligada: o aluno não vê, e o texto fica guardado'}
+              />
+              {q.showInstruction && (
+                <textarea
+                  value={q.instruction ?? ''}
+                  onChange={e => updateQuestion(q.id, { instruction: e.target.value })}
+                  aria-label={`Instrução da questão ${qi + 1}`}
+                  placeholder="Ex.: Escolha a frase que completa o diálogo"
+                  rows={3}
+                  className={inputCls + ' resize-y'}
+                  style={inputSty}
+                  onFocus={e => { e.currentTarget.style.borderColor = focusColor }}
+                  onBlur={e  => { e.currentTarget.style.borderColor = blurColor }}
+                />
+              )}
             </div>
 
             {q.options.length === 0 && (

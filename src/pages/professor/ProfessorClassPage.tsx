@@ -14,6 +14,7 @@ import {
 import type { Grade } from '@/hooks/useGrades'
 import { useMyTeacherProfile } from '@/hooks/useTeacherPortal'
 import { BG_CARD2, BG_CARD, BG_INPUT, BORDER2, BORDER, ACCENT } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
 
 const STATUS: Record<string, { label: string; color: string }> = {
   rascunho:  { label: 'Rascunho',  color: '#FDBA74' },
@@ -34,7 +35,7 @@ function blurBorder(e: React.FocusEvent<HTMLElement>) {
 
 function fmtShort(iso: string | null): string {
   if (!iso) return '—'
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+  return new Date(iso).toLocaleDateString('pt-BR', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 // ── Lançamento de nota ────────────────────────────────────────

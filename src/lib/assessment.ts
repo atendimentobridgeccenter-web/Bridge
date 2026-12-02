@@ -17,12 +17,15 @@
 //  6. setBandUpper     — (OS-024) edição do modo "Por faixa": muda o minScore
 //     da faixa SEGUINTE a partir do limite de cima digitado na faixa atual.
 //     O formato salvo (AssessmentBand[] = { minScore, level }) não muda.
+//  7. visibleInstruction — (OS-025) a instrução que o aluno deve ver numa
+//     questão, ou null. Fica aqui (e não dentro do runner) para a regra de
+//     "ligada + com texto" ter um só lugar e poder ser testada sem React.
 //
 // O recálculo definitivo do nível fica no servidor (OS-010, trigger
 // create_student_draft_from_lead) — este módulo só serve para exibição no
 // navegador e para popular as 3 chaves antes de enviar.
 
-import type { AssessmentConfig, AssessmentBand, JlptLevel, FormNode } from '@/components/form-builder/FormBuilder'
+import type { AssessmentConfig, AssessmentBand, AssessmentQuestion, JlptLevel, FormNode } from '@/components/form-builder/FormBuilder'
 
 export interface AssessmentScoreResult {
   /** Nível resolvido pela faixa, ou null se não houver faixa correspondente/configurada. */
@@ -102,6 +105,23 @@ export function setBandUpper(bands: AssessmentBand[], idx: number, upper: number
   const nextIdx = idx + 1
   if (nextIdx >= bands.length) return bands
   return bands.map((b, i) => i === nextIdx ? { ...b, minScore: upper + 1 } : b)
+}
+
+/**
+ * Instrução que o aluno deve ver nesta questão, ou null.
+ *
+ * Só aparece quando o interruptor está ligado E há texto de verdade: instrução
+ * ligada mas vazia (ou só espaços) não pode ocupar espaço no formulário.
+ * `showInstruction` ausente — o caso de todo formulário criado antes da OS-025 —
+ * conta como desligada.
+ */
+export function visibleInstruction(
+  question: Pick<AssessmentQuestion, 'instruction' | 'showInstruction'>,
+): string | null {
+  if (!question.showInstruction) return null
+  const text = question.instruction
+  if (typeof text !== 'string' || text.trim() === '') return null
+  return text
 }
 
 /**

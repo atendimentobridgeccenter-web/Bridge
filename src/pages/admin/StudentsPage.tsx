@@ -17,6 +17,7 @@ import type {
 } from '@/hooks/useStudents'
 import { useClasses, formatSchedule } from '@/hooks/useClasses'
 import { BG_CARD, BG_CARD2, BG_INPUT, BG_PAGE, BORDER, BORDER2, DANGER, INK_FAINT, INK_MUTE, INK_SUB } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
 
 // ── Config ────────────────────────────────────────────────────
 
@@ -64,7 +65,7 @@ const CANCEL_COLORS: Record<CancelReason, string> = {
 
 function fmtDate(iso: string | null) {
   if (!iso) return '—'
-  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(iso))
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(iso))
 }
 
 function fmtCurrency(v: number | null) {

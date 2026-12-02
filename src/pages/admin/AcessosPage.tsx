@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/cn'
 import { supabase } from '@/lib/supabase'
 import { BG_CARD, BG_CARD2, BG_PAGE, BORDER, INK_FAINT, INK_MUTE, INK_SUB } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
 
 // ── Types ─────────────────────────────────────────────────────
 
@@ -27,7 +28,7 @@ interface ProductRow {
 // ── Helpers ───────────────────────────────────────────────────
 
 function fmtDate(iso: string) {
-  return new Intl.DateTimeFormat('pt-BR', {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: TZ,
     day: '2-digit', month: 'short', year: 'numeric',
   }).format(new Date(iso))
 }

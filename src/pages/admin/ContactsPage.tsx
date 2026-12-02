@@ -18,13 +18,14 @@ import type { Stage } from '@/lib/stageConfig'
 import StageSelector from '@/components/StageSelector'
 import type { Lead } from '@/lib/types'
 import { BG_CARD, BG_CARD2, BG_DROP, BG_PAGE, BORDER } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
 
 const CONTACTS_PER_PAGE = 50
 
 // ── Helpers ───────────────────────────────────────────────────
 
 function fmtDateShort(iso: string) {
-  return new Intl.DateTimeFormat('pt-BR', {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: TZ,
     day: '2-digit', month: 'short', year: 'numeric',
   }).format(new Date(iso))
 }

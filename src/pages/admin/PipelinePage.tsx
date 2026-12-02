@@ -1,24 +1,38 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { useState, useMemo, useRef, useEffect, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   Search, X, RefreshCw, CheckCircle2, XCircle,
-  GraduationCap, CreditCard, Clock, Package, ChevronDown,
-  Edit2, Trash2, AlertTriangle, Loader2,
+  GraduationCap, CreditCard, Clock,
+  Edit2, Trash2, AlertTriangle, Loader2, ChevronLeft, ChevronRight, Layers, CalendarDays,
 } from 'lucide-react'
+import {
+  DndContext, DragOverlay, PointerSensor, pointerWithin,
+  useSensor, useSensors, useDraggable, useDroppable, type DragEndEvent,
+} from '@dnd-kit/core'
+import { toast } from 'sonner'
 import { cn } from '@/lib/cn'
 import { contactKey } from '@/lib/contactKey'
 import { useLeads, useProductsForFilter, useDeleteLead } from '@/hooks/useLeads'
-import { useContactStagesBatch } from '@/hooks/useContactStage'
-import { STAGES } from '@/lib/stageConfig'
+import { useContactStagesBatch, useUpdateContactStage, type ContactStageRow } from '@/hooks/useContactStage'
+import { STAGES, stageOf, type Stage, type StageDef } from '@/lib/stageConfig'
+import { groupLeadsByContact, type ContactGroup, type StageLookup } from '@/lib/customer'
+import {
+  filterGroups, formatCardDate, limitToReveal, stageOfKey, datePreset, distinctValues,
+  EMPTY_FILTERS, NONE_VALUE, type PipelineFilters,
+} from '@/lib/pipeline'
+import FiltrosAvancados, { type FilterField, type FilterOption } from '@/components/pipeline/FiltrosAvancados'
 import type { Lead } from '@/lib/types'
 import type { FormNode } from '@/components/form-builder/FormBuilder'
-import { BG_CARD, BG_DROP, BG_INPUT, BG_PAGE, BORDER } from '@/lib/theme'
+import Botao from '@/components/ui/Botao'
+import Etiqueta from '@/components/ui/Etiqueta'
+import { BG_CARD, BG_INPUT, BG_PAGE, BORDER, ERRO, LARANJA_ACAO, SOMBRA_FLUTUA } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
 
 // ── Helpers ───────────────────────────────────────────────────
 
 function fmtDateShort(iso: string) {
-  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(iso))
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(iso))
 }
 
 function timeAgo(iso: string) {
@@ -58,52 +72,6 @@ const PRODUCT_COLORS = [
 function productColor(name: string | null | undefined) {
   if (!name) return PRODUCT_COLORS[0]
   return PRODUCT_COLORS[name.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % PRODUCT_COLORS.length]
-}
-
-// ── Product select ────────────────────────────────────────────
-
-function SelectFilter({ value, onChange, placeholder, options }: {
-  value: string; onChange: (v: string) => void
-  placeholder: string; options: { value: string; label: string }[]
-}) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    function outside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', outside)
-    return () => document.removeEventListener('mousedown', outside)
-  }, [open])
-
-  const selected = options.find(o => o.value === value)
-  return (
-    <div ref={ref} className="relative">
-      <button onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] transition-all whitespace-nowrap"
-        style={{ background: BG_CARD, border: `1px solid ${open ? 'rgba(232,82,26,0.4)' : BORDER}`, color: selected ? '#EDEDED' : 'rgba(var(--tint), 0.35)' }}>
-        <Package className="w-3.5 h-3.5 shrink-0 text-ink-faint" />
-        <span className="truncate max-w-[160px]">{selected?.label ?? placeholder}</span>
-        {value
-          ? <button onClick={e => { e.stopPropagation(); onChange('') }} className="ml-auto shrink-0 text-ink-faint hover:text-ink-sub transition-colors"><X className="w-3 h-3" /></button>
-          : <ChevronDown className="w-3.5 h-3.5 ml-auto shrink-0 text-ink-faint" />}
-      </button>
-      {open && (
-        <div className="absolute top-full left-0 mt-1.5 rounded-xl z-50 py-1.5 min-w-[200px]"
-          style={{ background: BG_DROP, border: `1px solid ${BORDER}`, boxShadow: '0 20px 48px rgba(0,0,0,0.55)' }}>
-          {options.map(opt => (
-            <button key={opt.value} onClick={() => { onChange(opt.value); setOpen(false) }}
-              className={cn('w-full flex items-center px-4 py-2 text-[12px] text-left transition-colors',
-                opt.value === value ? 'text-[#F0643A]' : 'text-ink-sub hover:text-ink hover:bg-tint/4')}>
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
 }
 
 // ── Payment badge ─────────────────────────────────────────────
@@ -180,180 +148,441 @@ function DeleteConfirm({ lead, onClose }: { lead: Lead; onClose: () => void }) {
 
 // ── Pipeline card ─────────────────────────────────────────────
 
-function PipelineCard({ lead, onView, onEdit, onDelete }: {
-  lead: Lead; onView: () => void; onEdit: () => void; onDelete: () => void
+/** Um cartão por PESSOA (OS-028): o estágio é da pessoa, não da inscrição. */
+function CardBody({ group, stage, onMove, onEdit, onDelete, dragging }: {
+  group:     ContactGroup
+  stage:     string
+  onMove?:   (to: Stage) => void
+  onEdit?:   () => void
+  onDelete?: () => void
+  dragging?: boolean
 }) {
+  const lead        = group.primary
   const name        = displayName(lead)
   const studentName = displayStudentName(lead)
   const color       = productColor(lead.product_name)
+  const extra       = group.leads.length - 1
+  const lastTitle   = `Cadastro mais recente: ${formatCardDate(group.lastCreatedAt)} (${timeAgo(group.lastCreatedAt)})`
 
   return (
     <div
-      className="rounded-xl p-3.5 flex flex-col gap-2.5 cursor-pointer group transition-all"
-      style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}
-      onClick={onView}
-      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(var(--tint), 0.12)' }}
-      onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = BORDER }}
+      className="rounded-xl p-3.5 flex flex-col gap-2.5 group transition-all"
+      style={{
+        background: BG_CARD,
+        border: `1px solid ${dragging ? LARANJA_ACAO : BORDER}`,
+        boxShadow: dragging ? SOMBRA_FLUTUA : undefined,
+      }}
     >
       <div className="flex items-start gap-2.5">
-        <div className="w-7 h-7 rounded-md flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5"
+        <div className="w-7 h-7 rounded-md flex items-center justify-center text-[13px] font-bold shrink-0 mt-0.5"
           style={{ background: 'rgba(232,82,26,0.1)', color: '#E8521A' }}>
           {(name || lead.email || '?')[0]?.toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-semibold text-ink truncate leading-tight">
+          <p className="text-[13px] font-semibold text-ink truncate leading-tight">
             {name || <span className="text-ink-mute font-normal">Sem nome</span>}
           </p>
           {studentName && (
-            <p className="flex items-center gap-1 text-[10px] text-ink-mute truncate mt-0.5">
-              <GraduationCap className="w-2.5 h-2.5 shrink-0" />
+            <p className="flex items-center gap-1 text-[13px] text-ink-mute truncate mt-0.5">
+              <GraduationCap className="w-3.5 h-3.5 shrink-0" />
               {studentName}
             </p>
           )}
         </div>
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all shrink-0">
-          <button onClick={e => { e.stopPropagation(); onEdit() }}
-            className="p-1 rounded text-ink-faint hover:text-[#93C5FD] hover:bg-blue-500/10 transition-colors">
-            <Edit2 className="w-3 h-3" />
-          </button>
-          <button onClick={e => { e.stopPropagation(); onDelete() }}
-            className="p-1 rounded text-ink-faint hover:text-red-400 hover:bg-red-500/10 transition-colors">
-            <Trash2 className="w-3 h-3" />
-          </button>
-        </div>
+        {(onEdit || onDelete) && (
+          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all shrink-0">
+            {onEdit && (
+              <button aria-label="Abrir lead" onClick={e => { e.stopPropagation(); onEdit() }}
+                onPointerDown={e => e.stopPropagation()}
+                className="p-1.5 rounded text-ink-faint hover:text-[#93C5FD] hover:bg-blue-500/10 transition-colors">
+                <Edit2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {onDelete && (
+              <button aria-label="Excluir lead" onClick={e => { e.stopPropagation(); onDelete() }}
+                onPointerDown={e => e.stopPropagation()}
+                className="p-1.5 rounded text-ink-faint hover:text-red-400 hover:bg-red-500/10 transition-colors">
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {lead.product_name && (
-        <span className="inline-flex items-center self-start px-2 py-0.5 rounded text-[10px] font-semibold"
-          style={{ background: color.bg, color: color.text, border: `1px solid ${color.border}` }}>
-          {lead.product_name}
-        </span>
-      )}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {lead.product_name && (
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[13px] font-semibold"
+            style={{ background: color.bg, color: color.text, border: `1px solid ${color.border}` }}>
+            {lead.product_name}
+          </span>
+        )}
+        {extra > 0 && (
+          <Etiqueta variante="info" icone={Layers}>{group.leads.length} inscrições</Etiqueta>
+        )}
+      </div>
 
-      <div className="flex items-center justify-between mt-0.5">
-        <span className="inline-flex items-center gap-1 text-[10px] font-medium"
-          style={lead.qualified ? { color: '#34D399' } : { color: '#F87171' }}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1 text-[13px] font-medium"
+          style={lead.qualified ? { color: '#34D399' } : { color: ERRO }}>
           {lead.qualified
-            ? <><CheckCircle2 className="w-2.5 h-2.5" />Qualificado</>
-            : <><XCircle      className="w-2.5 h-2.5" />Desqualificado</>}
+            ? <><CheckCircle2 className="w-3.5 h-3.5" />Qualificado</>
+            : <><XCircle      className="w-3.5 h-3.5" />Desqualificado</>}
         </span>
-        <span className="text-[10px] text-ink-faint">{timeAgo(lead.created_at)}</span>
+        <span className="inline-flex items-center gap-1 text-[13px] text-ink-mute tabular-nums" title={lastTitle}
+          data-cadastro>
+          <CalendarDays className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          {formatCardDate(group.firstCreatedAt)}
+        </span>
       </div>
       <PaymentBadge status={lead.payment_status} paidAt={lead.paid_at} />
 
       {lead.email && (
-        <p className="text-[10px] text-ink-faint truncate">{lead.email}</p>
+        <p className="text-[13px] text-ink-faint truncate">{lead.email}</p>
       )}
+
+      {onMove && (
+        <select
+          aria-label={`Mudar o estágio de ${name || lead.email || 'lead'}`}
+          value={stage}
+          onChange={e => onMove(e.target.value as Stage)}
+          onClick={e => e.stopPropagation()}
+          onPointerDown={e => e.stopPropagation()}
+          onKeyDown={e => e.stopPropagation()}
+          className="w-full rounded-lg px-2.5 text-[13px] text-ink cursor-pointer"
+          style={{ height: 42, background: BG_INPUT, border: `1px solid ${BORDER}` }}
+        >
+          {STAGES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+        </select>
+      )}
+    </div>
+  )
+}
+
+function PipelineCard({ group, stage, onView, onEdit, onDelete, onMove }: {
+  group:    ContactGroup
+  stage:    string
+  onView:   () => void
+  onEdit:   () => void
+  onDelete?: () => void
+  onMove:   (to: Stage) => void
+}) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: group.key })
+
+  return (
+    <div
+      ref={setNodeRef}
+      {...attributes}
+      {...listeners}
+      aria-roledescription="cartão"
+      aria-describedby={undefined}
+      data-card-key={group.key}
+      onClick={onView}
+      onKeyDown={e => { if (e.target === e.currentTarget && e.key === 'Enter') onView() }}
+      className="cursor-grab active:cursor-grabbing touch-manipulation rounded-xl outline-none focus-visible:ring-2"
+      style={{ opacity: isDragging ? 0.35 : 1 }}
+    >
+      <CardBody group={group} stage={stage} onMove={onMove} onEdit={onEdit} onDelete={onDelete} />
     </div>
   )
 }
 
 // ── Pipeline view ─────────────────────────────────────────────
 
-function PipelineView({ leads, stagesMap, onView, onEdit, onDelete }: {
-  leads:     Lead[]
-  stagesMap: Record<string, { stage: string } | undefined>
+/** Cartões por coluna, e quantos cada "Carregar mais" acrescenta (OS-027). */
+const COLUMN_PAGE  = 20
+const COLUMN_WIDTH = 280
+const COLUMN_GAP   = 16
+
+function StageColumn({ stage, total, children, isEmpty }: {
+  stage:    StageDef
+  total:    number
+  children: ReactNode
+  isEmpty:  boolean
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: stage.value })
+  return (
+    <div className="flex flex-col gap-3 shrink-0 min-h-0" style={{ width: COLUMN_WIDTH }} data-stage={stage.value}>
+      <div className="flex items-center gap-2 px-1 shrink-0">
+        <span className="w-2 h-2 rounded-full shrink-0" style={{ background: stage.color }} />
+        <span className="text-[13px] font-semibold" style={{ color: stage.color }}>{stage.label}</span>
+        {/* O número é o total da coluna, não o que está visível */}
+        <span className="ml-auto text-[13px] text-ink-faint tabular-nums">{total}</span>
+      </div>
+      <div
+        ref={setNodeRef}
+        className="flex flex-col gap-2.5 flex-1 min-h-0 overflow-y-auto pr-1 rounded-xl transition-colors"
+        style={isOver ? { background: stage.bg, outline: `2px dashed ${stage.color}`, outlineOffset: -2 } : undefined}
+      >
+        {isEmpty ? (
+          <div className="rounded-xl py-8 flex items-center justify-center"
+            style={{ border: `1px dashed rgba(var(--tint), 0.06)` }}>
+            <p className="text-[13px] text-ink-faint">Nenhum lead</p>
+          </div>
+        ) : children}
+      </div>
+    </div>
+  )
+}
+
+function PipelineView({ groups, stagesMap, resetKey, onView, onEdit, onDelete, onMove }: {
+  groups:    ContactGroup[]
+  stagesMap: StageLookup
+  /** Muda quando a busca ou um filtro muda: cada coluna volta a mostrar 20. */
+  resetKey:  string
   onView:    (lead: Lead) => void
   onEdit:    (lead: Lead) => void
   onDelete:  (lead: Lead) => void
+  /** Move a pessoa para outro estágio. Devolve a promessa da gravação. */
+  onMove:    (group: ContactGroup, to: Stage) => Promise<boolean>
 }) {
   const columns = useMemo(() => {
     return STAGES.map(s => ({
-      stage: s,
-      leads: leads.filter(l => (stagesMap[contactKey(l)]?.stage ?? 'novo') === s.value),
+      stage:  s,
+      groups: groups.filter(g => stageOfKey(stagesMap, g.key) === s.value),
     }))
-  }, [leads, stagesMap])
+  }, [groups, stagesMap])
 
+  // Quantos cartões cada coluna mostra. Fica por coluna e é ampliado quando um
+  // cartão é movido para uma coluna longa, para ele não sumir atrás do "Carregar mais".
+  const [shown, setShown] = useState<Record<string, number>>({})
+  useEffect(() => { setShown({}) }, [resetKey])
+
+  // Setas ‹ › só aparecem quando há mais quadro para aquele lado.
+  const scroller = useRef<HTMLDivElement>(null)
+  const [canLeft,  setCanLeft]  = useState(false)
+  const [canRight, setCanRight] = useState(false)
+
+  useEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    const update = () => {
+      setCanLeft(el.scrollLeft > 4)
+      setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4)
+    }
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    return () => { el.removeEventListener('scroll', update); observer.disconnect() }
+  }, [])
+
+  function scrollByColumn(direction: -1 | 1) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    scroller.current?.scrollBy({
+      left: direction * (COLUMN_WIDTH + COLUMN_GAP),
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    })
+  }
+
+  // Mover: arrastando ou pela lista no cartão. As duas vias passam por aqui.
+  function move(group: ContactGroup, to: Stage) {
+    if (stageOfKey(stagesMap, group.key) === to) return
+    // Posição que o cartão terá na coluna de destino (a ordem é a de `groups`).
+    let index = 0
+    for (const g of groups) {
+      if (g.key === group.key) break
+      if (stageOfKey(stagesMap, g.key) === to) index++
+    }
+    setShown(prev => ({ ...prev, [to]: limitToReveal(prev[to] ?? COLUMN_PAGE, index) }))
+    void onMove(group, to)
+  }
+
+  // Arrastar: só começa depois de 6px, para o clique no cartão continuar abrindo o lead.
+  // Sem sensor de teclado de propósito: o arrasto do dnd-kit por teclado anda 25px
+  // por seta e não alcança outra coluna. Quem usa teclado muda o estágio pela lista
+  // do cartão, que é a segunda via de movimento.
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+  )
+  const [activeKey, setActiveKey] = useState<string | null>(null)
+  const activeGroup = activeKey ? groups.find(g => g.key === activeKey) ?? null : null
+
+  function onDragEnd(event: DragEndEvent) {
+    setActiveKey(null)
+    const to = event.over?.id
+    const group = groups.find(g => g.key === event.active.id)
+    if (!group || typeof to !== 'string' || !STAGES.some(s => s.value === to)) return
+    move(group, to as Stage)
+  }
+
+  // O quadro ocupa a altura que a página lhe dá (flex-1 + min-h-0) e cada coluna
+  // rola por dentro. Antes a altura era a da coluna mais alta e a página inteira
+  // rolava: a barra horizontal ficava no fim da página, longe da vista.
   return (
-    <div className="flex gap-4 overflow-x-auto pb-4" style={{ minHeight: 400 }}>
-      {columns.map(({ stage, leads: colLeads }) => (
-        <div key={stage.value} className="flex flex-col gap-3 shrink-0" style={{ width: 280 }}>
-          <div className="flex items-center gap-2 px-1">
-            <span className="w-2 h-2 rounded-full shrink-0" style={{ background: stage.color }} />
-            <span className="text-[12px] font-semibold" style={{ color: stage.color }}>{stage.label}</span>
-            <span className="ml-auto text-[11px] text-ink-faint tabular-nums">{colLeads.length}</span>
-          </div>
-          <div className="flex flex-col gap-2.5">
-            {colLeads.length === 0 ? (
-              <div className="rounded-xl py-8 flex items-center justify-center"
-                style={{ border: `1px dashed rgba(var(--tint), 0.06)` }}>
-                <p className="text-[11px] text-ink-faint">Nenhum lead</p>
-              </div>
-            ) : (
-              colLeads.map(lead => (
-                <PipelineCard
-                  key={lead.id}
-                  lead={lead}
-                  onView={() => onView(lead)}
-                  onEdit={() => onEdit(lead)}
-                  onDelete={() => onDelete(lead)}
-                />
-              ))
-            )}
-          </div>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={pointerWithin}
+      onDragStart={e => setActiveKey(String(e.active.id))}
+      onDragEnd={onDragEnd}
+      onDragCancel={() => setActiveKey(null)}
+    >
+      <div className="relative flex-1 min-h-0">
+        <div ref={scroller} className="flex overflow-x-auto h-full pb-2" style={{ gap: COLUMN_GAP }}>
+          {columns.map(({ stage, groups: colGroups }) => {
+            const limit   = shown[stage.value] ?? COLUMN_PAGE
+            const visible = colGroups.slice(0, limit)
+            const remaining = colGroups.length - visible.length
+            return (
+              <StageColumn key={stage.value} stage={stage} total={colGroups.length} isEmpty={colGroups.length === 0}>
+                {visible.map(group => (
+                  <PipelineCard
+                    key={group.key}
+                    group={group}
+                    stage={stage.value}
+                    onView={() => onView(group.primary)}
+                    onEdit={() => onEdit(group.primary)}
+                    onDelete={group.leads.length === 1 ? () => onDelete(group.primary) : undefined}
+                    onMove={to => move(group, to)}
+                  />
+                ))}
+                {remaining > 0 && (
+                  <Botao
+                    className="w-full shrink-0"
+                    onClick={() => setShown(prev => ({ ...prev, [stage.value]: limit + COLUMN_PAGE }))}
+                  >
+                    Carregar mais · {remaining} {remaining === 1 ? 'restante' : 'restantes'}
+                  </Botao>
+                )}
+              </StageColumn>
+            )
+          })}
         </div>
-      ))}
-    </div>
+
+        {canLeft && (
+          <Botao
+            icone
+            aria-label="Ver colunas anteriores"
+            onClick={() => scrollByColumn(-1)}
+            className="absolute left-1 top-1/2 -translate-y-1/2 z-10"
+            style={{ boxShadow: SOMBRA_FLUTUA }}
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </Botao>
+        )}
+        {canRight && (
+          <Botao
+            icone
+            aria-label="Ver próximas colunas"
+            onClick={() => scrollByColumn(1)}
+            className="absolute right-1 top-1/2 -translate-y-1/2 z-10"
+            style={{ boxShadow: SOMBRA_FLUTUA }}
+          >
+            <ChevronRight className="w-5 h-5" />
+          </Botao>
+        )}
+      </div>
+
+      <DragOverlay dropAnimation={null}>
+        {activeGroup && (
+          <div style={{ width: COLUMN_WIDTH - 8 }}>
+            <CardBody group={activeGroup} stage={stageOfKey(stagesMap, activeGroup.key)} dragging />
+          </div>
+        )}
+      </DragOverlay>
+    </DndContext>
   )
 }
 
 // ── Page ──────────────────────────────────────────────────────
 
-type QualFilter    = 'all' | 'qualified' | 'unqualified'
-type PaymentFilter = 'all' | 'confirmed' | 'pending' | 'none'
-
 export default function PipelinePage() {
   const navigate = useNavigate()
-  const [productId,     setProductId]     = useState('')
-  const [search,        setSearch]        = useState('')
-  const [stageFilter,   setStageFilter]   = useState<string>('all')
-  const [qualFilter,    setQualFilter]    = useState<QualFilter>('all')
-  const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('all')
-  const [deleteLead,    setDeleteLead]    = useState<Lead | null>(null)
+  const [search,     setSearch]     = useState('')
+  const [filters,    setFilters]    = useState<PipelineFilters>(EMPTY_FILTERS)
+  const [deleteLead, setDeleteLead] = useState<Lead | null>(null)
   const qc = useQueryClient()
 
-  const { data: leads = [], isLoading, isFetching } = useLeads(productId || null)
+  const { data: leads = [], isLoading, isFetching } = useLeads(filters.product || null)
   const { data: products = [] } = useProductsForFilter()
 
+  // Um cartão por pessoa: o estágio é guardado por pessoa (OS-028).
   const allKeys = useMemo(() => leads.map(l => contactKey(l)), [leads])
-  const { data: stagesMap = {} } = useContactStagesBatch(allKeys)
+  const { data: stagesMap = {}, isLoading: stagesLoading, error: stagesError } = useContactStagesBatch(allKeys)
+  const updateStage = useUpdateContactStage()
 
-  const filtered = useMemo(() => {
-    let list = leads
+  const groups = useMemo(() => groupLeadsByContact(leads), [leads])
 
-    if (stageFilter !== 'all') {
-      list = list.filter(l => (stagesMap[contactKey(l)]?.stage ?? 'novo') === stageFilter)
-    }
-    if (qualFilter === 'qualified')   list = list.filter(l => l.qualified)
-    if (qualFilter === 'unqualified') list = list.filter(l => !l.qualified)
-    if (paymentFilter !== 'all') {
-      list = list.filter(l => (l.payment_status ?? 'none') === paymentFilter)
-    }
-    const q = search.toLowerCase().trim()
-    if (q) {
-      list = list.filter(l =>
-        displayName(l).toLowerCase().includes(q) ||
-        displayStudentName(l).toLowerCase().includes(q) ||
-        (l.email ?? '').toLowerCase().includes(q) ||
-        (l.phone ?? '').includes(q),
-      )
-    }
-    return list
-  }, [leads, search, stageFilter, qualFilter, paymentFilter, stagesMap])
+  const filtered = useMemo(() => filterGroups(
+    groups,
+    stagesMap,
+    { ...filters, search: search.toLowerCase().trim() },
+    l => [displayName(l), displayStudentName(l), l.email ?? '', l.phone ?? ''],
+  ), [groups, search, filters, stagesMap])
 
-  const productOptions = products.map(p => ({ value: p.id, label: p.name }))
+  // Campos do filtro avançado. Origem e campanha saem dos leads carregados; as
+  // inscrições sem o dado ganham a opção "(sem …)".
+  const fields = useMemo<FilterField[]>(() => {
+    const withNone = (list: { value: string; count: number }[], pick: (l: Lead) => string | null | undefined, none: string) => {
+      const options: FilterOption[] = list.map(o => ({ value: o.value, label: o.value, hint: String(o.count) }))
+      const missing = leads.filter(l => !(pick(l) ?? '').trim()).length
+      if (missing) options.push({ value: NONE_VALUE, label: none, hint: String(missing) })
+      return options
+    }
+    const source   = (l: Lead) => l.utm_source
+    const campaign = (l: Lead) => l.utm_campaign
+    return [
+      { key: 'product', label: 'Produto', kind: 'single', neutral: '',
+        options: [{ value: '', label: 'Todos os produtos' }, ...products.map(p => ({ value: p.id, label: p.name }))] },
+      { key: 'stages', label: 'Estágio do pipeline', kind: 'multi',
+        options: STAGES.map(s => ({ value: s.value, label: s.label })) },
+      { key: 'qualified', label: 'Qualificação', kind: 'single', neutral: 'all',
+        options: [{ value: 'all', label: 'Todos' }, { value: 'qualified', label: 'Qualificados' }, { value: 'unqualified', label: 'Desqualificados' }] },
+      { key: 'payment', label: 'Pagamento', kind: 'single', neutral: 'all',
+        options: [{ value: 'all', label: 'Todos' }, { value: 'confirmed', label: 'Pago' }, { value: 'pending', label: 'Pendente' }, { value: 'none', label: 'Sem pagamento' }] },
+      { key: 'date', label: 'Data de cadastro', kind: 'dateRange',
+        presets: [
+          { label: 'Hoje',           range: () => datePreset('today') },
+          { label: 'Últimos 7 dias',  range: () => datePreset('7d') },
+          { label: 'Últimos 30 dias', range: () => datePreset('30d') },
+        ] },
+      { key: 'sources', label: 'Origem', kind: 'multi', emptyHint: 'Nenhum lead carregado tem origem.',
+        options: withNone(distinctValues(leads, source), source, '(sem origem)') },
+      { key: 'campaigns', label: 'Campanha', kind: 'multi', emptyHint: 'Nenhum lead carregado tem campanha.',
+        options: withNone(distinctValues(leads, campaign), campaign, '(sem campanha)') },
+    ]
+  }, [leads, products])
+
+  /**
+   * Move uma pessoa de estágio. Atualiza a tela na hora e desfaz se a gravação
+   * falhar. Devolve se deu certo.
+   */
+  async function moveContact(group: ContactGroup, to: Stage): Promise<boolean> {
+    const from = stagesMap[group.key]?.stage ?? null
+    if ((from ?? 'novo') === to) return true
+
+    const snapshot = qc.getQueriesData<Record<string, ContactStageRow>>({ queryKey: ['contact-stages-batch'] })
+    qc.setQueriesData<Record<string, ContactStageRow>>({ queryKey: ['contact-stages-batch'] }, old => {
+      if (!old) return old
+      const prev = old[group.key]
+      return { ...old, [group.key]: { contact_key: group.key, note: prev?.note ?? null, updated_at: new Date().toISOString(), stage: to } }
+    })
+
+    const name = displayName(group.primary) || group.primary.email || 'Lead'
+    try {
+      await updateStage.mutateAsync({ contactKey: group.key, stage: to, previousStage: from })
+      if (to === 'fechado') toast.success(`${name} foi para Fechado e agora aparece na Central de Clientes`)
+      else toast.success(`${name} foi para ${stageOf(to).label}`)
+      return true
+    } catch {
+      for (const [key, data] of snapshot) qc.setQueryData(key, data)
+      qc.invalidateQueries({ queryKey: ['contact-stages-batch'] })
+      toast.error(`Não consegui mover ${name}. Ele voltou para ${stageOf(from).label}.`)
+      return false
+    }
+  }
 
   function refresh() {
     qc.refetchQueries({ queryKey: ['leads'] })
+    qc.refetchQueries({ queryKey: ['contact-stages-batch'] })
   }
 
   return (
     <>
-      <div className="flex flex-col min-h-full" style={{ background: BG_PAGE }}>
-        <div className="w-full px-4 py-6 flex flex-col gap-6">
+      <div className="flex flex-col h-full min-h-0 overflow-hidden" style={{ background: BG_PAGE }}>
+        <div className="w-full px-4 pt-6 pb-3 flex flex-col gap-6 flex-1 min-h-0">
 
           {/* Header */}
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start justify-between gap-4 shrink-0">
             <div>
               <h1 className="text-xl font-bold text-ink tracking-tight">Pipeline</h1>
               <p className="text-[13px] text-ink-mute mt-0.5">Leads por estágio de relacionamento</p>
@@ -368,113 +597,57 @@ export default function PipelinePage() {
             </button>
           </div>
 
-          {/* Filters */}
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl flex-1 min-w-[200px]"
-              style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-              <Search className="w-4 h-4 text-ink-faint shrink-0" />
-              <input value={search} onChange={e => setSearch(e.target.value)}
-                placeholder="Buscar por nome, e-mail…"
-                className="flex-1 bg-transparent border-0 outline-none text-[13px] text-ink placeholder:text-ink-faint" />
-              {search && (
-                <button onClick={() => setSearch('')} className="text-ink-faint hover:text-ink-sub transition-colors">
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-            <SelectFilter value={productId} onChange={setProductId}
-              placeholder="Todos os produtos" options={productOptions} />
-
-            {/* Qualified filter */}
-            <div className="flex items-center rounded-xl overflow-hidden shrink-0"
-              style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-              {([
-                { value: 'all',         label: 'Todos'           },
-                { value: 'qualified',   label: 'Qualificados'    },
-                { value: 'unqualified', label: 'Desqualificados' },
-              ] as { value: QualFilter; label: string }[]).map(opt => (
-                <button key={opt.value}
-                  onClick={() => setQualFilter(opt.value)}
-                  className="px-3 py-2 text-[12px] font-medium transition-all"
-                  style={qualFilter === opt.value
-                    ? { background: 'rgba(232,82,26,0.15)', color: '#F0643A' }
-                    : { color: 'rgba(var(--tint), 0.35)' }}>
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Payment filter */}
-            <div className="flex items-center rounded-xl overflow-hidden shrink-0"
-              style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-              {([
-                { value: 'all',       label: 'Pagamento'  },
-                { value: 'confirmed', label: 'Pago'       },
-                { value: 'pending',   label: 'Pendente'   },
-                { value: 'none',      label: 'Sem pagam.' },
-              ] as { value: PaymentFilter; label: string }[]).map(opt => (
-                <button key={opt.value}
-                  onClick={() => setPaymentFilter(opt.value)}
-                  className="px-3 py-2 text-[12px] font-medium transition-all"
-                  style={paymentFilter === opt.value
-                    ? { background: opt.value === 'confirmed' ? 'rgba(52,211,153,0.15)' : opt.value === 'pending' ? 'rgba(251,191,36,0.12)' : 'rgba(232,82,26,0.15)', color: opt.value === 'confirmed' ? '#34D399' : opt.value === 'pending' ? '#FBBF24' : '#F0643A' }
-                    : { color: 'rgba(var(--tint), 0.35)' }}>
-                  {opt.label}
-                </button>
-              ))}
+          {/* Filtros: busca + filtro avançado (todos os demais filtros moram nele) */}
+          <div className="flex flex-col gap-3 shrink-0">
+            <div className="flex items-start gap-3 flex-wrap">
+              <div className="flex items-center gap-2 px-3.5 rounded-xl flex-1 min-w-[200px]"
+                style={{ height: 42, background: BG_CARD, border: `1px solid ${BORDER}` }}>
+                <Search className="w-4 h-4 text-ink-faint shrink-0" aria-hidden="true" />
+                <input value={search} onChange={e => setSearch(e.target.value)}
+                  aria-label="Buscar leads"
+                  placeholder="Buscar por nome, e-mail…"
+                  className="flex-1 bg-transparent border-0 outline-none text-[13px] text-ink placeholder:text-ink-faint" />
+                {search && (
+                  <button onClick={() => setSearch('')} aria-label="Limpar busca"
+                    className="text-ink-faint hover:text-ink-sub transition-colors p-1">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <FiltrosAvancados
+                fields={fields}
+                value={filters}
+                onChange={setFilters}
+                empty={EMPTY_FILTERS}
+                extraActive={search ? 1 : 0}
+                onClear={() => { setFilters(EMPTY_FILTERS); setSearch('') }}
+              />
             </div>
           </div>
 
-          {/* Stage filter tabs */}
-          <div className="flex items-center gap-1 flex-wrap -mt-2">
-            <button
-              onClick={() => setStageFilter('all')}
-              className={cn('px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all',
-                stageFilter === 'all' ? 'text-ink' : 'text-ink-mute hover:text-ink-sub')}
-              style={{
-                background: stageFilter === 'all' ? 'rgba(var(--tint), 0.08)' : 'transparent',
-                border: `1px solid ${stageFilter === 'all' ? 'rgba(var(--tint), 0.15)' : 'transparent'}`,
-              }}>
-              Todos os estágios
-            </button>
-            {STAGES.map(s => {
-              const active = stageFilter === s.value
-              return (
-                <button key={s.value}
-                  onClick={() => setStageFilter(active ? 'all' : s.value)}
-                  className="px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all"
-                  style={{
-                    background: active ? s.bg    : 'transparent',
-                    color:      active ? s.color : 'rgba(var(--tint), 0.35)',
-                    border:     `1px solid ${active ? s.border : 'transparent'}`,
-                  }}>
-                  {s.label}
-                </button>
-              )
-            })}
-            {(stageFilter !== 'all' || qualFilter !== 'all' || paymentFilter !== 'all' || search || productId) && (
-              <button
-                onClick={() => { setStageFilter('all'); setQualFilter('all'); setPaymentFilter('all'); setSearch(''); setProductId('') }}
-                className="px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all text-ink-faint hover:text-ink-sub flex items-center gap-1"
-                style={{ border: '1px solid transparent' }}>
-                <X className="w-3 h-3" /> Limpar filtros
-              </button>
-            )}
-          </div>
+          {stagesError && (
+            <div role="alert" className="shrink-0 flex items-center gap-2 rounded-xl px-4 py-3 text-[13px]"
+              style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: ERRO }}>
+              <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              Não consegui carregar os estágios. Os cartões podem aparecer na coluna errada: use Atualizar.
+            </div>
+          )}
 
           {/* Content */}
-          {isLoading ? (
+          {isLoading || stagesLoading ? (
             <div className="rounded-2xl flex items-center justify-center py-20"
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
               <div className="w-5 h-5 rounded-full border-2 border-[#E8521A] border-t-transparent animate-spin" />
             </div>
           ) : (
             <PipelineView
-              leads={filtered}
+              groups={filtered}
               stagesMap={stagesMap}
+              resetKey={JSON.stringify([search, filters])}
               onView={lead => navigate(`/admin/leads/${lead.id}`)}
               onEdit={lead => navigate(`/admin/leads/${lead.id}`)}
               onDelete={lead => setDeleteLead(lead)}
+              onMove={moveContact}
             />
           )}
         </div>

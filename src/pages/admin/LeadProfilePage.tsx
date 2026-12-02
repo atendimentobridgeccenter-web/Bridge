@@ -17,18 +17,19 @@ import { STAGES, stageOf } from '@/lib/stageConfig'
 import StageSelector from '@/components/StageSelector'
 import { BG_PAGE, BG_CARD2, BG_CARD, BORDER2, BORDER } from '@/lib/theme'
 import { scoreAssessment } from '@/lib/assessment'
+import { TZ } from '@/lib/timezone'
 
 // ── Helpers ───────────────────────────────────────────────────
 
 function fmtDate(iso: string) {
-  return new Intl.DateTimeFormat('pt-BR', {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: TZ,
     day: '2-digit', month: 'short', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   }).format(new Date(iso))
 }
 
 function fmtDateShort(iso: string) {
-  return new Intl.DateTimeFormat('pt-BR', {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: TZ,
     day: '2-digit', month: 'short', year: 'numeric',
   }).format(new Date(iso))
 }

@@ -20,6 +20,7 @@ import { useContactStage } from '@/hooks/useContactStage'
 import { contactKey } from '@/lib/contactKey'
 import { stageOf } from '@/lib/stageConfig'
 import { BG_PAGE, BG_CARD2, BG_CARD, BG_INPUT, BORDER2, BORDER, ACCENT } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
 
 const STATUS: Record<StudentStatus, { label: string; color: string }> = {
   rascunho:  { label: 'Rascunho',  color: '#FDBA74' },
@@ -51,12 +52,12 @@ function blurBorder(e: React.FocusEvent<HTMLElement>) {
 
 function fmtDate(iso: string | null): string {
   if (!iso) return '—'
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+  return new Date(iso).toLocaleDateString('pt-BR', { timeZone: TZ, day: '2-digit', month: 'long', year: 'numeric' })
 }
 
 function fmtShort(iso: string | null): string {
   if (!iso) return '—'
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+  return new Date(iso).toLocaleDateString('pt-BR', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 function fmtYen(v: number | null): string {

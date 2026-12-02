@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase'
 import { toast } from 'sonner'
 import type { FormNode, OptionPrice, NodeType, SocialLink, BankInfo } from './FormBuilder'
 import type { AssessmentConfig, AssessmentQuestion, JlptLevel } from './FormBuilder'
-import { scoreAssessment, formatScore, cleanupAssessmentAnswers } from '@/lib/assessment'
+import { scoreAssessment, formatScore, cleanupAssessmentAnswers, visibleInstruction } from '@/lib/assessment'
 
 // ── Social platform display config ───────────────────────────
 
@@ -1200,6 +1200,8 @@ function AssessmentScreen({ node, pct, onFinish, onExitBack }: {
 
   const invalid  = !config || questions.length === 0
   const question = questions[qIdx]
+  // `question` é undefined quando a avaliação está inválida (sem perguntas).
+  const instruction = question ? visibleInstruction(question) : null
 
   // Avaliação sem perguntas configuradas: não trava o aluno, segue o fluxo
   // sem gravar nenhuma resposta de avaliação.
@@ -1331,11 +1333,24 @@ function AssessmentScreen({ node, pct, onFinish, onExitBack }: {
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight break-words" style={{ color: '#F1F5F9' }}>
-                {question.title || (
-                  <span style={{ color: 'rgba(255,255,255,0.2)' }}>Pergunta sem título</span>
+              {/* Instrução (OS-025) e pergunta formam um bloco só: a instrução
+                  vem primeiro e fica colada no enunciado, sem herdar o gap-8
+                  que separa o contador do resto. */}
+              <div className="flex flex-col gap-3">
+                {instruction && (
+                  <p
+                    className="text-[15px] leading-relaxed whitespace-pre-wrap break-words"
+                    style={{ color: 'rgba(255,255,255,0.45)' }}
+                  >
+                    {instruction}
+                  </p>
                 )}
-              </h1>
+                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight break-words" style={{ color: '#F1F5F9' }}>
+                  {question.title || (
+                    <span style={{ color: 'rgba(255,255,255,0.2)' }}>Pergunta sem título</span>
+                  )}
+                </h1>
+              </div>
 
               <div className="flex flex-col gap-3">
                 {question.options.map((opt, i) => (

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { BG_CARD, BG_CARD2, BG_PAGE, BORDER, INK_FAINT, INK_MUTE, INK_SUB } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
 
 // ── Helpers ───────────────────────────────────────────────────
 
@@ -15,7 +16,7 @@ function fmtJPY(v: number) {
 
 function fmtDate(iso: string | null) {
   if (!iso) return '—'
-  return new Intl.DateTimeFormat('pt-BR', {
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: TZ,
     day: '2-digit', month: 'short', year: 'numeric',
   }).format(new Date(iso))
 }

@@ -91,6 +91,10 @@ export interface AssessmentQuestion {
   id:      string
   title:   string
   options: AssessmentOption[]
+  /** Texto simples mostrado ao aluno ANTES do enunciado (OS-025). */
+  instruction?:     string
+  /** Ausente = desligada. Desligar esconde do aluno e mantém o texto guardado. */
+  showInstruction?: boolean
 }
 
 export interface AssessmentBand {

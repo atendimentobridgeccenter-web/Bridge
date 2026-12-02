@@ -3,27 +3,32 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Search, X, RefreshCw, Users, GraduationCap, ChevronRight,
-  Mail, Phone, CreditCard, Clock, CircleDot,
-  ArrowUpRight, Sparkles,
+  Mail, Phone, CreditCard, Clock, Layers,
+  ArrowUpRight,
 } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { supabase } from '@/lib/supabase'
 import { useLeads } from '@/hooks/useLeads'
 import { useContactStagesBatch } from '@/hooks/useContactStage'
+import { contactKey } from '@/lib/contactKey'
+import { customerKeySet, groupLeadsByContact } from '@/lib/customer'
+import type { ContactGroup } from '@/lib/customer'
+import Etiqueta from '@/components/ui/Etiqueta'
 import type { Lead } from '@/lib/types'
 import { STAGES } from '@/lib/stageConfig'
-import { BG_CARD, BG_PAGE, BORDER, INK_FAINT, INK_MUTE, INK_SUB } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
+import {
+  BG_CARD, BG_PAGE, BORDER, INK_FAINT, INK_MUTE, INK_SUB,
+  TEXTO, LARANJA, LARANJA_SUAVE, LARANJA_TEXTO, ERRO,
+} from '@/lib/theme'
 
 // ── Types ─────────────────────────────────────────────────────
 
-type JourneyState = 'all' | 'lead' | 'contato' | 'aluno'
-type PayFilter    = 'all' | 'confirmed' | 'pending' | 'none'
+type FichaTab  = 'all' | 'com' | 'sem'
+type PayFilter = 'all' | 'confirmed' | 'pending' | 'none'
 
-interface StudentRow {
-  id: string; name: string | null; email: string | null; phone: string | null
-  status: string; subject: string | null; jlpt_level: string | null
-  class_schedule: string | null; teacher: string | null; enrollment_date: string | null
-}
+/** Só o que a Central precisa de um aluno: a que inscrição a ficha está ligada. */
+interface StudentLink { id: string; lead_id: string; status: string }
 
 // ── Helpers ───────────────────────────────────────────────────
 
@@ -47,17 +52,7 @@ function timeAgo(iso: string) {
   if (h < 24)  return `${h}h atrás`
   const d = Math.floor(h / 24)
   if (d < 30)  return `${d}d atrás`
-  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(new Date(iso))
-}
-
-function daysSince(iso: string) {
-  return Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
-}
-
-const JOURNEY_CONFIG = {
-  lead:    { label: 'Lead',     color: '#60A5FA', bg: 'rgba(96,165,250,0.1)',  border: 'rgba(96,165,250,0.2)'  },
-  contato: { label: 'Contato',  color: '#FCD34D', bg: 'rgba(251,191,36,0.1)', border: 'rgba(251,191,36,0.2)'  },
-  aluno:   { label: 'Aluno',    color: '#34D399', bg: 'rgba(52,211,153,0.1)', border: 'rgba(52,211,153,0.2)'  },
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: 'short' }).format(new Date(iso))
 }
 
 const PAY_CONFIG = {
@@ -68,16 +63,25 @@ const PAY_CONFIG = {
 
 // ── Data hooks ────────────────────────────────────────────────
 
-function useStudentEmails() {
+/**
+ * Fichas de aluno ligadas a uma inscrição (`students.lead_id`, desde a Fase 0).
+ *
+ * A versão anterior pedia as colunas `name` e `enrollment_date`, que não existem
+ * em `students` (são `student_name` e `start_date`): o banco respondia 42703 e o
+ * código ignorava o erro, então a lista vinha sempre vazia e a aba "Alunos" nunca
+ * funcionou. Agora pede só o que usa e deixa o erro aparecer.
+ */
+function useStudentLinks() {
   return useQuery({
-    queryKey: ['student-identifiers'],
+    queryKey: ['student-lead-links'],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('students')
-        .select('id, name, email, phone, status, subject, jlpt_level, class_schedule, teacher, enrollment_date')
-        .order('enrollment_date', { ascending: false })
-        .limit(500)
-      return (data ?? []) as StudentRow[]
+        .select('id, lead_id, status')
+        .not('lead_id', 'is', null)
+        .limit(5000)
+      if (error) throw error
+      return (data ?? []) as StudentLink[]
     },
     staleTime: 60_000,
   })
@@ -86,19 +90,18 @@ function useStudentEmails() {
 // ── Person row component ──────────────────────────────────────
 
 function PersonRow({
-  lead, stage, isAluno,
+  group, stage, hasFicha,
 }: {
-  lead: Lead
+  group: ContactGroup
   stage: string | null
-  isAluno: boolean
+  hasFicha: boolean
 }) {
+  // A linha mostra a inscrição mais recente; o perfil dela já reúne as outras.
+  const lead = group.primary
   const name = displayName(lead) || lead.email || 'Anônimo'
   const ini  = initials(name)
-  const journey: 'lead' | 'contato' | 'aluno' = isAluno ? 'aluno' : stage ? 'contato' : 'lead'
-  const jConfig = JOURNEY_CONFIG[journey]
   const stageInfo = STAGES.find(s => s.value === stage)
   const pay = lead.payment_status && lead.payment_status !== 'none' ? PAY_CONFIG[lead.payment_status] : null
-  const days = daysSince(lead.created_at)
 
   return (
     <Link
@@ -108,8 +111,8 @@ function PersonRow({
     >
       {/* Avatar */}
       <div
-        className="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0"
-        style={{ background: jConfig.bg, border: `1px solid ${jConfig.border}`, color: jConfig.color }}
+        className="w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold shrink-0"
+        style={{ background: LARANJA_SUAVE, color: LARANJA_TEXTO }}
       >
         {ini}
       </div>
@@ -118,6 +121,9 @@ function PersonRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-0.5">
           <span className="text-[13px] font-medium text-[#DADCE6] truncate">{name}</span>
+          {group.leads.length > 1 && (
+            <Etiqueta variante="info" icone={Layers}>{group.leads.length} inscrições</Etiqueta>
+          )}
           {pay && (
             <span
               className="flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0"
@@ -135,29 +141,23 @@ function PersonRow({
         </div>
       </div>
 
-      {/* Journey badge */}
+      {/* Ficha de aluno + estágio. "Sem ficha" é a pendência da secretaria. */}
       <div className="shrink-0 flex flex-col items-end gap-1.5">
-        <span
-          className="text-[9.5px] font-semibold px-2 py-0.5 rounded-full"
-          style={{ background: jConfig.bg, color: jConfig.color, border: `1px solid ${jConfig.border}` }}
-        >
-          {jConfig.label}
-        </span>
+        {hasFicha
+          ? <Etiqueta variante="ok" icone={GraduationCap}>Aluno</Etiqueta>
+          : <Etiqueta variante="atencao" icone={Clock}>Sem ficha</Etiqueta>}
         {stageInfo && (
-          <span className="text-[9px] font-medium" style={{ color: stageInfo.color }}>
+          <span className="text-[13px] font-medium" style={{ color: stageInfo.color }}>
             {stageInfo.label}
           </span>
         )}
       </div>
 
-      {/* Days since */}
+      {/* Cadastro */}
       <div className="shrink-0 text-right hidden sm:block" style={{ minWidth: 52 }}>
-        <p className="text-[11px] tabular-nums" style={{ color: days > 7 ? '#EF4444' : INK_MUTE }}>
+        <p className="text-[13px] tabular-nums" style={{ color: INK_MUTE }}>
           {timeAgo(lead.created_at)}
         </p>
-        {days > 3 && !isAluno && !stage && (
-          <p className="text-[9px]" style={{ color: '#C8281E' }}>sem contato</p>
-        )}
       </div>
 
       <ChevronRight className="w-3.5 h-3.5 text-ink-ghost group-hover:text-ink-mute transition-colors shrink-0" />
@@ -167,13 +167,18 @@ function PersonRow({
 
 // ── Empty state ───────────────────────────────────────────────
 
-function EmptyState({ query }: { query: string }) {
+function EmptyState({ query, semClientes }: { query: string; semClientes: boolean }) {
   return (
-    <div className="flex flex-col items-center justify-center py-20 gap-3">
+    <div className="flex flex-col items-center justify-center py-20 gap-3 text-center px-6">
       <Users className="w-10 h-10 text-ink-ghost" />
-      <p className="text-[13px] text-ink-faint">
-        {query ? `Nenhum resultado para "${query}"` : 'Nenhuma pessoa encontrada'}
+      <p className="text-[15px] text-ink-sub">
+        {query
+          ? `Nenhum resultado para "${query}"`
+          : semClientes ? 'Nenhum cliente ainda' : 'Nenhum cliente nesta aba'}
       </p>
+      {semClientes && !query && (
+        <p className="text-[13px] text-ink-faint">Quando um lead fechar ou pagar, ele aparece aqui.</p>
+      )}
     </div>
   )
 }
@@ -181,86 +186,78 @@ function EmptyState({ query }: { query: string }) {
 // ── Page ──────────────────────────────────────────────────────
 
 export default function PessoasPage() {
-  const [query,       setQuery]       = useState('')
-  const [journeyTab,  setJourneyTab]  = useState<JourneyState>('all')
-  const [payFilter,   setPayFilter]   = useState<PayFilter>('all')
+  const [query,      setQuery]      = useState('')
+  const [fichaTab,   setFichaTab]   = useState<FichaTab>('all')
+  const [payFilter,  setPayFilter]  = useState<PayFilter>('all')
 
-  const { data: leads = [],   isLoading: leadsLoading,   refetch: refetchLeads }   = useLeads()
-  const { data: students = [], isLoading: studentsLoading }                          = useStudentEmails()
+  const { data: leads = [], isLoading: leadsLoading, refetch: refetchLeads } = useLeads()
+  const { data: links = [], isLoading: linksLoading, isError: linksError, refetch: refetchLinks } = useStudentLinks()
 
-  // Build contact key → stage map
-  const allKeys = useMemo(
-    () => leads.map(l => l.email ?? l.phone ?? l.id).filter(Boolean) as string[],
-    [leads],
-  )
-  const { data: stagesData = {} } = useContactStagesBatch(allKeys)
+  // A chave sai de contactKey() (e-mail em minúsculas): é assim que o estágio é
+  // gravado. A montagem à mão que existia aqui (`email ?? phone ?? id`) nunca
+  // achava o estágio de quem tem letra maiúscula no e-mail.
+  const allKeys = useMemo(() => leads.map(l => contactKey(l)), [leads])
+  const {
+    data: stagesData = {}, isLoading: stagesLoading, isError: stagesError, refetch: refetchStages,
+  } = useContactStagesBatch(allKeys)
 
-  // Build email set for students
-  const studentEmails = useMemo(
-    () => new Set(students.map(s => s.email?.toLowerCase()).filter(Boolean) as string[]),
-    [students],
-  )
+  // Cliente = fechou ou pagou (OS-026). É a mesma regra que tira essa pessoa do
+  // Leads CRM (src/lib/customer.ts), então ela nunca aparece nas duas telas.
+  // Uma linha por PESSOA: quem se inscreveu duas vezes não vira dois clientes.
+  const customers = useMemo(() => {
+    const keys = customerKeySet(leads, stagesData)
+    return groupLeadsByContact(leads.filter(l => keys.has(contactKey(l))))
+  }, [leads, stagesData])
+
+  // A pessoa tem ficha quando alguma inscrição dela é a `lead_id` de um aluno.
+  const keysWithFicha = useMemo(() => {
+    const keyByLeadId = new Map(leads.map(l => [l.id, contactKey(l)] as const))
+    const keys = new Set<string>()
+    for (const link of links) {
+      const key = keyByLeadId.get(link.lead_id)
+      if (key) keys.add(key)
+    }
+    return keys
+  }, [leads, links])
 
   // Filter + search
   const filtered = useMemo(() => {
-    let list = leads
+    let list = customers
 
-    if (journeyTab !== 'all') {
-      list = list.filter(l => {
-        const key = l.email ?? l.phone ?? l.id
-        const hasStage = key ? !!stagesData[key] : false
-        const isAl = l.email ? studentEmails.has(l.email.toLowerCase()) : false
-        if (journeyTab === 'aluno')   return isAl
-        if (journeyTab === 'contato') return hasStage && !isAl
-        if (journeyTab === 'lead')    return !hasStage && !isAl
-        return true
-      })
+    if (fichaTab !== 'all') {
+      list = list.filter(g => keysWithFicha.has(g.key) === (fichaTab === 'com'))
     }
 
     if (payFilter !== 'all') {
-      list = list.filter(l => (l.payment_status ?? 'none') === payFilter)
+      list = list.filter(g => g.leads.some(l => (l.payment_status ?? 'none') === payFilter))
     }
 
     if (query.trim()) {
       const q = query.toLowerCase()
-      list = list.filter(l => {
-        const name = displayName(l).toLowerCase()
-        return (
-          name.includes(q) ||
-          (l.email ?? '').toLowerCase().includes(q) ||
-          (l.phone ?? '').includes(q) ||
-          (l.product_name ?? '').toLowerCase().includes(q)
-        )
-      })
+      list = list.filter(g => g.leads.some(l => (
+        displayName(l).toLowerCase().includes(q) ||
+        (l.email ?? '').toLowerCase().includes(q) ||
+        (l.phone ?? '').includes(q) ||
+        (l.product_name ?? '').toLowerCase().includes(q)
+      )))
     }
 
     return list
-  }, [leads, stagesData, studentEmails, journeyTab, payFilter, query])
+  }, [customers, keysWithFicha, fichaTab, payFilter, query])
 
-  // Tab counts
   const counts = useMemo(() => {
-    const total = leads.length
-    let alunoC = 0, contatoC = 0, leadC = 0
-    for (const l of leads) {
-      const key = l.email ?? l.phone ?? l.id
-      const isAl = l.email ? studentEmails.has(l.email.toLowerCase()) : false
-      const hasStage = key ? !!stagesData[key] : false
-      if (isAl) alunoC++
-      else if (hasStage) contatoC++
-      else leadC++
-    }
-    return { total, alunoC, contatoC, leadC }
-  }, [leads, stagesData, studentEmails])
+    const com = customers.filter(g => keysWithFicha.has(g.key)).length
+    return { total: customers.length, com, sem: customers.length - com }
+  }, [customers, keysWithFicha])
 
-  const loading = leadsLoading || studentsLoading
+  const loading = leadsLoading || linksLoading || stagesLoading
 
-  function refresh() { refetchLeads() }
+  function refresh() { refetchLeads(); refetchLinks(); refetchStages() }
 
-  const JOURNEY_TABS: { id: JourneyState; label: string; count: number; color: string }[] = [
-    { id: 'all',    label: 'Todos',    count: counts.total,    color: '#7B7E92'  },
-    { id: 'lead',   label: 'Leads',    count: counts.leadC,    color: '#60A5FA'  },
-    { id: 'contato',label: 'Contatos', count: counts.contatoC, color: '#FCD34D'  },
-    { id: 'aluno',  label: 'Alunos',   count: counts.alunoC,   color: '#34D399'  },
+  const FICHA_TABS: { id: FichaTab; label: string; count: number }[] = [
+    { id: 'all', label: 'Todos',              count: counts.total },
+    { id: 'com', label: 'Com ficha de aluno', count: counts.com   },
+    { id: 'sem', label: 'Sem ficha de aluno', count: counts.sem   },
   ]
 
   return (
@@ -271,8 +268,8 @@ export default function PessoasPage() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-[18px] font-bold text-[#DADCE6] tracking-tight">Central de Clientes</h1>
-            <p className="text-[12px] mt-0.5" style={{ color: INK_MUTE }}>
-              Leads, contatos e alunos em um único lugar
+            <p className="text-[13px] mt-0.5" style={{ color: INK_MUTE }}>
+              Quem fechou ou comprou. Quem ainda não fechou está no Leads CRM
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -288,12 +285,11 @@ export default function PessoasPage() {
         </div>
 
         {/* ── KPI row ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
-            { label: 'Total de Pessoas', value: counts.total,    color: '#7B7E92', icon: Users },
-            { label: 'Leads Ativos',     value: counts.leadC,    color: '#60A5FA', icon: Sparkles },
-            { label: 'Em Pipeline',      value: counts.contatoC, color: '#FCD34D', icon: CircleDot },
-            { label: 'Alunos',           value: counts.alunoC,   color: '#34D399', icon: GraduationCap },
+            { label: 'Clientes',           value: counts.total, icon: Users          },
+            { label: 'Com ficha de aluno', value: counts.com,   icon: GraduationCap  },
+            { label: 'Sem ficha de aluno', value: counts.sem,   icon: Clock          },
           ].map(item => (
             <div
               key={item.label}
@@ -301,16 +297,16 @@ export default function PessoasPage() {
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-ink-faint">{item.label}</span>
+                <span className="text-[13px] text-ink-faint">{item.label}</span>
                 <div
-                  className="w-6 h-6 rounded-md flex items-center justify-center"
-                  style={{ background: `${item.color}16` }}
+                  className="w-7 h-7 rounded-md flex items-center justify-center"
+                  style={{ background: LARANJA_SUAVE }}
                 >
-                  <item.icon className="w-3 h-3" style={{ color: item.color }} />
+                  <item.icon className="w-3.5 h-3.5" style={{ color: LARANJA_TEXTO }} />
                 </div>
               </div>
               <p className="text-[24px] font-bold tabular-nums leading-none"
-                style={{ color: loading ? '#ffffff20' : item.color }}>
+                style={{ color: loading ? INK_FAINT : TEXTO }}>
                 {loading ? '—' : item.value}
               </p>
             </div>
@@ -364,36 +360,43 @@ export default function PessoasPage() {
             </div>
           </div>
 
-          {/* Journey tabs */}
-          <div className="flex items-center gap-0 px-4 py-0" style={{ borderBottom: `1px solid rgba(var(--tint), 0.04)` }}>
-            {JOURNEY_TABS.map(tab => (
+          {/* Abas: por ficha de aluno. "Sem ficha" é a lista de ação da secretaria. */}
+          <div className="flex items-center gap-0 px-4 py-0 overflow-x-auto" style={{ borderBottom: `1px solid rgba(var(--tint), 0.04)` }}>
+            {FICHA_TABS.map(tab => (
               <button
                 key={tab.id}
-                onClick={() => setJourneyTab(tab.id)}
-                className="flex items-center gap-1.5 px-3 py-2.5 text-[11.5px] font-medium transition-all relative cursor-pointer"
-                style={journeyTab === tab.id
-                  ? { color: tab.color }
-                  : { color: '#3E404F' }}
+                onClick={() => setFichaTab(tab.id)}
+                className="flex items-center gap-2 px-3 py-3 text-[13px] font-medium transition-all relative cursor-pointer whitespace-nowrap"
+                style={{ color: fichaTab === tab.id ? LARANJA_TEXTO : INK_SUB }}
               >
                 <span>{tab.label}</span>
                 <span
-                  className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full tabular-nums"
+                  className="text-[13px] font-bold px-2 py-0.5 rounded-full tabular-nums"
                   style={{
-                    background: journeyTab === tab.id ? `${tab.color}18` : 'rgba(var(--tint), 0.04)',
-                    color:      journeyTab === tab.id ? tab.color : INK_FAINT,
+                    background: fichaTab === tab.id ? LARANJA_SUAVE : 'rgba(var(--tint), 0.04)',
+                    color:      fichaTab === tab.id ? LARANJA_TEXTO : INK_FAINT,
                   }}
                 >
                   {loading ? '…' : tab.count}
                 </span>
-                {journeyTab === tab.id && (
+                {fichaTab === tab.id && (
                   <span
-                    className="absolute bottom-0 left-3 right-3 h-px rounded-full"
-                    style={{ background: tab.color }}
+                    className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full"
+                    style={{ background: LARANJA }}
                   />
                 )}
               </button>
             ))}
           </div>
+
+          {/* Falha de leitura: melhor avisar do que mostrar uma lista incompleta como se fosse a certa */}
+          {(stagesError || linksError) && (
+            <p className="px-4 py-3 text-[13px]" style={{ color: ERRO, borderBottom: `1px solid ${BORDER}` }}>
+              {stagesError
+                ? 'Não foi possível carregar os estágios: sem eles a Central não sabe quem fechou.'
+                : 'Não foi possível ler as fichas de aluno: as abas "Com ficha" e "Sem ficha" podem estar incompletas.'}
+            </p>
+          )}
 
           {/* Results */}
           {loading ? (
@@ -411,29 +414,24 @@ export default function PessoasPage() {
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <EmptyState query={query} />
+            <EmptyState query={query} semClientes={customers.length === 0} />
           ) : (
             <div>
               {/* Count bar */}
               <div className="px-4 py-2 flex items-center justify-between"
                 style={{ borderBottom: '1px solid rgba(var(--tint), 0.03)' }}>
                 <span className="text-[11px]" style={{ color: INK_FAINT }}>
-                  {filtered.length} pessoa{filtered.length !== 1 ? 's' : ''}
+                  {filtered.length} cliente{filtered.length !== 1 ? 's' : ''}
                 </span>
               </div>
-              {filtered.map(lead => {
-                const key = lead.email ?? lead.phone ?? lead.id
-                const stage = key ? stagesData[key]?.stage ?? null : null
-                const isAluno = lead.email ? studentEmails.has(lead.email.toLowerCase()) : false
-                return (
-                  <PersonRow
-                    key={lead.id}
-                    lead={lead}
-                    stage={stage}
-                    isAluno={isAluno}
-                  />
-                )
-              })}
+              {filtered.map(group => (
+                <PersonRow
+                  key={group.key}
+                  group={group}
+                  stage={stagesData[group.key]?.stage ?? null}
+                  hasFicha={keysWithFicha.has(group.key)}
+                />
+              ))}
             </div>
           )}
         </div>

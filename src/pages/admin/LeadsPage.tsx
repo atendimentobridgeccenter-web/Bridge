@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { contactKey } from '@/lib/contactKey'
+import { customerKeySet } from '@/lib/customer'
 import { useLeads, useProductsForFilter, useUpdateLead, useDeleteLead } from '@/hooks/useLeads'
 import { useContactStagesBatch } from '@/hooks/useContactStage'
 import { STAGES } from '@/lib/stageConfig'
@@ -18,13 +19,14 @@ import type { LeadPatch } from '@/hooks/useLeads'
 import type { Lead } from '@/lib/types'
 import type { FormNode } from '@/components/form-builder/FormBuilder'
 import { BG_CARD, BG_CARD2, BG_DROP, BG_INPUT, BG_PAGE, BORDER } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
 
 const PAGE_SIZE = 25
 
 // ── Helpers ───────────────────────────────────────────────────
 
 function fmtDateShort(iso: string) {
-  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(iso))
+  return new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(iso))
 }
 
 function timeAgo(iso: string) {
@@ -469,10 +471,19 @@ export default function LeadsPage() {
 
   // Batch-fetch stages for ALL leads (not just filtered) to allow stage filtering
   const allKeys = useMemo(() => leads.map(l => contactKey(l)), [leads])
-  const { data: stagesMap = {} } = useContactStagesBatch(allKeys)
+  const { data: stagesMap = {}, isLoading: stagesLoading, isError: stagesError } = useContactStagesBatch(allKeys)
+
+  // Quem já fechou ou pagou é cliente e vive na Central de Clientes (OS-026).
+  // A regra mora em src/lib/customer.ts, a mesma que a Central usa: por isso
+  // uma inscrição nunca aparece nas duas telas.
+  const customerKeys = useMemo(() => customerKeySet(leads, stagesMap), [leads, stagesMap])
+  const crmLeads = useMemo(
+    () => leads.filter(l => !customerKeys.has(contactKey(l))),
+    [leads, customerKeys],
+  )
 
   const filtered = useMemo(() => {
-    let list = leads
+    let list = crmLeads
 
     // Stage filter
     if (stageFilter !== 'all') {
@@ -501,7 +512,7 @@ export default function LeadsPage() {
     }
 
     return list
-  }, [leads, search, stageFilter, qualFilter, paymentFilter, stagesMap])
+  }, [crmLeads, search, stageFilter, qualFilter, paymentFilter, stagesMap])
 
   // Pagination (list view only)
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
@@ -524,7 +535,12 @@ export default function LeadsPage() {
 
   function refresh() {
     qc.refetchQueries({ queryKey: ['leads'] })
+    qc.refetchQueries({ queryKey: ['contact-stages-batch'] })
   }
+
+  // Sem os estágios não dá para separar lead de cliente: espera por eles, em
+  // vez de mostrar por um instante quem já fechou como se ainda fosse lead.
+  const loading = isLoading || stagesLoading
 
   function exportCSV() {
     const header = ['Nome', 'Aluno', 'Email', 'Telefone', 'Produto', 'Status', 'Pagamento', 'Data Pagamento', 'Cidade', 'Estado', 'Fonte (UTM)', 'Mídia', 'Campanha', 'Referrer', 'Data']
@@ -553,7 +569,7 @@ export default function LeadsPage() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="text-xl font-bold text-ink tracking-tight">Leads CRM</h1>
-              <p className="text-[13px] text-ink-mute mt-0.5">Leads capturados pelos formulários de produtos</p>
+              <p className="text-[13px] text-ink-mute mt-0.5">Leads que ainda não fecharam. Quem fechou ou pagou está na Central de Clientes</p>
             </div>
             <div className="flex items-center gap-2">
               <button onClick={exportCSV}
@@ -653,7 +669,7 @@ export default function LeadsPage() {
               }}>
               Todos os estágios
             </button>
-            {STAGES.map(s => {
+            {STAGES.filter(s => s.value !== 'fechado').map(s => {
               const active = stageFilter === s.value
               return (
                 <button key={s.value}
@@ -679,15 +695,19 @@ export default function LeadsPage() {
           </div>
 
           {/* Content */}
-          {isLoading ? (
+          {loading ? (
             <div className="rounded-2xl flex items-center justify-center py-20"
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
               <div className="w-5 h-5 rounded-full border-2 border-[#E8521A] border-t-transparent animate-spin" />
             </div>
-          ) : error ? (
+          ) : error || stagesError ? (
             <div className="rounded-2xl flex flex-col items-center justify-center py-16 gap-3"
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-              <p className="text-[13px] text-red-400">Erro ao carregar leads.</p>
+              <p className="text-[13px] text-red-400">
+                {error
+                  ? 'Erro ao carregar leads.'
+                  : 'Erro ao carregar os estágios dos leads. Sem eles não dá para separar quem já fechou.'}
+              </p>
               <button onClick={refresh} className="text-[12px] text-[#E8521A] hover:underline">
                 Tentar novamente
               </button>

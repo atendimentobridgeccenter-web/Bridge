@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/cn'
 import type { User as SupabaseUser } from '@supabase/supabase-js'
 import { ACCENT, BG_CARD, BG_INPUT, BG_PAGE, BORDER } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
 
 // ── Types ──────────────────────────────────────────────────────
 
@@ -424,7 +425,7 @@ function SegurancaTab({ user }: { user: SupabaseUser }) {
   }
 
   const lastSignIn = user.last_sign_in_at
-    ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(user.last_sign_in_at))
+    ? new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, dateStyle: 'long', timeStyle: 'short' }).format(new Date(user.last_sign_in_at))
     : '—'
 
   return (
@@ -768,7 +769,7 @@ function CuponsTab() {
                   )}
                   {c.expires_at && (
                     <span className="text-[11px] text-ink-mute">
-                      Expira {new Date(c.expires_at).toLocaleDateString('pt-BR')}
+                      Expira {new Date(c.expires_at).toLocaleDateString('pt-BR', { timeZone: TZ })}
                     </span>
                   )}
                 </div>

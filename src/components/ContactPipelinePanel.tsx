@@ -21,6 +21,7 @@ import { useUpdateContactStage } from '@/hooks/useContactStage'
 import type { Stage } from '@/lib/stageConfig'
 import type { JlptLevel } from '@/hooks/useStudents'
 import { BG_CARD2, BG_CARD, BG_INPUT, BORDER2, BORDER, ACCENT } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
 
 const JLPT_LEVELS: JlptLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1']
 
@@ -52,7 +53,7 @@ function fromLocalInput(v: string): string | null {
 
 function fmtDateTime(iso: string | null): string {
   if (!iso) return 'Sem data'
-  return new Date(iso).toLocaleString('pt-BR', {
+  return new Date(iso).toLocaleString('pt-BR', { timeZone: TZ,
     day: '2-digit', month: 'short', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   })
@@ -60,7 +61,7 @@ function fmtDateTime(iso: string | null): string {
 
 function fmtDateOnly(iso: string | null): string {
   if (!iso) return 'Sem prazo'
-  return new Date(iso).toLocaleDateString('pt-BR', {
+  return new Date(iso).toLocaleDateString('pt-BR', { timeZone: TZ,
     day: '2-digit', month: 'short', year: 'numeric',
   })
 }

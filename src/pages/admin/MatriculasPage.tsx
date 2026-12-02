@@ -10,6 +10,7 @@ import { useClasses, formatSchedule } from '@/hooks/useClasses'
 import { useTeachers } from '@/hooks/useTeachers'
 import ActivateEnrollmentModal from '@/components/ActivateEnrollmentModal'
 import { BG_CARD2, BG_CARD, BORDER2, BORDER, ACCENT } from '@/lib/theme'
+import { TZ } from '@/lib/timezone'
 
 const STUDENT_STATUS: Record<StudentStatus, { label: string; color: string }> = {
   rascunho:  { label: 'Rascunho',  color: '#FDBA74' },
@@ -33,7 +34,7 @@ function paymentOf(s: Student): keyof typeof PAYMENT {
 
 function fmtDate(iso: string | null): string {
   if (!iso) return '—'
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+  return new Date(iso).toLocaleDateString('pt-BR', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 function monthKey(iso: string | null): string {
@@ -44,7 +45,7 @@ function monthKey(iso: string | null): string {
 function monthLabel(key: string): string {
   const [y, m] = key.split('-')
   const d = new Date(Number(y), Number(m) - 1, 1)
-  return d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+  return d.toLocaleDateString('pt-BR', { timeZone: TZ, month: 'long', year: 'numeric' })
 }
 
 // ── Page ──────────────────────────────────────────────────────
