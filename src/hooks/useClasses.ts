@@ -22,6 +22,7 @@ export interface ClassRow {
   jlpt_level:     JlptLevel | null
   teacher_id:     string | null
   product_id:     string | null
+  category_id:    string | null
   modality:       Modality | null
   unit:           string | null
   meet_link:      string | null

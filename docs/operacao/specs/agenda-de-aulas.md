@@ -1,4 +1,4 @@
-# Agenda de aulas — proposta (rascunho, aguardando respostas do Everton)
+# Agenda de aulas — primeira versão na OS-033 (reservas, cancelamentos e portal do professor ficaram para depois)
 
 Pedido de 08/12/2026: em "Aulas", visão semanal e mensal, com cores personalizáveis, inspirada na planilha da escola.
 

@@ -78,6 +78,10 @@
   --ok-fundo: #e2f1e8;
   --atencao: #8a5a00;
   --atencao-fundo: #fbebcb;
+  /* Categorias de aula (OS-033): usadas em barra e fundo misturado, então
+     servem aos temas claro e escuro sem segunda definição. */
+  --cat-vermelho: #d9435a; --cat-laranja: #e8691f; --cat-amarelo: #c99700; --cat-verde: #2f9a62;
+  --cat-azul: #3b82c4; --cat-roxo: #8a63d2; --cat-rosa: #d4569c; --cat-cinza: #8c8794;
   --erro: #a3213f;
   --erro-fundo: #fbe1e6;
   --info: #2d5e8e;

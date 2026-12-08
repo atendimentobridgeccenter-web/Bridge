@@ -32,6 +32,7 @@
 | [OS-030](os/OS-030.md) | Avaliação: personalizar a frase do nível na tela de resultado | 🟡 Média | EM REVISÃO (sem gates) | — |
 | [OS-031](os/OS-031.md) | Acesso do professor: não vincular conta de admin, não ignorar a senha, mostrar o erro | 🔴 Crítica | EM REVISÃO (sem gates) | — |
 | [OS-032](os/OS-032.md) | "Turmas" vira "Aulas"; Professores com página própria no menu | 🟠 Alta | EM REVISÃO (sem gates) | — |
+| [OS-033](os/OS-033.md) | Aulas: visão de semana e mês, categorias com cores | 🟠 Alta | EM REVISÃO (sem gates) | — |
 
 ## Backlog (ainda sem OS)
 

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import {
   Plus, X, Edit2, Trash2, RefreshCw, Loader2,
-  CalendarDays, Users, User, Clock, MapPin, Link as LinkIcon, Search,
+  CalendarDays, Users, User, Clock, MapPin, Link as LinkIcon, Search, Palette,
 } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import {
@@ -9,6 +9,10 @@ import {
   useProductsForClasses, WEEKDAYS, formatSchedule,
 } from '@/hooks/useClasses'
 import type { ClassRow, ClassPatch, ClassStatus, SessionDraft } from '@/hooks/useClasses'
+import { useClassCategories } from '@/hooks/useClassCategories'
+import { WeekView, MonthView } from '@/components/escola/Agenda'
+import CategoryDrawer from '@/components/escola/CategoryDrawer'
+import { categoryStyle } from '@/lib/categoryColors'
 import { useTeachers } from '@/hooks/useTeachers'
 import { useStudents } from '@/hooks/useStudents'
 import type { StudentSubject, JlptLevel, Modality } from '@/hooks/useStudents'
@@ -33,7 +37,7 @@ const CLASS_STATUS = {
 // ── Class drawer ──────────────────────────────────────────────
 
 const EMPTY_CLASS: ClassPatch & { name: string } = {
-  name: '', subject: null, jlpt_level: null, teacher_id: null, product_id: null,
+  name: '', category_id: null, subject: null, jlpt_level: null, teacher_id: null, product_id: null,
   modality: null, unit: '', meet_link: '', classroom_link: '',
   capacity: null, school_year: '', notes: '', status: 'ativa',
 }
@@ -44,11 +48,13 @@ function ClassDrawer({ row, onClose }: { row: ClassRow | null; onClose: () => vo
   const update = useUpdateClass()
   const { data: teachers = [] } = useTeachers('ativo')
   const { data: products = [] } = useProductsForClasses()
+  const { data: categories = [] } = useClassCategories()
 
   const [form, setForm] = useState<ClassPatch & { name: string }>(
     row
       ? {
           name:           row.name,
+          category_id:    row.category_id,
           subject:        row.subject,
           jlpt_level:     row.jlpt_level,
           teacher_id:     row.teacher_id,
@@ -147,6 +153,16 @@ function ClassDrawer({ row, onClose }: { row: ClassRow | null; onClose: () => vo
             onChange={e => set('name', e.target.value)}
             onFocus={focusBorder} onBlur={blurBorder}
             placeholder="Ex: JLPT N3 — Quarta 19h" />
+        </Field>
+
+        <Field label="Categoria (cor na agenda)">
+          <select className={selectCls} style={inputStyle} aria-label="Categoria"
+            value={form.category_id ?? ''}
+            onChange={e => set('category_id', e.target.value || null)}
+            onFocus={focusBorder} onBlur={blurBorder}>
+            <option value="">Sem categoria</option>
+            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Matéria">
@@ -353,6 +369,12 @@ function Occupancy({ enrolled, capacity }: { enrolled: number; capacity: number 
 
 // ── Page ──────────────────────────────────────────────────────
 
+type View = 'semana' | 'mes' | 'lista'
+const VIEW_KEY = 'bridge.aulas.view'
+const VIEWS: { key: View; label: string }[] = [
+  { key: 'semana', label: 'Semana' }, { key: 'mes', label: 'Mês' }, { key: 'lista', label: 'Lista' },
+]
+
 export default function AulasPage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<ClassStatus | 'all'>('ativa')
@@ -362,6 +384,22 @@ export default function AulasPage() {
   const classes  = useClasses(statusFilter === 'all' ? null : statusFilter)
   const students = useStudents('ativo')
   const deleteClass = useDeleteClass()
+  const categories = useClassCategories()
+  const [view, setView] = useState<View>(() => (localStorage.getItem(VIEW_KEY) as View) || 'semana')
+  const [teacherFilter, setTeacherFilter] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('')
+  const [showCategories, setShowCategories] = useState(false)
+
+  function chooseView(v: View) {
+    setView(v)
+    localStorage.setItem(VIEW_KEY, v)
+  }
+
+  const teacherOptions = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const c of classes.data ?? []) if (c.teacher) map.set(c.teacher.id, c.teacher.name)
+    return [...map].sort((a, b) => a[1].localeCompare(b[1]))
+  }, [classes.data])
 
   // Ocupação é derivada, nunca armazenada: entrada, trancamento, cancelamento e
   // virada de ano letivo mexem no aluno, e a contagem acompanha sozinha.
@@ -375,14 +413,20 @@ export default function AulasPage() {
 
   const filteredClasses = useMemo(() => {
     const q = search.trim().toLowerCase()
-    if (!q) return classes.data ?? []
     return (classes.data ?? []).filter(c =>
-      c.name.toLowerCase().includes(q) ||
-      (c.teacher?.name ?? '').toLowerCase().includes(q) ||
-      (c.unit ?? '').toLowerCase().includes(q) ||
-      (c.school_year ?? '').toLowerCase().includes(q),
+      (!teacherFilter || c.teacher_id === teacherFilter) &&
+      (!categoryFilter || c.category_id === categoryFilter) &&
+      (!q || [c.name, c.teacher?.name, c.unit, c.school_year].some(v => v?.toLowerCase().includes(q))),
     )
-  }, [classes.data, search])
+  }, [classes.data, search, teacherFilter, categoryFilter])
+
+  const filtering = !!(search || teacherFilter || categoryFilter)
+  const agendaProps = {
+    classes: filteredClasses,
+    categories: categories.data ?? [],
+    enrolled: enrolledByClass,
+    onOpen: (row: ClassRow) => setClassDrawer({ row }),
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -447,6 +491,41 @@ export default function AulasPage() {
           </div>
       </div>
 
+      <div className="flex items-center gap-3 flex-wrap">
+        <div role="group" aria-label="Visão" className="flex gap-1">
+          {VIEWS.map(v => (
+            <Botao key={v.key} variante={view === v.key ? 'primario' : 'secundario'}
+              aria-pressed={view === v.key} onClick={() => chooseView(v.key)}>
+              {v.label}
+            </Botao>
+          ))}
+        </div>
+        <select aria-label="Filtrar por professor" className={selectCls + ' !w-auto min-h-[42px]'} style={inputStyle}
+          value={teacherFilter} onChange={e => setTeacherFilter(e.target.value)}>
+          <option value="">Todos os professores</option>
+          {teacherOptions.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
+        <Botao variante="fantasma" onClick={() => setShowCategories(true)}>
+          <Palette className="w-4 h-4" aria-hidden="true" />
+          Categorias e cores
+        </Botao>
+      </div>
+
+      {(categories.data?.length ?? 0) > 0 && (
+        <div role="group" aria-label="Filtrar por categoria" className="flex gap-2 flex-wrap">
+          {categories.data!.map(c => (
+            <button key={c.id} type="button" aria-pressed={categoryFilter === c.id}
+              onClick={() => setCategoryFilter(categoryFilter === c.id ? '' : c.id)}
+              className={cn('min-h-[42px] px-3 rounded-lg text-[13px] text-ink', categoryFilter === c.id && 'ring-2 ring-current font-semibold')}
+              style={categoryStyle(c.color)}>
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {showCategories && <CategoryDrawer onClose={() => { setShowCategories(false); setCategoryFilter('') }} />}
+
       {classes.isLoading ? (
         <div className="flex items-center justify-center py-20">
           <Loader2 className="w-5 h-5 animate-spin text-ink-faint" />
@@ -454,9 +533,13 @@ export default function AulasPage() {
       ) : filteredClasses.length === 0 ? (
         <EmptyState
           icon={CalendarDays}
-          title={search ? 'Nenhuma aula encontrada' : 'Nenhuma aula cadastrada'}
-          hint={search ? undefined : 'Crie a primeira aula para começar a vincular alunos.'}
+          title={filtering ? 'Nenhuma aula encontrada' : 'Nenhuma aula cadastrada'}
+          hint={filtering ? undefined : 'Crie a primeira aula para começar a vincular alunos.'}
         />
+      ) : view === 'semana' ? (
+        <WeekView {...agendaProps} />
+      ) : view === 'mes' ? (
+        <MonthView {...agendaProps} />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {filteredClasses.map(c => (
