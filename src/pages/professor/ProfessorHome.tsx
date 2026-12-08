@@ -64,12 +64,12 @@ export default function ProfessorHome() {
       <div>
         <h1 className="text-[20px] font-semibold text-ink flex items-center gap-2">
           <CalendarDays className="w-5 h-5" style={{ color: ACCENT }} />
-          Minhas turmas
+          Minhas aulas
         </h1>
         <p className="text-[12.5px] text-ink-mute mt-1">
           {rows.length === 0
-            ? 'Nenhuma turma ativa atribuída a você.'
-            : `${rows.length} turma${rows.length !== 1 ? 's' : ''} ativa${rows.length !== 1 ? 's' : ''} · ${
+            ? 'Nenhuma aula ativa atribuída a você.'
+            : `${rows.length} aula${rows.length !== 1 ? 's' : ''} ativa${rows.length !== 1 ? 's' : ''} · ${
                 Array.from(activeByClass.values()).reduce((a, l) => a + l.length, 0)
               } aluno${Array.from(activeByClass.values()).reduce((a, l) => a + l.length, 0) !== 1 ? 's' : ''}`}
         </p>
@@ -95,9 +95,9 @@ export default function ProfessorHome() {
       {rows.length === 0 && ended.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 gap-3">
           <CalendarDays className="w-10 h-10 text-ink-ghost" />
-          <p className="text-[13px] text-ink-mute">Nenhuma turma atribuída</p>
+          <p className="text-[13px] text-ink-mute">Nenhuma aula atribuída</p>
           <p className="text-[12px] text-ink-faint max-w-[320px] text-center">
-            Quando a secretaria atribuir uma turma a você, ela aparece aqui.
+            Quando a secretaria atribuir uma aula a você, ela aparece aqui.
           </p>
         </div>
       ) : (
@@ -113,7 +113,7 @@ export default function ProfessorHome() {
       {ended.length > 0 && (
         <div className="flex flex-col gap-2 mt-2">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
-            Turmas encerradas
+            Aulas encerradas
           </p>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             {ended.map(c => (

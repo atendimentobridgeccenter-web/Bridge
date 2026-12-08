@@ -8,7 +8,7 @@ import type {
   FormNode, AssessmentConfig, AssessmentQuestion, AssessmentBand, JlptLevel,
 } from './FormBuilder'
 import { uid, isNodeAfterPayment } from './formConstants'
-import { bandUpperLimits, setBandUpper } from '@/lib/assessment'
+import { bandUpperLimits, setBandUpper, buildLevelText, levelTextShowsLevel, DEFAULT_LEVEL_TEXT } from '@/lib/assessment'
 import { LARANJA_ACAO, BORDA_CONTROLE } from '@/lib/theme'
 
 const JLPT_LEVELS: JlptLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1']
@@ -210,16 +210,40 @@ export default function AssessmentEditor({
 
       {cfg.showResult && (
         <div className="flex flex-col gap-2">
-          <label className={labelCls}>Título do Resultado</label>
+          <label className={labelCls}>Título do resultado</label>
           <input
             value={cfg.resultTitle ?? ''}
             onChange={e => setCfg({ resultTitle: e.target.value || undefined })}
-            placeholder="Ex: Seu nível é"
+            aria-label="Título do resultado"
+            placeholder="Ex: Parabéns, você concluiu!"
             className={inputCls}
             style={inputSty}
             onFocus={e => { e.currentTarget.style.borderColor = focusColor }}
             onBlur={e  => { e.currentTarget.style.borderColor = blurColor }}
           />
+
+          <label className={labelCls + ' mt-2'} htmlFor="assessment-level-text">Frase do nível</label>
+          <textarea
+            id="assessment-level-text"
+            rows={3}
+            value={cfg.levelText ?? ''}
+            onChange={e => setCfg({ levelText: e.target.value || undefined })}
+            placeholder={DEFAULT_LEVEL_TEXT}
+            className={inputCls + ' resize-y'}
+            style={inputSty}
+            onFocus={e => { e.currentTarget.style.borderColor = focusColor }}
+            onBlur={e  => { e.currentTarget.style.borderColor = blurColor }}
+          />
+          <p className="text-[13px] text-ink-mute">Escreva {'{nivel}'} onde o nível deve aparecer.</p>
+          <p className="text-[13px] text-ink-sub whitespace-pre-wrap break-words">
+            Prévia: {buildLevelText(cfg.levelText, cfg.bands[0]?.level ?? 'N5')}
+          </p>
+          {!levelTextShowsLevel(cfg.levelText) && (
+            <p role="alert" className="text-[13px] flex items-start gap-1.5" style={{ color: 'var(--warning)' }}>
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              O aluno não vai ver o nível nesta frase.
+            </p>
+          )}
         </div>
       )}
 

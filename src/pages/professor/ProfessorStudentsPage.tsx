@@ -60,7 +60,7 @@ export default function ProfessorStudentsPage() {
           Meus alunos
         </h1>
         <p className="text-[12.5px] text-ink-mute mt-1">
-          Todos os alunos das turmas sob sua responsabilidade.
+          Todos os alunos das aulas sob sua responsabilidade.
         </p>
       </div>
 
@@ -69,7 +69,7 @@ export default function ProfessorStudentsPage() {
         <div className="flex items-center gap-2 flex-1 min-w-[180px]">
           <Search className="w-4 h-4 text-ink-faint shrink-0" />
           <input value={search} onChange={e => setSearch(e.target.value)}
-            placeholder="Buscar aluno, responsável, turma…"
+            placeholder="Buscar aluno, responsável, aula…"
             className="flex-1 bg-transparent text-[13px] text-ink placeholder:text-ink-faint outline-none min-w-0" />
           {search && (
             <button onClick={() => setSearch('')} className="text-ink-faint hover:text-ink-sub transition-colors">
@@ -93,7 +93,7 @@ export default function ProfessorStudentsPage() {
         <div className="flex flex-col items-center justify-center py-20 gap-3">
           <Users className="w-10 h-10 text-ink-ghost" />
           <p className="text-[13px] text-ink-mute">
-            {search || !onlyActive ? 'Nenhum aluno encontrado' : 'Nenhum aluno ativo nas suas turmas'}
+            {search || !onlyActive ? 'Nenhum aluno encontrado' : 'Nenhum aluno ativo nas suas aulas'}
           </p>
         </div>
       ) : (

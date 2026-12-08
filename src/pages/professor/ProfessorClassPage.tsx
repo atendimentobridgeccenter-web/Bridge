@@ -281,7 +281,7 @@ export default function ProfessorClassPage() {
     return (
       <div className="flex flex-col items-center justify-center py-24 gap-3">
         <AlertCircle className="w-9 h-9 text-ink-ghost" />
-        <p className="text-[13px] text-ink-mute">Turma não encontrada entre as suas</p>
+        <p className="text-[13px] text-ink-mute">Aula não encontrada entre as suas</p>
         <button onClick={() => navigate('/professor')}
           className="text-[12px] px-3 py-1.5 rounded-lg transition-all"
           style={{ background: BG_CARD, border: `1px solid ${BORDER}`, color: 'rgba(var(--tint), 0.55)' }}>
@@ -297,7 +297,7 @@ export default function ProfessorClassPage() {
     <div className="flex flex-col gap-5 max-w-[900px] mx-auto">
       <button onClick={() => navigate('/professor')}
         className="flex items-center gap-1.5 text-[12px] text-ink-mute hover:text-ink transition-colors w-fit">
-        <ArrowLeft className="w-3.5 h-3.5" /> Minhas turmas
+        <ArrowLeft className="w-3.5 h-3.5" /> Minhas aulas
       </button>
 
       <div>
@@ -349,7 +349,7 @@ export default function ProfessorClassPage() {
         {rows.length === 0 ? (
           <div className="py-14 flex flex-col items-center gap-2">
             <Users className="w-7 h-7 text-ink-ghost" />
-            <p className="text-[12.5px] text-ink-mute">Nenhum aluno nesta turma</p>
+            <p className="text-[12.5px] text-ink-mute">Nenhum aluno nesta aula</p>
           </div>
         ) : (
           rows.map(s => (

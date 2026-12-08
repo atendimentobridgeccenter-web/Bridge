@@ -440,7 +440,7 @@ export default function PessoasPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
             { to: '/admin/leads',    label: 'Leads CRM',       sub: 'Kanban e pipeline completo',  color: '#60A5FA' },
-            { to: '/admin/alunos',   label: 'Gerenciar Alunos', sub: 'Turmas, matrículas, status',  color: '#34D399' },
+            { to: '/admin/alunos',   label: 'Gerenciar Alunos', sub: 'Aulas, matrículas, status',  color: '#34D399' },
             { to: '/admin/acessos',  label: 'Acessos',          sub: 'Quem tem acesso a cada curso', color: '#9474FF' },
           ].map(item => (
             <Link

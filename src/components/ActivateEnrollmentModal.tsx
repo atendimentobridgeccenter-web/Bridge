@@ -64,7 +64,7 @@ export default function ActivateEnrollmentModal({ student, onClose }: {
   async function submit() {
     setError(null)
     if (!effectiveClassId) {
-      setError('Escolha a turma. Sem turma o aluno fica fora do controle de matrícula.')
+      setError('Escolha a aula. Sem aula o aluno fica fora do controle de matrícula.')
       return
     }
     try {
@@ -123,12 +123,12 @@ export default function ActivateEnrollmentModal({ student, onClose }: {
           )}
 
           <div className="flex flex-col gap-1.5">
-            <Lbl>Turma</Lbl>
+            <Lbl>Aula</Lbl>
             <select className={selectCls} style={inputStyle}
               value={effectiveClassId}
               onChange={e => { setTouchedClass(true); setClassId(e.target.value) }}
               onFocus={focusBorder} onBlur={blurBorder}>
-              <option value="">Escolher turma…</option>
+              <option value="">Escolher aula…</option>
               {options.map(c => {
                 const occ  = activeByClass.get(c.id) ?? 0
                 const full = c.capacity != null && occ >= c.capacity
@@ -143,13 +143,13 @@ export default function ActivateEnrollmentModal({ student, onClose }: {
             </select>
             {options.length === 0 && (
               <p className="text-[11px] text-ink-mute">
-                Nenhuma turma ativa cadastrada — crie em Turmas antes de ativar.
+                Nenhuma aula ativa cadastrada — crie em Aulas antes de ativar.
               </p>
             )}
             {chosenFull && (
               <p className="text-[11px] flex items-start gap-1.5" style={{ color: '#FCD34D' }}>
                 <AlertCircle className="w-3 h-3 shrink-0 mt-0.5" />
-                Esta turma já está na capacidade ({chosenOccupied}/{chosen?.capacity}).
+                Esta aula já está na capacidade ({chosenOccupied}/{chosen?.capacity}).
                 Dá para ativar de todo jeito, mas vale conferir.
               </p>
             )}
@@ -175,7 +175,7 @@ export default function ActivateEnrollmentModal({ student, onClose }: {
 
           <p className="text-[11px] text-ink-faint leading-relaxed flex items-start gap-1.5">
             <Users className="w-3 h-3 shrink-0 mt-0.5" />
-            Ao ativar, o aluno passa a ocupar vaga na turma e aparece no portal do
+            Ao ativar, o aluno passa a ocupar vaga na aula e aparece no portal do
             professor responsável.
           </p>
         </div>

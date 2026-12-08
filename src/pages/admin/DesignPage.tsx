@@ -40,7 +40,7 @@ export default function DesignPage() {
         <TituloSecao titulo="Botão" kanji="部品" />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
           <Botao variante="primario"><Plus aria-hidden="true" />Nova matrícula</Botao>
-          <Botao variante="secundario"><ArrowRightLeft aria-hidden="true" />Trocar de turma</Botao>
+          <Botao variante="secundario"><ArrowRightLeft aria-hidden="true" />Trocar de aula</Botao>
           <Botao variante="fantasma"><History aria-hidden="true" />Ver histórico</Botao>
           <Botao variante="perigo">Cancelar matrícula</Botao>
           <Botao variante="secundario" icone aria-label="Mais ações"><MoreHorizontal aria-hidden="true" /></Botao>
@@ -104,7 +104,7 @@ export default function DesignPage() {
         <TituloSecao titulo="Arco" kanji="進度" />
         <div style={{ display: 'flex', gap: 48, alignItems: 'end' }}>
           <Arco width={220} fracao={0.85} numero="85%" descricao="recebido de novembro" />
-          <Arco fracao={0.6} numero="12 de 20" descricao="vagas na turma de sábado" />
+          <Arco fracao={0.6} numero="12 de 20" descricao="vagas na aula de sábado" />
           <Arco fracao={0.875} numero="7 de 8" descricao="aulas com presença" />
         </div>
       </section>
@@ -143,7 +143,7 @@ export default function DesignPage() {
         <TabelaWrap>
           <Tabela>
             <thead>
-              <tr><th>Aluno</th><th>Turma</th><th className="num">Valor</th><th>Situação</th></tr>
+              <tr><th>Aluno</th><th>Aula</th><th className="num">Valor</th><th>Situação</th></tr>
             </thead>
             <tbody>
               <tr>

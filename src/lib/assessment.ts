@@ -124,6 +124,21 @@ export function visibleInstruction(
   return text
 }
 
+export const DEFAULT_LEVEL_TEXT = 'Seu nível é {nivel}'
+
+const LEVEL_TOKEN = /\{n[ií]vel\}/gi
+
+/** A frase escrita pelo admin mostra o nível? (vazia usa o padrão, que mostra) */
+export function levelTextShowsLevel(template: string | undefined): boolean {
+  return !template?.trim() || new RegExp(LEVEL_TOKEN.source, 'i').test(template)
+}
+
+/** Frase do resultado (OS-030): troca todo `{nivel}` pelo nível calculado. */
+export function buildLevelText(template: string | undefined, level: string): string {
+  const base = template?.trim() ? template : DEFAULT_LEVEL_TEXT
+  return base.replace(LEVEL_TOKEN, () => level)
+}
+
 /**
  * Remove de `answers` as chaves (`{nodeId}`, `{nodeId}.score`, `{nodeId}.q.*`)
  * de qualquer nó do tipo `assessment` que não esteja em `finalPath` (o

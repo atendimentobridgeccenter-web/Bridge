@@ -1,7 +1,12 @@
 // Supabase Edge Function: provision-teacher-access
 // Runtime: Deno
 //
-// Cria a conta de acesso ao portal de um professor e a vincula à ficha dele.
+// Administra o acesso de um professor ao portal (OS-031). Ações (campo `action`):
+//   provision (padrão) — cria a conta, ou usa uma existente COM confirmação
+//   info               — e-mail da conta vinculada
+//   set_password       — define nova senha na conta vinculada
+//   remove             — desfaz o vínculo (não apaga a conta)
+// Erros voltam como { error, code? }.
 //
 // POR QUE ISSO É UMA FUNÇÃO, E NÃO UMA TELA DE CADASTRO:
 //   Definir app_metadata.role exige a service_role, que nunca pode ir para o
@@ -37,6 +42,20 @@ const ANON_KEY     = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
 
 const admin = createClient(SUPABASE_URL, SERVICE_KEY)
 
+const PER_PAGE = 200
+
+/** Procura a conta pelo e-mail em todas as páginas. */
+async function findUserByEmail(email: string) {
+  for (let page = 1; ; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: PER_PAGE })
+    // Sem a lista não dá para saber se o e-mail é de um admin: melhor falhar.
+    if (error) throw new Error(`Não consegui consultar as contas: ${error.message}`)
+    const found = data.users.find(u => u.email?.toLowerCase() === email)
+    if (found) return found
+    if (data.users.length < PER_PAGE) return null
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
 
@@ -58,12 +77,16 @@ Deno.serve(async (req: Request) => {
 
     // ── 2. Entrada ───────────────────────────────────────────────
     const body = await req.json().catch(() => ({}))
+    const action    = typeof body.action === 'string' ? body.action : 'provision'
     const teacherId = typeof body.teacherId === 'string' ? body.teacherId.trim() : ''
     const email     = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
     const password  = typeof body.password === 'string' ? body.password : ''
+    const reuseExisting = body.reuseExisting === true
 
+    if (!['provision', 'info', 'set_password', 'remove'].includes(action)) {
+      return json({ error: 'Ação desconhecida.' }, 400)
+    }
     if (!teacherId) return json({ error: 'teacherId é obrigatório.' }, 400)
-    if (!email || !email.includes('@')) return json({ error: 'Informe um e-mail válido.' }, 400)
     if (password && password.length < 8) {
       return json({ error: 'A senha precisa ter ao menos 8 caracteres.' }, 400)
     }
@@ -76,29 +99,65 @@ Deno.serve(async (req: Request) => {
       .single()
 
     if (tErr || !teacher) return json({ error: 'Professor não encontrado.' }, 404)
+
+    // ── 3b. Ações sobre um acesso que já existe ──────────────────
+    if (action !== 'provision') {
+      if (!teacher.auth_user_id) return json({ error: 'Este professor não tem acesso vinculado.' }, 409)
+
+      if (action === 'remove') {
+        const { error } = await admin.from('teachers').update({ auth_user_id: null }).eq('id', teacherId)
+        if (error) return json({ error: `Falha ao remover o acesso: ${error.message}` }, 500)
+        return json({ message: 'Acesso removido. A conta não foi apagada.' })
+      }
+
+      const { data: linked, error: linkedErr } = await admin.auth.admin.getUserById(teacher.auth_user_id)
+      if (linkedErr || !linked?.user) return json({ error: 'A conta vinculada não foi encontrada.' }, 404)
+      const isAdmin = linked.user.app_metadata?.role === 'admin'
+
+      if (action === 'info') return json({ email: linked.user.email, isAdmin })
+
+      if (isAdmin) {
+        return json({ error: 'A conta vinculada é de um administrador. Remova o acesso e crie um com o e-mail do professor.' }, 409)
+      }
+      if (!password) return json({ error: 'Informe a nova senha.' }, 400)
+      const { error: pwErr } = await admin.auth.admin.updateUserById(linked.user.id, { password })
+      if (pwErr) return json({ error: `Falha ao definir a senha: ${pwErr.message}` }, 500)
+      return json({ email: linked.user.email, message: 'Nova senha definida.' })
+    }
+
+    if (!email || !email.includes('@')) return json({ error: 'Informe um e-mail válido.' }, 400)
     if (teacher.auth_user_id) {
       return json({ error: 'Este professor já tem acesso vinculado.' }, 409)
     }
 
-    // ── 4. Reaproveita a conta se o e-mail já existir ────────────
-    // Sem isso, dar acesso a alguém que já é usuário falharia com
-    // "email already registered" e deixaria o admin sem saída pela interface.
+    // ── 4. Conta existente: só com confirmação, nunca de admin ───
+    // Antes, a conta era vinculada em silêncio e a senha digitada era
+    // descartada, inclusive quando o e-mail era o do próprio administrador.
     let userId: string | null = null
     let reused = false
 
-    const { data: list } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 })
-    const existing = list?.users?.find(u => u.email?.toLowerCase() === email)
+    const existing = await findUserByEmail(email)
 
     if (existing) {
+      if (existing.app_metadata?.role === 'admin') {
+        return json({ error: 'Este e-mail é de um administrador. Use o e-mail do professor.', code: 'admin_email' }, 409)
+      }
+      const { data: other, error: otherErr } = await admin
+        .from('teachers').select('name').eq('auth_user_id', existing.id).maybeSingle()
+      if (otherErr) return json({ error: `Falha ao conferir o vínculo: ${otherErr.message}` }, 500)
+      if (other) {
+        return json({ error: `Este e-mail já é o acesso de ${other.name}.`, code: 'linked_elsewhere' }, 409)
+      }
+      if (!reuseExisting) {
+        return json({ error: 'Já existe uma conta com este e-mail.', code: 'account_exists' }, 409)
+      }
       userId = existing.id
       reused = true
-      // Garante o papel, mas nunca rebaixa um admin que por acaso use este e-mail.
-      if (existing.app_metadata?.role !== 'admin') {
-        const { error: updErr } = await admin.auth.admin.updateUserById(existing.id, {
-          app_metadata: { ...existing.app_metadata, role: 'professor' },
-        })
-        if (updErr) return json({ error: `Falha ao definir o papel: ${updErr.message}` }, 500)
-      }
+      const { error: updErr } = await admin.auth.admin.updateUserById(existing.id, {
+        app_metadata: { ...existing.app_metadata, role: 'professor' },
+        ...(password ? { password } : {}),
+      })
+      if (updErr) return json({ error: `Falha ao atualizar a conta: ${updErr.message}` }, 500)
     } else {
       const { data: created, error: createErr } = await admin.auth.admin.createUser({
         email,
@@ -134,7 +193,7 @@ Deno.serve(async (req: Request) => {
       email,
       reused,
       message: reused
-        ? 'Conta existente vinculada e papel de professor aplicado.'
+        ? `Conta existente vinculada como professor${password ? ', com a senha nova' : ' (a senha continua a mesma)'}.`
         : 'Conta criada e vinculada.',
     })
 

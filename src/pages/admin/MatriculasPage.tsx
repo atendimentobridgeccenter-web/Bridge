@@ -106,7 +106,7 @@ export default function MatriculasPage() {
       if (!map.has(key)) {
         map.set(key, {
           key,
-          name:     s.class?.name ?? 'Sem turma — aguardando alocação',
+          name:     s.class?.name ?? 'Sem aula — aguardando alocação',
           schedule: s.class ? formatSchedule(s.class.sessions) : '—',
           teacher:  s.class?.teacher?.name ?? 'Sem professor',
           capacity: s.class?.capacity ?? null,
@@ -139,7 +139,7 @@ export default function MatriculasPage() {
   }
 
   function exportCSV() {
-    const header = ['Aluno','Responsável','Turma','Professor','Horário','Início',
+    const header = ['Aluno','Responsável','Aula','Professor','Horário','Início',
       'Status','Pagamento','Pago em','Mensalidade','Nome no depósito']
     const rows = filtered.map(s => [
       s.student_name, s.responsible_name ?? '',
@@ -173,7 +173,7 @@ export default function MatriculasPage() {
             Controle de Matrícula
           </h1>
           <p className="text-[12.5px] text-ink-mute mt-1 max-w-[560px]">
-            Quem está em cada turma, quem tem pagamento em aberto e quem ainda
+            Quem está em cada aula, quem tem pagamento em aberto e quem ainda
             precisa ser alocado. As vagas são contadas a partir dos alunos ativos.
           </p>
         </div>
@@ -198,7 +198,7 @@ export default function MatriculasPage() {
         <Stat label="Rascunhos"       value={totals.rascunhos} color="#FDBA74"
               hint="Criados pelo pagamento, aguardando revisão" />
         <Stat label="Pagto. em aberto" value={totals.emAberto} color="#FCD34D" />
-        <Stat label="Sem turma"       value={totals.semTurma}  color="#F87171"
+        <Stat label="Sem aula"       value={totals.semTurma}  color="#F87171"
               hint="Precisam ser alocados" />
       </div>
 
@@ -208,14 +208,14 @@ export default function MatriculasPage() {
         <div className="flex items-center gap-2 flex-1 min-w-[180px]">
           <Search className="w-4 h-4 text-ink-faint shrink-0" />
           <input value={search} onChange={e => setSearch(e.target.value)}
-            placeholder="Buscar aluno, responsável, turma, professor…"
+            placeholder="Buscar aluno, responsável, aula, professor…"
             className="flex-1 bg-transparent text-[13px] text-ink placeholder:text-ink-faint outline-none min-w-0" />
         </div>
 
         <select className={selectCls} style={selectStyle}
           value={classFilter} onChange={e => setClassFilter(e.target.value)}>
-          <option value="all">Todas as turmas</option>
-          <option value="__sem_turma__">Sem turma (a alocar)</option>
+          <option value="all">Todas as aulas</option>
+          <option value="__sem_turma__">Sem aula (a alocar)</option>
           {(classes.data ?? []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
 

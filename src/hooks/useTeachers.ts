@@ -65,8 +65,49 @@ export function useUpdateTeacher() {
   })
 }
 
+/** Erro devolvido pela função de acesso, com o motivo escrito por ela. */
+export class TeacherAccessError extends Error {
+  code?: string
+  constructor(message: string, code?: string) {
+    super(message)
+    this.name = 'TeacherAccessError'
+    this.code = code
+  }
+}
+
+interface AccessResponse {
+  userId?: string
+  email?: string
+  isAdmin?: boolean
+  message?: string
+  warning?: string
+  error?: string
+  code?: string
+}
+
+export interface AccessInput {
+  action?: 'provision' | 'info' | 'set_password' | 'remove'
+  teacherId: string
+  email?: string
+  password?: string
+  reuseExisting?: boolean
+}
+
+async function callTeacherAccess(input: AccessInput): Promise<AccessResponse> {
+  const { data, error } = await supabase.functions.invoke<AccessResponse>('provision-teacher-access', { body: input })
+  if (error) {
+    // Em resposta de erro o supabase-js só diz "non-2xx status code"; o motivo
+    // vem no corpo, guardado em `context`.
+    const body = await (error as { context?: Response }).context?.json?.().catch(() => null) as AccessResponse | null | undefined
+    throw new TeacherAccessError(body?.error ?? error.message, body?.code)
+  }
+  if (!data) throw new TeacherAccessError('A função não retornou resposta.')
+  if (data.error) throw new TeacherAccessError(data.error, data.code)
+  return data
+}
+
 /**
- * Cria a conta de acesso ao portal e vincula à ficha do professor.
+ * Cria, altera ou remove o acesso do professor ao portal.
  *
  * Passa pela Edge Function porque definir app_metadata.role exige service_role,
  * que não pode ir para o frontend. E não existe auto-cadastro: quem concede
@@ -76,26 +117,22 @@ export function useUpdateTeacher() {
 export function useProvisionTeacherAccess() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (input: { teacherId: string; email: string; password?: string }) => {
-      const { data, error } = await supabase.functions.invoke<{
-        userId?: string
-        email?: string
-        reused?: boolean
-        message?: string
-        warning?: string
-        error?: string
-      }>('provision-teacher-access', { body: input })
-
-      if (error) throw error
-      if (!data) throw new Error('A função não retornou resposta.')
-      if (data.error) throw new Error(data.error)
-      return data
-    },
+    mutationFn: callTeacherAccess,
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['teachers'] }) },
   })
 }
 
-// Professor com turma vinculada não é removido: a FK em classes.teacher_id usa
+/** E-mail da conta vinculada ao professor. */
+export function useTeacherAccessInfo(teacherId: string, authUserId: string | null) {
+  return useQuery({
+    queryKey: ['teacher-access', teacherId, authUserId],
+    enabled: !!authUserId,
+    retry: false,
+    queryFn: () => callTeacherAccess({ action: 'info', teacherId }),
+  })
+}
+
+// Professor com aula vinculada não é removido: a FK em classes.teacher_id usa
 // SET NULL, então a turma ficaria sem responsável silenciosamente. Inativar
 // preserva o histórico e tira o professor das listas de seleção.
 export function useDeleteTeacher() {

@@ -197,7 +197,7 @@ function GradeForm({ studentId, defaultClassId, row, onClose }: {
           value={form.class_id}
           onChange={e => setForm(f => ({ ...f, class_id: e.target.value }))}
           onFocus={focusBorder} onBlur={blurBorder}>
-          <option value="">Turma não definida</option>
+          <option value="">Aula não definida</option>
           {classes.map(c => (
             <option key={c.id} value={c.id}>
               {c.name}{c.status === 'encerrada' ? ' (encerrada)' : ''}
@@ -448,7 +448,7 @@ export default function StudentProfilePage() {
         {/* Coluna central e direita */}
         <div className="lg:col-span-2 flex flex-col gap-4">
 
-          <Card title="Turma" icon={CalendarDays}>
+          <Card title="Aula" icon={CalendarDays}>
             {s.class ? (
               <>
                 <p className="text-[13.5px] font-semibold text-ink">{s.class.name}</p>
@@ -475,18 +475,18 @@ export default function StudentProfilePage() {
                       <BookOpen className="w-3 h-3" /> Classroom
                     </a>
                   )}
-                  <RouterLink to="/admin/turmas"
+                  <RouterLink to="/admin/aulas"
                     className="text-[11.5px] flex items-center gap-1.5 transition-colors hover:opacity-80 ml-auto"
                     style={{ color: ACCENT }}>
-                    <ExternalLink className="w-3 h-3" /> Gerenciar turma
+                    <ExternalLink className="w-3 h-3" /> Gerenciar aula
                   </RouterLink>
                 </div>
               </>
             ) : (
               <div className="flex flex-col gap-2">
-                <p className="text-[12.5px] text-ink-mute">Sem turma vinculada.</p>
+                <p className="text-[12.5px] text-ink-mute">Sem aula vinculada.</p>
                 <p className="text-[11.5px] text-ink-faint">
-                  Horário, professor e links de acesso vêm da turma — vincule uma na ficha do aluno.
+                  Horário, professor e links de acesso vêm da aula — vincule uma na ficha do aluno.
                 </p>
               </div>
             )}

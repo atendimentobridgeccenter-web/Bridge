@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase'
 import { toast } from 'sonner'
 import type { FormNode, OptionPrice, NodeType, SocialLink, BankInfo } from './FormBuilder'
 import type { AssessmentConfig, AssessmentQuestion, JlptLevel } from './FormBuilder'
-import { scoreAssessment, formatScore, cleanupAssessmentAnswers, visibleInstruction } from '@/lib/assessment'
+import { scoreAssessment, formatScore, cleanupAssessmentAnswers, visibleInstruction, buildLevelText } from '@/lib/assessment'
 
 // ── Social platform display config ───────────────────────────
 
@@ -1287,8 +1287,8 @@ function AssessmentScreen({ node, pct, onFinish, onExitBack }: {
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-[#F1F5F9] break-words">
               {config?.resultTitle || 'Seu resultado'}
             </h1>
-            <p className="text-[17px] mt-4 leading-relaxed" style={{ color: 'rgba(255,255,255,0.45)' }}>
-              {result.level ? `Seu nível é ${result.level}` : 'Não foi possível calcular seu nível agora.'}
+            <p className="text-[17px] mt-4 leading-relaxed whitespace-pre-wrap break-words" style={{ color: 'rgba(255,255,255,0.45)' }}>
+              {result.level ? buildLevelText(config?.levelText, result.level) : 'Não foi possível calcular seu nível agora.'}
             </p>
           </div>
 

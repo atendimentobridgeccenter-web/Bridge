@@ -13,6 +13,10 @@ import { FUNDO, LARANJA_ACAO, ON_LARANJA } from '@/lib/theme'
 const TITLES: Record<string, string> = {
   '/admin':          'Dashboard',
   '/admin/leads':    'Leads CRM',
+  '/admin/alunos':      'Alunos',
+  '/admin/aulas':       'Aulas',
+  '/admin/professores': 'Professores',
+  '/admin/matriculas':  'Matrículas',
   '/admin/products': 'Produtos',
   '/admin/builder':  'Páginas',
   '/admin/settings': 'Configurações',

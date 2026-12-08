@@ -265,7 +265,7 @@ function EvaluationForm({ contactKey, leadId, row, currentStage, onClose }: {
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <Lbl>Turma recomendada</Lbl>
+              <Lbl>Aula recomendada</Lbl>
               <select className={selectCls} style={inputStyle}
                 value={form.recommended_class_id}
                 onChange={e => set('recommended_class_id', e.target.value)}
@@ -296,7 +296,7 @@ function EvaluationForm({ contactKey, leadId, row, currentStage, onClose }: {
               value={form.outcome_note}
               onChange={e => set('outcome_note', e.target.value)}
               onFocus={focusBorder} onBlur={blurBorder}
-              placeholder="Nível observado, pontos de atenção, turma e horário em que o aluno se encaixa…" />
+              placeholder="Nível observado, pontos de atenção, aula e horário em que o aluno se encaixa…" />
           </div>
         </>
       )}

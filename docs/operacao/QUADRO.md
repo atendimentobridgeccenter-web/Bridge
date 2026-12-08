@@ -24,11 +24,14 @@
 | [OS-021](os/OS-021.md) | Telas: Financeiro, Cursos, Acessos, Cupons, Configurações | 🟡 Média | ABERTA (depende da OS-017) | — |
 | [OS-022](os/OS-022.md) | Telas: portal do professor e construtor de formulário | 🟡 Média | ABERTA (depende da OS-017 e das OS-011/012/013) | — |
 | [OS-024](os/OS-024.md) | Faixas da avaliação por intervalo ("Até 5 · De 6 a 13 · De 14 a 21") | 🟡 Média | NO AR — falta conferência do Everton (`efbbf88` já está no `origin/main`) | OP-01 |
-| [OS-025](os/OS-025.md) | Instrução opcional em cada questão da avaliação | 🟡 Média | EM REVISÃO — feita pelo Cérebro, sem Gates; **não está no `origin`** | — |
-| [OS-026](os/OS-026.md) | Leads CRM só com quem não fechou; Central de Clientes só com quem fechou ou comprou | 🟠 Alta | EM REVISÃO — feita pelo Cérebro, sem Gates; **não está no `origin`** | — |
-| [OS-027](os/OS-027.md) | Pipeline: quadro na altura da tela, rolagem por coluna e "Carregar mais" | 🟡 Média | EM REVISÃO — feita pelo Cérebro, sem Gates; **não está no `origin`** | — |
-| [OS-028](os/OS-028.md) | Pipeline: cartões com data de cadastro, troca rápida de estágio e arrastar entre colunas | 🟠 Alta | EM REVISÃO — feita pelo Cérebro, sem Gates; **não está no `origin`** | — |
-| [OS-029](os/OS-029.md) | Pipeline: filtro avançado | 🟡 Média | EM REVISÃO — feita pelo Cérebro, sem Gates; **não está no `origin`** | — |
+| [OS-025](os/OS-025.md) | Instrução opcional em cada questão da avaliação | 🟡 Média | EM REVISÃO — feita pelo Cérebro, sem Gates; no `origin/main` (`02fd756`) | — |
+| [OS-026](os/OS-026.md) | Leads CRM só com quem não fechou; Central de Clientes só com quem fechou ou comprou | 🟠 Alta | EM REVISÃO — feita pelo Cérebro, sem Gates; no `origin/main` (`02fd756`) | — |
+| [OS-027](os/OS-027.md) | Pipeline: quadro na altura da tela, rolagem por coluna e "Carregar mais" | 🟡 Média | EM REVISÃO — feita pelo Cérebro, sem Gates; no `origin/main` (`02fd756`) | — |
+| [OS-028](os/OS-028.md) | Pipeline: cartões com data de cadastro, troca rápida de estágio e arrastar entre colunas | 🟠 Alta | EM REVISÃO — feita pelo Cérebro, sem Gates; no `origin/main` (`02fd756`) | — |
+| [OS-029](os/OS-029.md) | Pipeline: filtro avançado | 🟡 Média | EM REVISÃO — feita pelo Cérebro, sem Gates; no `origin/main` (`02fd756`) | — |
+| [OS-030](os/OS-030.md) | Avaliação: personalizar a frase do nível na tela de resultado | 🟡 Média | EM REVISÃO (sem gates) | — |
+| [OS-031](os/OS-031.md) | Acesso do professor: não vincular conta de admin, não ignorar a senha, mostrar o erro | 🔴 Crítica | EM REVISÃO (sem gates) | — |
+| [OS-032](os/OS-032.md) | "Turmas" vira "Aulas"; Professores com página própria no menu | 🟠 Alta | EM REVISÃO (sem gates) | — |
 
 ## Backlog (ainda sem OS)
 

@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Package, Users, LogOut, Settings,
   ChevronLeft, ChevronRight, GraduationCap, ReceiptText, Ticket, KeyRound, Columns, ClipboardList,
-  CalendarDays, ClipboardCheck,
+  CalendarDays, UserRound, ClipboardCheck,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/cn'
@@ -32,7 +32,8 @@ const NAV_GROUPS = [
     label: 'Escola',
     items: [
       { to: '/admin/alunos',     icon: GraduationCap,  label: 'Alunos',     end: false },
-      { to: '/admin/turmas',     icon: CalendarDays,   label: 'Turmas',     end: false },
+      { to: '/admin/aulas',      icon: CalendarDays,   label: 'Aulas',      end: false },
+      { to: '/admin/professores', icon: UserRound,     label: 'Professores', end: false },
       { to: '/admin/matriculas', icon: ClipboardCheck, label: 'Matrículas', end: false },
     ],
   },

@@ -14,7 +14,8 @@ const ProductBuilder    = lazy(() => import('@/pages/admin/ProductBuilder'))
 const ProductConfigPage = lazy(() => import('@/pages/admin/ProductConfigPage'))
 const SettingsPage      = lazy(() => import('@/pages/admin/SettingsPage'))
 const StudentsPage      = lazy(() => import('@/pages/admin/StudentsPage'))
-const TurmasPage        = lazy(() => import('@/pages/admin/TurmasPage'))
+const AulasPage         = lazy(() => import('@/pages/admin/AulasPage'))
+const ProfessoresPage   = lazy(() => import('@/pages/admin/ProfessoresPage'))
 const MatriculasPage    = lazy(() => import('@/pages/admin/MatriculasPage'))
 const StudentProfile    = lazy(() => import('@/pages/admin/StudentProfilePage'))
 // Página de desenvolvimento do design system (OS-016). Fora do menu de
@@ -75,7 +76,9 @@ export default function App() {
             <Route path="leads/:id"               element={<LeadProfile />} />
             <Route path="alunos"                  element={<StudentsPage />} />
             <Route path="alunos/:id"              element={<StudentProfile />} />
-            <Route path="turmas"                  element={<TurmasPage />} />
+            <Route path="aulas"                   element={<AulasPage />} />
+            <Route path="professores"             element={<ProfessoresPage />} />
+            <Route path="turmas"                  element={<Navigate to="/admin/aulas" replace />} />
             <Route path="matriculas"              element={<MatriculasPage />} />
             <Route path="contatos"                element={<Contacts />} />
             <Route path="pessoas"                 element={<PessoasPage />} />

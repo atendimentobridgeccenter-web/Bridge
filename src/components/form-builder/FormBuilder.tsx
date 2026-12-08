@@ -106,7 +106,8 @@ export interface AssessmentConfig {
   questions:    AssessmentQuestion[]   // >= 1
   bands:        AssessmentBand[]       // >= 1, ordenadas por minScore crescente, a primeira com minScore = 0
   showResult:   boolean                // padrão true
-  resultTitle?: string                 // ex.: "Seu nível é"
+  resultTitle?: string                 // ex.: "Parabéns, você concluiu!"
+  levelText?:   string                 // frase com {nivel}; ausente = "Seu nível é {nivel}"
 }
 
 export interface FormNode {
@@ -1133,7 +1134,7 @@ function QuestionEditor({
         </select>
         <p className="text-[11px] text-ink-mute leading-relaxed">
           Quando o pagamento é confirmado, a resposta desta pergunta vai para o
-          campo escolhido na ficha criada automaticamente. Turma, mensalidade e
+          campo escolhido na ficha criada automaticamente. Aula, mensalidade e
           status ficam de fora: são decisão da equipe na revisão da matrícula.
         </p>
       </div>

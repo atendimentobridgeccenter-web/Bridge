@@ -439,12 +439,12 @@ function StudentDrawer({ student, onClose }: { student: Student | null; onClose:
               </div>
             )}
 
-            <Field label="Turma">
+            <Field label="Aula">
               <select className={selectCls} style={inputStyle}
                 value={form.class_id ?? ''}
                 onChange={e => set('class_id', e.target.value || null)}
                 onFocus={focusBorder} onBlur={blurBorder}>
-                <option value="">Sem turma definida</option>
+                <option value="">Sem aula definida</option>
                 {classOptions.map(c => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -454,7 +454,7 @@ function StudentDrawer({ student, onClose }: { student: Student | null; onClose:
               </select>
               {classOptions.length === 0 && (
                 <p className="text-[11px] text-ink-mute">
-                  Nenhuma turma ativa cadastrada — crie em Turmas.
+                  Nenhuma aula ativa cadastrada — crie em Aulas.
                 </p>
               )}
             </Field>
@@ -463,7 +463,7 @@ function StudentDrawer({ student, onClose }: { student: Student | null; onClose:
               <div className="rounded-xl px-3.5 py-3 flex flex-col gap-2"
                 style={{ background: BG_INPUT, border: `1px solid ${BORDER}` }}>
                 <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint">
-                  Herdado da turma
+                  Herdado da aula
                 </p>
                 <div className="flex flex-col gap-1.5">
                   <InheritedRow icon={Clock} value={formatSchedule(selectedClass.sessions)} />
@@ -483,7 +483,7 @@ function StudentDrawer({ student, onClose }: { student: Student | null; onClose:
                   )}
                 </div>
                 <p className="text-[11px] text-ink-faint leading-relaxed">
-                  Para mudar horário, professor ou links, edite a turma — a alteração
+                  Para mudar horário, professor ou links, edite a aula — a alteração
                   vale para todos os alunos dela.
                 </p>
               </div>
@@ -850,7 +850,7 @@ function TurmasView({
       if (!map.has(key)) {
         map.set(key, {
           key,
-          name:     s.class?.name ?? 'Sem turma',
+          name:     s.class?.name ?? 'Sem aula',
           schedule: s.class ? formatSchedule(s.class.sessions) : '—',
           teacher:  s.class?.teacher?.name ?? 'Sem professor',
           capacity: s.class?.capacity ?? null,
@@ -869,7 +869,7 @@ function TurmasView({
   if (groups.length === 0) return (
     <div className="flex flex-col items-center justify-center py-20 gap-3">
       <GraduationCap className="w-10 h-10 text-ink-ghost" />
-      <p className="text-[13px]" style={{ color: INK_FAINT }}>Nenhuma turma encontrada</p>
+      <p className="text-[13px]" style={{ color: INK_FAINT }}>Nenhuma aula encontrada</p>
     </div>
   )
 
@@ -1011,7 +1011,7 @@ export default function StudentsPage() {
 
   function exportCSV() {
     const header = ['Aluno','Responsável','Nascimento','Tel Responsável','Tel Aluno','Email','Endereço',
-      'Início','Matéria','Nível/Ano','Turma','Professor','Horário','Modalidade',
+      'Início','Matéria','Nível/Ano','Aula','Professor','Horário','Modalidade',
       'Nome no depósito','Mensalidade','Pagamento','Status','Motivo cancelamento']
     const rows = filtered.map(s => [
       s.student_name, s.responsible_name ?? '', s.birth_date ?? '',
@@ -1058,7 +1058,7 @@ export default function StudentsPage() {
                 </button>
                 <button
                   onClick={() => setView('turmas')}
-                  title="Vista por turmas"
+                  title="Vista por aulas"
                   className="flex items-center justify-center px-2.5 py-2 transition-all cursor-pointer"
                   style={view === 'turmas'
                     ? { background: 'rgba(var(--tint), 0.07)', color: '#34D399' }

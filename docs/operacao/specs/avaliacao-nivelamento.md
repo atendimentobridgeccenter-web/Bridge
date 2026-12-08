@@ -32,7 +32,8 @@ interface AssessmentConfig {
   questions:  AssessmentQuestion[]   // ≥ 1
   bands:      AssessmentBand[]       // ≥ 1, ordenadas por minScore crescente, a primeira com minScore = 0
   showResult: boolean                // padrão true
-  resultTitle?: string               // ex.: "Seu nível é"
+  resultTitle?: string               // título do resultado, ex.: "Parabéns, você concluiu!"
+  levelText?: string                 // frase do nível, com {nivel}; ausente = "Seu nível é {nivel}" (OS-030)
 }
 
 // FormNode ganha:  type: 'assessment'  e  assessment?: AssessmentConfig

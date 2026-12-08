@@ -13,7 +13,7 @@ import {
 
 
 const NAV = [
-  { to: '/professor',        icon: CalendarDays, label: 'Minhas turmas', end: true  },
+  { to: '/professor',        icon: CalendarDays, label: 'Minhas aulas', end: true  },
   { to: '/professor/alunos', icon: Users,        label: 'Meus alunos',   end: false },
 ]
 
@@ -109,10 +109,10 @@ export default function ProfessorLayout() {
             </div>
             <p className="text-[13px] text-ink-sub leading-relaxed">
               Esta conta de acesso não está ligada a nenhuma ficha de professor ativa,
-              então não há turmas para mostrar.
+              então não há aulas para mostrar.
             </p>
             <p className="text-[13px] text-ink-mute leading-relaxed">
-              Peça à secretaria para abrir <strong className="text-ink-sub">Turmas → Professores</strong>,
+              Peça à secretaria para abrir <strong className="text-ink-sub">Professores</strong>,
               editar sua ficha e vinculá-la a este e-mail
               (<span className="text-ink-sub">{user.email}</span>).
             </p>
