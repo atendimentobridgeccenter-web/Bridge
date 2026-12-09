@@ -110,24 +110,24 @@ export default function StripePricePicker({ value, onChange, placeholder = 'Sele
         className={cn(
           'w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-[13px] text-left transition-all',
           open
-            ? 'border border-[#E8521A]/50 bg-[#0D0E12]'
-            : 'border border-tint/7 bg-[#0D0E12] hover:border-tint/15',
+            ? 'border border-[color-mix(in_srgb,var(--laranja-acao)_50%,transparent)] bg-[var(--campo)]'
+            : 'border border-tint/7 bg-[var(--campo)] hover:border-tint/15',
         )}
       >
         {selected ? (
           <>
             <span className={cn(
-              'text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0',
+              'text-[13px] font-bold px-1.5 py-0.5 rounded shrink-0',
               selected.livemode
-                ? 'bg-emerald-500/10 text-emerald-400'
-                : 'bg-amber-500/10 text-amber-400',
+                ? 'bg-[color-mix(in_srgb,var(--ok)_10%,transparent)] text-[var(--ok)]'
+                : 'bg-[color-mix(in_srgb,var(--atencao)_10%,transparent)] text-[var(--atencao)]',
             )}>
               {selected.livemode ? 'LIVE' : 'TEST'}
             </span>
             <span className="flex-1 text-ink truncate font-medium">
               {selected.nickname ?? selected.productName}
             </span>
-            <span className="text-[#E8521A] font-bold font-mono shrink-0">
+            <span className="text-[var(--laranja-texto)] font-bold font-mono shrink-0">
               {fmtAmount(selected.amount, selected.currency)}{intervalLabel(selected.interval)}
             </span>
           </>
@@ -145,7 +145,7 @@ export default function StripePricePicker({ value, onChange, placeholder = 'Sele
         <div
           className="absolute z-50 w-full mt-1.5 rounded-xl overflow-hidden shadow-2xl"
           style={{
-            background: '#16181F',
+            background: 'var(--superficie)',
             border: '1px solid rgba(var(--tint), 0.09)',
             boxShadow: '0 24px 64px rgba(0,0,0,0.5)',
           }}
@@ -172,10 +172,10 @@ export default function StripePricePicker({ value, onChange, placeholder = 'Sele
           <div className="max-h-64 overflow-y-auto">
             {error ? (
               <div className="px-4 py-5 text-center">
-                <p className="text-[12px] text-red-400 mb-3">{error}</p>
+                <p className="text-[13px] text-[var(--erro)] mb-3">{error}</p>
                 <button
                   onClick={fetchPrices}
-                  className="text-[11px] text-ink-mute hover:text-ink flex items-center gap-1.5 mx-auto"
+                  className="text-[13px] text-ink-mute hover:text-ink flex items-center gap-1.5 mx-auto"
                 >
                   <RefreshCw className="w-3 h-3" /> Tentar novamente
                 </button>
@@ -183,10 +183,10 @@ export default function StripePricePicker({ value, onChange, placeholder = 'Sele
             ) : loading ? (
               <div className="flex items-center justify-center gap-2 py-8">
                 <RefreshCw className="w-4 h-4 text-ink-mute animate-spin" />
-                <span className="text-[12px] text-ink-mute">Buscando preços no Stripe…</span>
+                <span className="text-[13px] text-ink-mute">Buscando preços no Stripe…</span>
               </div>
             ) : filtered.length === 0 ? (
-              <p className="text-[12px] text-ink-mute text-center py-6">
+              <p className="text-[13px] text-ink-mute text-center py-6">
                 {query ? 'Nenhum preço encontrado.' : 'Nenhum preço ativo no Stripe.'}
               </p>
             ) : (
@@ -198,7 +198,7 @@ export default function StripePricePicker({ value, onChange, placeholder = 'Sele
                   className={cn(
                     'w-full flex items-center gap-3 px-3 py-3 text-left transition-colors',
                     value === price.priceId
-                      ? 'bg-[#E8521A]/8'
+                      ? 'bg-[color-mix(in_srgb,var(--laranja-acao)_8%,transparent)]'
                       : 'hover:bg-tint/3',
                   )}
                   style={{ borderBottom: '1px solid rgba(var(--tint), 0.04)' }}
@@ -209,25 +209,25 @@ export default function StripePricePicker({ value, onChange, placeholder = 'Sele
                         {price.nickname ?? price.productName}
                       </span>
                       {price.nickname && (
-                        <span className="text-[10px] text-ink-faint truncate hidden sm:inline">
+                        <span className="text-[13px] text-ink-faint truncate hidden sm:inline">
                           {price.productName}
                         </span>
                       )}
                     </div>
-                    <p className="text-[10px] font-mono text-ink-faint mt-0.5">{price.priceId}</p>
+                    <p className="text-[13px] font-mono text-ink-faint mt-0.5">{price.priceId}</p>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
                     <span className={cn(
-                      'text-[9px] font-bold px-1.5 py-0.5 rounded',
-                      price.livemode ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400',
+                      'text-[13px] font-bold px-1.5 py-0.5 rounded',
+                      price.livemode ? 'bg-[color-mix(in_srgb,var(--ok)_10%,transparent)] text-[var(--ok)]' : 'bg-[color-mix(in_srgb,var(--atencao)_10%,transparent)] text-[var(--atencao)]',
                     )}>
                       {price.livemode ? 'LIVE' : 'TEST'}
                     </span>
-                    <span className="text-[13px] font-bold font-mono text-[#E8521A]">
+                    <span className="text-[13px] font-bold font-mono text-[var(--laranja-texto)]">
                       {fmtAmount(price.amount, price.currency)}{intervalLabel(price.interval)}
                     </span>
-                    {value === price.priceId && <Check className="w-3.5 h-3.5 text-[#E8521A]" />}
+                    {value === price.priceId && <Check className="w-3.5 h-3.5 text-[var(--laranja-texto)]" />}
                   </div>
                 </button>
               ))
@@ -240,10 +240,10 @@ export default function StripePricePicker({ value, onChange, placeholder = 'Sele
               className="flex items-center justify-between px-3 py-2"
               style={{ borderTop: '1px solid rgba(var(--tint), 0.06)' }}
             >
-              <span className="text-[10px] text-ink-faint">{prices.length} preço{prices.length !== 1 ? 's' : ''} encontrado{prices.length !== 1 ? 's' : ''}</span>
+              <span className="text-[13px] text-ink-faint">{prices.length} preço{prices.length !== 1 ? 's' : ''} encontrado{prices.length !== 1 ? 's' : ''}</span>
               <button
                 onClick={fetchPrices}
-                className="flex items-center gap-1 text-[10px] text-ink-faint hover:text-ink-sub transition-colors"
+                className="flex items-center gap-1 text-[13px] text-ink-faint hover:text-ink-sub transition-colors"
               >
                 <RefreshCw className="w-2.5 h-2.5" /> Atualizar
               </button>

@@ -1,3 +1,4 @@
+import Cabecalho from '@/components/ui/Cabecalho'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -61,31 +62,28 @@ export default function ProfessorHome() {
   return (
     <div className="flex flex-col gap-5 max-w-[1100px] mx-auto">
 
-      <div>
-        <h1 className="text-[20px] font-semibold text-ink flex items-center gap-2">
-          <CalendarDays className="w-5 h-5" style={{ color: ACCENT }} />
-          Minhas aulas
-        </h1>
-        <p className="text-[12.5px] text-ink-mute mt-1">
+      <Cabecalho
+        titulo="Minhas aulas"
+        descricao={<>
           {rows.length === 0
-            ? 'Nenhuma aula ativa atribuída a você.'
-            : `${rows.length} aula${rows.length !== 1 ? 's' : ''} ativa${rows.length !== 1 ? 's' : ''} · ${
-                Array.from(activeByClass.values()).reduce((a, l) => a + l.length, 0)
-              } aluno${Array.from(activeByClass.values()).reduce((a, l) => a + l.length, 0) !== 1 ? 's' : ''}`}
-        </p>
-      </div>
+          ? 'Nenhuma aula ativa atribuída a você.'
+          : `${rows.length} aula${rows.length !== 1 ? 's' : ''} ativa${rows.length !== 1 ? 's' : ''} · ${
+          Array.from(activeByClass.values()).reduce((a, l) => a + l.length, 0)
+          } aluno${Array.from(activeByClass.values()).reduce((a, l) => a + l.length, 0) !== 1 ? 's' : ''}`}
+        </>}
+      />
 
       {/* Alunos novos */}
       {newcomers.length > 0 && (
         <div className="rounded-xl px-4 py-3 flex items-start gap-3"
-          style={{ background: 'rgba(94,234,212,0.06)', border: '1px solid rgba(94,234,212,0.2)' }}>
-          <Sparkles className="w-4 h-4 shrink-0 mt-0.5" style={{ color: '#5EEAD4' }} />
+          style={{ background: 'color-mix(in srgb, var(--ok) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--ok) 20%, transparent)' }}>
+          <Sparkles className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--ok)' }} />
           <div className="min-w-0">
-            <p className="text-[12.5px] font-medium" style={{ color: '#5EEAD4' }}>
+            <p className="text-[13px] font-medium" style={{ color: 'var(--ok)' }}>
               {newcomers.length} aluno{newcomers.length !== 1 ? 's' : ''} novo
               {newcomers.length !== 1 ? 's' : ''} nos últimos {NOVO_POR_DIAS} dias
             </p>
-            <p className="text-[11.5px] text-ink-mute mt-0.5">
+            <p className="text-[13px] text-ink-mute mt-0.5">
               {newcomers.map(s => s.student_name).join(' · ')}
             </p>
           </div>
@@ -94,9 +92,9 @@ export default function ProfessorHome() {
 
       {rows.length === 0 && ended.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 gap-3">
-          <CalendarDays className="w-10 h-10 text-ink-ghost" />
+          <CalendarDays className="w-10 h-10 text-ink-mute" />
           <p className="text-[13px] text-ink-mute">Nenhuma aula atribuída</p>
-          <p className="text-[12px] text-ink-faint max-w-[320px] text-center">
+          <p className="text-[13px] text-ink-faint max-w-[320px] text-center">
             Quando a secretaria atribuir uma aula a você, ela aparece aqui.
           </p>
         </div>
@@ -112,7 +110,7 @@ export default function ProfessorHome() {
 
       {ended.length > 0 && (
         <div className="flex flex-col gap-2 mt-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
+          <p className="text-[13px] font-semibold text-ink-faint">
             Aulas encerradas
           </p>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -145,8 +143,8 @@ function ClassCard({ row, students, onOpen }: {
       <div className="px-4 py-3.5 flex items-start gap-3" style={{ borderBottom: `1px solid ${BORDER2}` }}>
         {days.length > 0 && (
           <div className="shrink-0 rounded-xl py-1.5 px-2 text-center"
-            style={{ background: 'rgba(232,82,26,0.1)' }}>
-            <p className="text-[10px] font-semibold uppercase whitespace-nowrap" style={{ color: ACCENT }}>
+            style={{ background: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)' }}>
+            <p className="text-[13px] font-semibold whitespace-nowrap" style={{ color: ACCENT }}>
               {days.join(' · ')}
             </p>
           </div>
@@ -155,26 +153,26 @@ function ClassCard({ row, students, onOpen }: {
           <p className="text-[13.5px] font-semibold text-ink truncate">{row.name}</p>
           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
             {row.subject && (
-              <span className="text-[11px] text-ink-mute">{SUBJECT_LABEL[row.subject] ?? row.subject}</span>
+              <span className="text-[13px] text-ink-mute">{SUBJECT_LABEL[row.subject] ?? row.subject}</span>
             )}
             {row.jlpt_level && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold"
-                style={{ background: 'rgba(var(--tint), 0.06)', color: 'rgba(var(--tint), 0.5)' }}>
+              <span className="text-[13px] px-1.5 py-0.5 rounded font-semibold"
+                style={{ background: 'rgba(var(--tint), 0.06)', color: 'var(--texto-sub)' }}>
                 {row.jlpt_level}
               </span>
             )}
-            {ended && <span className="text-[10px] text-ink-faint">encerrada</span>}
+            {ended && <span className="text-[13px] text-ink-faint">encerrada</span>}
           </div>
         </div>
-        <ChevronRight className="w-4 h-4 text-ink-ghost shrink-0 mt-1 group-hover:text-ink-mute transition-colors" />
+        <ChevronRight className="w-4 h-4 text-ink-mute shrink-0 mt-1 group-hover:text-ink-mute transition-colors" />
       </div>
 
       <div className="px-4 py-3 flex items-center gap-4 flex-wrap" style={{ background: BG_CARD2 }}>
-        <span className="text-[12px] text-ink-sub flex items-center gap-1.5 tabular-nums">
+        <span className="text-[13px] text-ink-sub flex items-center gap-1.5 tabular-nums">
           <Clock className="w-3.5 h-3.5 text-ink-faint" /> {formatSchedule(row.sessions)}
         </span>
         {(row.modality || row.unit) && (
-          <span className="text-[12px] text-ink-sub flex items-center gap-1.5 min-w-0">
+          <span className="text-[13px] text-ink-sub flex items-center gap-1.5 min-w-0">
             <MapPin className="w-3.5 h-3.5 text-ink-faint shrink-0" />
             <span className="truncate">
               {[row.modality === 'online' ? 'Online' : row.modality === 'presencial' ? 'Presencial' : null, row.unit]
@@ -184,17 +182,17 @@ function ClassCard({ row, students, onOpen }: {
         )}
         {row.meet_link && (
           <span onClick={e => { e.stopPropagation(); window.open(row.meet_link!, '_blank') }}
-            className="text-[11.5px] text-ink-mute hover:text-ink flex items-center gap-1 transition-colors">
+            className="text-[13px] text-ink-mute hover:text-ink flex items-center gap-1 transition-colors">
             <Video className="w-3 h-3" /> Meet
           </span>
         )}
         {row.classroom_link && (
           <span onClick={e => { e.stopPropagation(); window.open(row.classroom_link!, '_blank') }}
-            className="text-[11.5px] text-ink-mute hover:text-ink flex items-center gap-1 transition-colors">
+            className="text-[13px] text-ink-mute hover:text-ink flex items-center gap-1 transition-colors">
             <BookOpen className="w-3 h-3" /> Classroom
           </span>
         )}
-        <span className="ml-auto text-[12px] font-medium text-ink-sub flex items-center gap-1.5 tabular-nums">
+        <span className="ml-auto text-[13px] font-medium text-ink-sub flex items-center gap-1.5 tabular-nums">
           <Users className="w-3.5 h-3.5 text-ink-faint" />
           {students.length}
           {row.capacity != null && <span className="text-ink-faint">/{row.capacity}</span>}

@@ -1,3 +1,5 @@
+import Botao from '@/components/ui/Botao'
+import Cabecalho from '@/components/ui/Cabecalho'
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -47,12 +49,12 @@ function displayName(lead: Lead) {
 }
 
 const PRODUCT_COLORS = [
-  { bg: 'rgba(232,82,26,0.1)',  text: '#F0643A', border: 'rgba(232,82,26,0.25)'   },
-  { bg: 'rgba(96,165,250,0.1)', text: '#93C5FD', border: 'rgba(96,165,250,0.25)'  },
-  { bg: 'rgba(167,139,250,0.1)',text: '#C4B5FD', border: 'rgba(167,139,250,0.25)' },
-  { bg: 'rgba(52,211,153,0.1)', text: '#6EE7B7', border: 'rgba(52,211,153,0.25)'  },
-  { bg: 'rgba(251,191,36,0.1)', text: '#FCD34D', border: 'rgba(251,191,36,0.25)'  },
-  { bg: 'rgba(244,114,182,0.1)',text: '#F9A8D4', border: 'rgba(244,114,182,0.25)' },
+  { bg: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)',  text: 'var(--laranja-acao)', border: 'color-mix(in srgb, var(--laranja-acao) 25%, transparent)'   },
+  { bg: 'color-mix(in srgb, var(--info) 10%, transparent)', text: 'var(--info)', border: 'color-mix(in srgb, var(--info) 25%, transparent)'  },
+  { bg: 'color-mix(in srgb, var(--cat-roxo) 10%, transparent)',text: 'var(--cat-roxo)', border: 'color-mix(in srgb, var(--cat-roxo) 25%, transparent)' },
+  { bg: 'color-mix(in srgb, var(--ok) 10%, transparent)', text: 'var(--ok)', border: 'color-mix(in srgb, var(--ok) 25%, transparent)'  },
+  { bg: 'color-mix(in srgb, var(--atencao) 10%, transparent)', text: 'var(--atencao)', border: 'color-mix(in srgb, var(--atencao) 25%, transparent)'  },
+  { bg: 'color-mix(in srgb, var(--cat-rosa) 10%, transparent)',text: 'var(--cat-rosa)', border: 'color-mix(in srgb, var(--cat-rosa) 25%, transparent)' },
 ]
 
 function productColor(name: string | null | undefined) {
@@ -151,7 +153,7 @@ function SortDropdown({ value, onChange }: { value: SortKey; onChange: (v: SortK
     <div className="relative">
       <button onClick={() => setOpen(o => !o)}
         className="flex items-center gap-2 px-3 py-2 rounded-xl text-[13px] transition-all whitespace-nowrap"
-        style={{ background: BG_CARD, border: `1px solid ${BORDER}`, color: 'rgba(var(--tint), 0.55)' }}>
+        style={{ background: BG_CARD, border: `1px solid ${BORDER}`, color: 'var(--texto-sub)' }}>
         <ArrowUpDown className="w-3.5 h-3.5 text-ink-faint" />
         {current?.label}
         <ChevronDown className={cn('w-3.5 h-3.5 text-ink-faint transition-transform', open && 'rotate-180')} />
@@ -161,8 +163,8 @@ function SortDropdown({ value, onChange }: { value: SortKey; onChange: (v: SortK
           style={{ background: BG_DROP, border: `1px solid ${BORDER}`, boxShadow: '0 20px 48px rgba(0,0,0,0.55)' }}>
           {opts.map(o => (
             <button key={o.value} onClick={() => { onChange(o.value); setOpen(false) }}
-              className={cn('w-full flex items-center px-4 py-2 text-[12px] text-left transition-colors',
-                o.value === value ? 'text-[#F0643A]' : 'text-ink-sub hover:text-ink hover:bg-tint/4')}>
+              className={cn('w-full flex items-center px-4 py-2 text-[13px] text-left transition-colors',
+                o.value === value ? 'text-[var(--laranja-texto)]' : 'text-ink-sub hover:text-ink hover:bg-tint/4')}>
               {o.label}
             </button>
           ))}
@@ -200,8 +202,8 @@ function ContactRow({
       {/* Nome */}
       <td className="px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0"
-            style={{ background: 'rgba(232,82,26,0.1)', color: '#E8521A' }}>
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[13px] font-bold shrink-0"
+            style={{ background: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)', color: 'var(--laranja-texto)' }}>
             {initials}
           </div>
           <div className="min-w-0">
@@ -209,8 +211,8 @@ function ContactRow({
               {contact.name || <span className="text-ink-mute font-normal">—</span>}
             </p>
             {isStudent && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold mt-0.5"
-                style={{ background: 'rgba(52,211,153,0.1)', color: '#34D399', border: '1px solid rgba(52,211,153,0.2)' }}>
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[13px] font-semibold mt-0.5"
+                style={{ background: 'color-mix(in srgb, var(--ok) 10%, transparent)', color: 'var(--ok)', border: '1px solid color-mix(in srgb, var(--ok) 20%, transparent)' }}>
                 <GraduationCap className="w-2.5 h-2.5" /> Aluno
               </span>
             )}
@@ -220,7 +222,7 @@ function ContactRow({
 
       {/* Email */}
       <td className="px-5 py-3.5">
-        <span className="flex items-center gap-1.5 text-[12px] text-ink-sub truncate max-w-[180px]">
+        <span className="flex items-center gap-1.5 text-[13px] text-ink-sub truncate max-w-[180px]">
           {contact.email
             ? <><Mail className="w-3 h-3 shrink-0 text-ink-faint" />{contact.email}</>
             : <span className="text-ink-faint">—</span>}
@@ -229,7 +231,7 @@ function ContactRow({
 
       {/* Telefone */}
       <td className="px-5 py-3.5">
-        <span className="flex items-center gap-1.5 text-[12px] text-ink-sub">
+        <span className="flex items-center gap-1.5 text-[13px] text-ink-sub">
           {contact.phone
             ? <><Phone className="w-3 h-3 shrink-0 text-ink-faint" />{contact.phone}</>
             : <span className="text-ink-faint">—</span>}
@@ -240,12 +242,12 @@ function ContactRow({
       <td className="px-5 py-3.5">
         <div className="flex flex-wrap gap-1">
           {contact.productNames.length === 0
-            ? <span className="text-[12px] text-ink-faint">—</span>
+            ? <span className="text-[13px] text-ink-faint">—</span>
             : contact.productNames.slice(0, 2).map(name => {
                 const c = productColor(name)
                 return (
                   <span key={name}
-                    className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap"
+                    className="inline-flex items-center px-2 py-0.5 rounded text-[13px] font-semibold whitespace-nowrap"
                     style={{ background: c.bg, color: c.text, border: `1px solid ${c.border}` }}>
                     {name}
                   </span>
@@ -253,7 +255,7 @@ function ContactRow({
               })
           }
           {contact.productNames.length > 2 && (
-            <span className="text-[10px] text-ink-faint self-center">
+            <span className="text-[13px] text-ink-faint self-center">
               +{contact.productNames.length - 2}
             </span>
           )}
@@ -268,18 +270,18 @@ function ContactRow({
       {/* Status */}
       <td className="px-5 py-3.5">
         {isAlwaysQualified ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium"
-            style={{ background: 'rgba(52,211,153,0.08)', color: '#34D399', border: '1px solid rgba(52,211,153,0.15)' }}>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[13px] font-medium"
+            style={{ background: 'color-mix(in srgb, var(--ok) 8%, transparent)', color: 'var(--ok)', border: '1px solid color-mix(in srgb, var(--ok) 15%, transparent)' }}>
             <CheckCircle2 className="w-2.5 h-2.5" /> Qualificado
           </span>
         ) : neverQualified ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium"
-            style={{ background: 'rgba(239,68,68,0.06)', color: '#F87171', border: '1px solid rgba(239,68,68,0.12)' }}>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[13px] font-medium"
+            style={{ background: 'color-mix(in srgb, var(--erro) 6%, transparent)', color: 'var(--erro)', border: '1px solid color-mix(in srgb, var(--erro) 12%, transparent)' }}>
             <XCircle className="w-2.5 h-2.5" /> Desqualificado
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium"
-            style={{ background: 'rgba(251,191,36,0.08)', color: '#FCD34D', border: '1px solid rgba(251,191,36,0.15)' }}>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[13px] font-medium"
+            style={{ background: 'color-mix(in srgb, var(--atencao) 8%, transparent)', color: 'var(--atencao)', border: '1px solid color-mix(in srgb, var(--atencao) 15%, transparent)' }}>
             <CheckCircle2 className="w-2.5 h-2.5" /> Parcial
           </span>
         )}
@@ -292,8 +294,8 @@ function ContactRow({
 
       {/* Último contato */}
       <td className="px-5 py-3.5">
-        <p className="text-[12px] text-ink-mute">{fmtDateShort(contact.lastSeen)}</p>
-        <p className="text-[10px] text-ink-faint mt-0.5">{timeAgo(contact.lastSeen)}</p>
+        <p className="text-[13px] text-ink-mute">{fmtDateShort(contact.lastSeen)}</p>
+        <p className="text-[13px] text-ink-faint mt-0.5">{timeAgo(contact.lastSeen)}</p>
       </td>
 
       {/* Ação */}
@@ -391,39 +393,36 @@ export default function ContactsPage() {
     <div className="flex flex-col h-full overflow-hidden" style={{ background: BG_PAGE }}>
       {/* ── Header ── */}
       <div className="shrink-0 px-6 py-5" style={{ borderBottom: `1px solid ${BORDER}` }}>
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <h1 className="text-[20px] font-bold text-ink tracking-tight">Contatos</h1>
-            <p className="text-[12px] text-ink-mute mt-0.5">
-              {contacts.length} contato{contacts.length !== 1 ? 's' : ''} únicos
-              · {totalInteractions} interação{totalInteractions !== 1 ? 'ões' : ''} no total
-            </p>
-          </div>
-
+        <Cabecalho
+          titulo="Contatos"
+          descricao={<>
+            {contacts.length} contato{contacts.length !== 1 ? 's' : ''} únicos
+            · {totalInteractions} interação{totalInteractions !== 1 ? 'ões' : ''} no total
+          </>}
+          acoes={<>
           {/* Stats chips */}
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="px-3 py-1.5 rounded-lg text-[12px]"
+            <div className="px-3 py-1.5 rounded-lg text-[13px]"
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
               <span className="text-ink-mute">Contatos: </span>
               <span className="font-semibold text-ink">{contacts.length}</span>
             </div>
-            <div className="px-3 py-1.5 rounded-lg text-[12px]"
+            <div className="px-3 py-1.5 rounded-lg text-[13px]"
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
               <span className="text-ink-mute">Qualificados: </span>
-              <span className="font-semibold text-emerald-400">{qualifiedContacts}</span>
+              <span className="font-semibold text-[var(--ok)]">{qualifiedContacts}</span>
             </div>
-            <div className="px-3 py-1.5 rounded-lg text-[12px]"
+            <div className="px-3 py-1.5 rounded-lg text-[13px]"
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
               <span className="text-ink-mute">Interações: </span>
-              <span className="font-semibold text-[#93C5FD]">{totalInteractions}</span>
+              <span className="font-semibold text-[var(--info)]">{totalInteractions}</span>
             </div>
-            <button onClick={() => refetch()}
-              className="p-2 rounded-lg transition-colors text-ink-faint hover:text-ink-sub hover:bg-tint/5"
-              title="Atualizar">
-              <RefreshCw className={cn('w-3.5 h-3.5', isFetching && 'animate-spin')} />
-            </button>
+            <Botao icone aria-label="Atualizar" onClick={() => refetch()} title="Atualizar">
+              <RefreshCw className={cn('w-4 h-4', isFetching && 'animate-spin')} />
+            </Botao>
           </div>
-        </div>
+          </>}
+        />
 
         {/* Filters bar */}
         <div className="flex items-center gap-3 mt-4 flex-wrap">
@@ -453,8 +452,8 @@ export default function ContactsPage() {
                 className="appearance-none px-3 pr-8 py-2 rounded-xl text-[13px] outline-none cursor-pointer transition-all"
                 style={{
                   background: BG_CARD,
-                  border: `1px solid ${productId ? 'rgba(232,82,26,0.35)' : BORDER}`,
-                  color: productId ? '#EDEDED' : 'rgba(var(--tint), 0.35)',
+                  border: `1px solid ${productId ? 'color-mix(in srgb, var(--laranja-acao) 35%, transparent)' : BORDER}`,
+                  color: productId ? 'var(--texto)' : 'var(--texto-mute)',
                 }}>
                 <option value="">Todos os produtos</option>
                 {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -467,14 +466,14 @@ export default function ContactsPage() {
           <button
             onClick={() => setOnlyQual(v => !v)}
             className={cn(
-              'flex items-center gap-1.5 px-3 py-2 rounded-xl text-[12px] font-medium transition-all',
+              'flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-medium transition-all',
               onlyQual
-                ? 'text-emerald-400'
+                ? 'text-[var(--ok)]'
                 : 'text-ink-mute hover:text-ink-sub',
             )}
             style={{
-              background: onlyQual ? 'rgba(52,211,153,0.08)' : BG_CARD,
-              border: `1px solid ${onlyQual ? 'rgba(52,211,153,0.25)' : BORDER}`,
+              background: onlyQual ? 'color-mix(in srgb, var(--ok) 8%, transparent)' : BG_CARD,
+              border: `1px solid ${onlyQual ? 'color-mix(in srgb, var(--ok) 25%, transparent)' : BORDER}`,
             }}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
@@ -489,7 +488,7 @@ export default function ContactsPage() {
         <div className="flex items-center gap-1 mt-3 flex-wrap">
           <button
             onClick={() => setStageFilter('all')}
-            className={cn('px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all',
+            className={cn('px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all',
               stageFilter === 'all' ? 'text-ink' : 'text-ink-mute hover:text-ink-sub')}
             style={{
               background: stageFilter === 'all' ? 'rgba(var(--tint), 0.08)' : 'transparent',
@@ -504,10 +503,10 @@ export default function ContactsPage() {
               <button
                 key={s.value}
                 onClick={() => setStageFilter(active ? 'all' : s.value as Stage)}
-                className={cn('px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all')}
+                className={cn('px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all')}
                 style={{
                   background: active ? s.bg : 'transparent',
-                  color:      active ? s.color : 'rgba(var(--tint), 0.35)',
+                  color:      active ? s.color : 'var(--texto-mute)',
                   border:     `1px solid ${active ? s.border : 'transparent'}`,
                 }}
               >
@@ -532,12 +531,12 @@ export default function ContactsPage() {
           </div>
         ) : (
           <table className="w-full">
-            <thead className="sticky top-0 z-10" style={{ background: '#111318' }}>
+            <thead className="sticky top-0 z-10" style={{ background: 'var(--campo)' }}>
               <tr style={{ borderBottom: '1px solid rgba(var(--tint), 0.05)' }}>
                 {['Nome', 'E-mail', 'Telefone', 'Produtos', 'Interações', 'Status', 'Estágio', 'Último contato', ''].map((h, i) => (
                   <th key={i}
-                    className="text-left px-5 py-3.5 text-[10px] font-semibold uppercase tracking-wider"
-                    style={{ color: 'rgba(var(--tint), 0.25)' }}>
+                    className="text-left px-5 py-3.5 text-[13px] font-semibold"
+                    style={{ color: 'var(--texto-mute)' }}>
                     {h}
                   </th>
                 ))}
@@ -568,7 +567,7 @@ export default function ContactsPage() {
       {filtered.length > 0 && (
         <div className="shrink-0 px-5 py-2.5 flex items-center justify-between gap-4"
           style={{ borderTop: `1px solid ${BORDER}` }}>
-          <p className="text-[11px] text-ink-faint">
+          <p className="text-[13px] text-ink-faint">
             {(safePage - 1) * CONTACTS_PER_PAGE + 1}–{Math.min(safePage * CONTACTS_PER_PAGE, filtered.length)} de {filtered.length} contato{filtered.length !== 1 ? 's' : ''}
           </p>
 
@@ -589,13 +588,13 @@ export default function ContactsPage() {
                 }, [])
                 .map((p, i) =>
                   p === '…'
-                    ? <span key={`e${i}`} className="px-1 text-[11px] text-ink-faint">…</span>
+                    ? <span key={`e${i}`} className="px-1 text-[13px] text-ink-faint">…</span>
                     : <button key={p}
                         onClick={() => setPage(p as number)}
-                        className="w-7 h-7 rounded-lg text-[11px] font-medium transition-all"
+                        className="w-7 h-7 rounded-lg text-[13px] font-medium transition-all"
                         style={safePage === p
-                          ? { background: 'rgba(232,82,26,0.2)', color: '#F0643A' }
-                          : { color: 'rgba(var(--tint), 0.35)' }}>
+                          ? { background: 'color-mix(in srgb, var(--laranja-acao) 20%, transparent)', color: 'var(--laranja-texto)' }
+                          : { color: 'var(--texto-mute)' }}>
                         {p}
                       </button>
                 )
@@ -609,7 +608,7 @@ export default function ContactsPage() {
             </div>
           )}
 
-          <p className="text-[10px] text-ink-ghost">
+          <p className="text-[13px] text-ink-mute">
             {isFetching ? 'Atualizando…' : `${leads.length} entradas`}
           </p>
         </div>

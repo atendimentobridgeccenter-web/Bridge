@@ -5,7 +5,7 @@ import { BG_CARD, BORDER2, BORDER, ACCENT } from '@/lib/theme'
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-[11px] font-medium text-ink-mute">{label}</label>
+      <label className="text-[13px] font-medium text-ink-mute">{label}</label>
       {children}
     </div>
   )
@@ -14,7 +14,7 @@ export function Field({ label, children }: { label: string; children: React.Reac
 export function DrawerSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-3 pb-5" style={{ borderBottom: `1px solid ${BORDER2}` }}>
-      <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: ACCENT }}>
+      <p className="text-[13px] font-semibold" style={{ color: ACCENT }}>
         {title}
       </p>
       {children}
@@ -39,7 +39,7 @@ export function Drawer({ title, subtitle, onClose, children, footer }: {
         >
           <div className="min-w-0">
             <p className="text-[14px] font-semibold text-ink truncate">{title}</p>
-            {subtitle && <p className="text-[11px] text-ink-mute truncate mt-0.5">{subtitle}</p>}
+            {subtitle && <p className="text-[13px] text-ink-mute truncate mt-0.5">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
@@ -69,7 +69,7 @@ export function PrimaryBtn({ onClick, disabled, loading, children }: {
     <button
       onClick={onClick}
       disabled={disabled || loading}
-      className="px-4 py-2 rounded-xl text-[12.5px] font-semibold flex items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+      className="px-4 py-2 rounded-xl text-[13px] font-semibold flex items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
       style={{ background: ACCENT, color: '#fff' }}
     >
       {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
@@ -82,7 +82,7 @@ export function GhostBtn({ onClick, children }: { onClick: () => void; children:
   return (
     <button
       onClick={onClick}
-      className="px-4 py-2 rounded-xl text-[12.5px] font-medium text-ink-sub hover:text-ink hover:bg-tint/5 transition-all"
+      className="px-4 py-2 rounded-xl text-[13px] font-medium text-ink-sub hover:text-ink hover:bg-tint/5 transition-all"
     >
       {children}
     </button>
@@ -105,13 +105,13 @@ export function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCance
         <div className="flex items-start gap-3">
           <div
             className="p-2 rounded-xl shrink-0"
-            style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)' }}
+            style={{ background: 'var(--erro-fundo)', border: '1px solid color-mix(in srgb, var(--erro) 20%, transparent)' }}
           >
-            <AlertTriangle className="w-4 h-4" style={{ color: '#F87171' }} />
+            <AlertTriangle className="w-4 h-4" style={{ color: 'var(--erro)' }} />
           </div>
           <div className="min-w-0">
             <p className="text-[14px] font-semibold text-ink">{title}</p>
-            <div className="text-[12.5px] text-ink-sub mt-1.5 leading-relaxed">{message}</div>
+            <div className="text-[13px] text-ink-sub mt-1.5 leading-relaxed">{message}</div>
           </div>
         </div>
         <div className="flex items-center justify-end gap-2">
@@ -119,8 +119,8 @@ export function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCance
           <button
             onClick={onConfirm}
             disabled={loading}
-            className="px-4 py-2 rounded-xl text-[12.5px] font-semibold flex items-center gap-2 transition-all disabled:opacity-40"
-            style={{ background: 'rgba(239,68,68,0.9)', color: '#fff' }}
+            className="px-4 py-2 rounded-xl text-[13px] font-semibold flex items-center gap-2 transition-all disabled:opacity-40"
+            style={{ background: 'var(--erro)', color: 'var(--superficie)' }}
           >
             {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             {confirmLabel}
@@ -138,9 +138,9 @@ export function EmptyState({ icon: Icon, title, hint }: {
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 gap-3">
-      <Icon className="w-10 h-10 text-ink-ghost" />
+      <Icon className="w-10 h-10 text-ink-mute" />
       <p className="text-[13px] text-ink-mute">{title}</p>
-      {hint && <p className="text-[12px] text-ink-faint max-w-[320px] text-center">{hint}</p>}
+      {hint && <p className="text-[13px] text-ink-faint max-w-[320px] text-center">{hint}</p>}
     </div>
   )
 }

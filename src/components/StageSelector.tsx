@@ -50,7 +50,7 @@ export default function StageSelector({ contactKey, currentStage, compact = fals
         onClick={() => setOpen(o => !o)}
         className={cn(
           'inline-flex items-center gap-1 font-medium transition-all rounded-lg',
-          compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]',
+          compact ? 'px-2 py-0.5 text-[13px]' : 'px-2.5 py-1 text-[13px]',
         )}
         style={{ background: def.bg, color: def.color, border: `1px solid ${def.border}` }}
       >
@@ -64,7 +64,7 @@ export default function StageSelector({ contactKey, currentStage, compact = fals
           className="absolute z-50 top-full mt-1.5 rounded-xl overflow-hidden shadow-2xl"
           style={{
             minWidth: 200,
-            background: '#16181F',
+            background: 'var(--superficie)',
             border: '1px solid rgba(var(--tint), 0.09)',
             boxShadow: '0 20px 60px rgba(0,0,0,0.55)',
             left: compact ? 0 : undefined,
@@ -80,7 +80,7 @@ export default function StageSelector({ contactKey, currentStage, compact = fals
                   setPending(s.value as Stage)
                 }}
                 className={cn(
-                  'w-full flex items-center justify-between px-3 py-2 rounded-lg text-[12px] font-medium transition-all text-left',
+                  'w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium transition-all text-left',
                   pending === s.value ? 'ring-1' : 'hover:bg-tint/5',
                 )}
                 style={pending === s.value
@@ -89,7 +89,7 @@ export default function StageSelector({ contactKey, currentStage, compact = fals
                   ? ({ background: s.bg, color: s.color, ['--tw-ring-color']: s.border } as React.CSSProperties)
                   : s.value === stage
                     ? { background: s.bg, color: s.color }
-                    : { color: 'rgba(var(--tint), 0.55)' }
+                    : { color: 'var(--texto-sub)' }
                 }
               >
                 <span>{s.label}</span>
@@ -102,20 +102,20 @@ export default function StageSelector({ contactKey, currentStage, compact = fals
           {pending && pending !== stage && (
             <div className="px-3 pb-3 pt-1 flex flex-col gap-2"
               style={{ borderTop: '1px solid rgba(var(--tint), 0.06)' }}>
-              <p className="text-[10px] text-ink-mute uppercase tracking-wider">Nota (opcional)</p>
+              <p className="text-[13px] text-ink-mute">Nota (opcional)</p>
               <input
                 autoFocus
                 value={note}
                 onChange={e => setNote(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') apply(pending) }}
                 placeholder="Ex: ligou, pediu retorno..."
-                className="w-full bg-[#0D0E12] text-[12px] text-ink placeholder:text-ink-faint px-2.5 py-2 rounded-lg outline-none"
+                className="w-full bg-[var(--campo)] text-[13px] text-ink placeholder:text-ink-faint px-2.5 py-2 rounded-lg outline-none"
                 style={{ border: '1px solid rgba(var(--tint), 0.08)' }}
               />
               <button
                 onClick={() => apply(pending)}
                 disabled={mutation.isPending}
-                className="w-full py-1.5 rounded-lg text-[11px] font-semibold transition-all"
+                className="w-full py-1.5 rounded-lg text-[13px] font-semibold transition-all"
                 style={{
                   background: stageOf(pending).bg,
                   color: stageOf(pending).color,

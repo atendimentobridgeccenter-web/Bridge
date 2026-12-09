@@ -67,7 +67,7 @@ export default {
 
         // Tinta de camada. Substitui bg-white/N e border-white/N, que ficavam
         // invisíveis sobre branco. Vira com o tema.
-        tint: 'rgb(var(--tint) / <alpha-value>)',
+        tint: 'rgba(var(--tint), <alpha-value>)',
 
         line: {
           DEFAULT: 'var(--border)',

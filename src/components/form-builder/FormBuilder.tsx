@@ -1,3 +1,4 @@
+import { alfa } from '@/lib/alfa'
 import { useState, useCallback, useRef } from 'react'
 import {
   Trash2, Plus, ArrowRight, GripVertical,
@@ -196,45 +197,45 @@ function QuestionCard({
       onDragEnd={onDragEnd}
       className={cn(
         'group relative flex items-start gap-3 px-4 py-3 cursor-pointer transition-all duration-100',
-        active ? 'bg-white/5' : 'hover:bg-white/3',
+        active ? 'bg-tint/5' : 'hover:bg-tint/3',
       )}
       style={{
-        borderLeft: active ? `2px solid ${color}` : isDragOver ? '2px solid rgba(232,82,26,0.6)' : '2px solid transparent',
-        background: isDragOver ? 'rgba(232,82,26,0.05)' : undefined,
+        borderLeft: active ? `2px solid ${color}` : isDragOver ? '2px solid color-mix(in srgb, var(--laranja-acao) 60%, transparent)' : '2px solid transparent',
+        background: isDragOver ? 'color-mix(in srgb, var(--laranja-acao) 5%, transparent)' : undefined,
         opacity: 1,
       }}
     >
-      <GripVertical className="w-3.5 h-3.5 text-ink-ghost mt-0.5 shrink-0 cursor-grab active:cursor-grabbing" />
+      <GripVertical className="w-3.5 h-3.5 text-ink-mute mt-0.5 shrink-0 cursor-grab active:cursor-grabbing" />
 
       <div
         className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 mt-0.5"
-        style={{ background: `${color}18` }}
+        style={{ background: `${alfa(color, 9)}` }}
       >
         <Icon className="w-3 h-3" style={{ color }} />
       </div>
 
       <div className="flex-1 min-w-0">
         <p className={cn(
-          'text-[12px] font-semibold leading-tight truncate',
+          'text-[13px] font-semibold leading-tight truncate',
           active ? 'text-ink' : 'text-ink-sub',
         )}>
           {node.title || <span className="italic text-ink-faint">Sem título</span>}
         </p>
-        <p className="text-[10px] mt-0.5" style={{ color: `${color}99` }}>{label}</p>
+        <p className="text-[13px] mt-0.5" style={{ color: `color-mix(in srgb, ${color} 55%, var(--texto))` }}>{label}</p>
       </div>
 
       {isScreen ? (
-        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0"
-          style={{ background: `${color}18`, color }}>
+        <span className="text-[13px] font-bold px-1.5 py-0.5 rounded shrink-0"
+          style={{ background: `${alfa(color, 9)}`, color: `color-mix(in srgb, ${color} 55%, var(--texto))` }}>
           {node.type === 'welcome' ? 'INTRO' : node.type === 'thankyou' ? 'FIM' : node.type === 'bank-deposit' ? 'DEP' : node.type === 'receipt-upload' ? 'COMP' : node.type === 'stripe-checkout' ? 'PAG' : 'DIN'}
         </span>
       ) : (
         <div className="flex items-center gap-1 shrink-0 mt-0.5">
-          <span className="text-[10px] font-mono text-ink-faint">
+          <span className="text-[13px] font-mono text-ink-faint">
             {String(index + 1).padStart(2, '0')}
           </span>
           {node.required && (
-            <span className="text-[10px] font-bold leading-none" style={{ color: '#F87171' }}>*</span>
+            <span className="text-[13px] font-bold leading-none" style={{ color: 'var(--erro)' }}>*</span>
           )}
         </div>
       )}
@@ -242,7 +243,7 @@ function QuestionCard({
       <button
         onClick={e => { e.stopPropagation(); onDelete() }}
         className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded opacity-0 group-hover:opacity-100
-                   text-ink-faint hover:text-red-400 transition-all"
+                   text-ink-faint hover:text-[var(--erro)] transition-all"
       >
         <Trash2 className="w-3 h-3" />
       </button>
@@ -268,33 +269,33 @@ function OptionsEditor({ options, onChange }: { options: string[]; onChange: (o:
     <div className="flex flex-col gap-2">
       {options.map((opt, i) => (
         <div key={`${opt}-${i}`} className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full shrink-0 border" style={{ borderColor: 'rgba(255,255,255,0.2)' }} />
+          <div className="w-3 h-3 rounded-full shrink-0 border" style={{ borderColor: 'rgba(var(--tint), 0.2)' }} />
           <input
             value={opt}
             onChange={e => onChange(options.map((o, j) => j === i ? e.target.value : o))}
-            className="flex-1 px-2.5 py-1.5 rounded-md text-[12px] text-ink placeholder:text-ink-faint outline-none"
-            style={{ background: '#0D0E12', border: '1px solid rgba(255,255,255,0.07)' }}
+            className="flex-1 px-2.5 py-1.5 rounded-md text-[13px] text-ink placeholder:text-ink-faint outline-none"
+            style={{ background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.07)' }}
           />
           <button onClick={() => onChange(options.filter((_, j) => j !== i))}
-            className="p-1 rounded text-ink-faint hover:text-red-400 transition-colors shrink-0">
+            className="p-1 rounded text-ink-faint hover:text-[var(--erro)] transition-colors shrink-0">
             <Trash2 className="w-3 h-3" />
           </button>
         </div>
       ))}
       <div className="flex items-center gap-2">
-        <div className="w-3 h-3 rounded-full shrink-0 border border-dashed" style={{ borderColor: 'rgba(232,82,26,0.4)' }} />
+        <div className="w-3 h-3 rounded-full shrink-0 border border-dashed" style={{ borderColor: 'color-mix(in srgb, var(--laranja-acao) 40%, transparent)' }} />
         <input
           ref={inputRef}
           value={draft}
           onChange={e => setDraft(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') add() }}
           placeholder="Nova opção… (Enter para adicionar)"
-          className="flex-1 px-2.5 py-1.5 rounded-md text-[12px] text-ink placeholder:text-ink-faint outline-none bg-transparent"
-          style={{ border: '1px dashed rgba(255,255,255,0.08)' }}
+          className="flex-1 px-2.5 py-1.5 rounded-md text-[13px] text-ink placeholder:text-ink-faint outline-none bg-transparent"
+          style={{ border: '1px dashed rgba(var(--tint), 0.08)' }}
         />
         <button onClick={add}
-          className="p-1 rounded transition-colors shrink-0 text-[#E8521A] hover:text-ink"
-          style={{ background: 'rgba(232,82,26,0.1)' }}>
+          className="p-1 rounded transition-colors shrink-0 text-[var(--laranja-texto)] hover:text-ink"
+          style={{ background: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)' }}>
           <Plus className="w-3 h-3" />
         </button>
       </div>
@@ -316,12 +317,12 @@ function LogicJumpRow({
 }) {
   const targets    = nodes.filter(n => n.id !== nodeId)
   const hasOptions = options.length > 0
-  const selCls     = 'px-2.5 py-1.5 rounded-md text-[12px] outline-none appearance-none cursor-pointer'
-  const selSty     = { background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)', color: '#EDEDED' }
+  const selCls     = 'px-2.5 py-1.5 rounded-md text-[13px] outline-none appearance-none cursor-pointer'
+  const selSty     = { background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)', color: 'var(--texto)' }
 
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      <span className="text-[11px] font-semibold text-ink-mute shrink-0">SE</span>
+      <span className="text-[13px] font-semibold text-ink-mute shrink-0">SE</span>
 
       {hasOptions ? (
         <select value={jump.ifOption} onChange={e => onChange({ ...jump, ifOption: e.target.value })}
@@ -334,13 +335,13 @@ function LogicJumpRow({
           value={jump.ifOption}
           onChange={e => onChange({ ...jump, ifOption: e.target.value })}
           placeholder="resposta contém…"
-          className="px-2.5 py-1.5 rounded-md text-[12px] text-ink outline-none placeholder:text-ink-faint"
+          className="px-2.5 py-1.5 rounded-md text-[13px] text-ink outline-none placeholder:text-ink-faint"
           style={selSty}
         />
       )}
 
-      <ArrowRight className="w-3.5 h-3.5 text-[#E8521A] shrink-0" />
-      <span className="text-[11px] font-semibold text-ink-mute shrink-0">ir para</span>
+      <ArrowRight className="w-3.5 h-3.5 text-[var(--laranja-texto)] shrink-0" />
+      <span className="text-[13px] font-semibold text-ink-mute shrink-0">ir para</span>
       <select value={jump.jumpToNodeId} onChange={e => onChange({ ...jump, jumpToNodeId: e.target.value })}
         className={selCls} style={selSty}>
         <option value="">escolher pergunta…</option>
@@ -353,7 +354,7 @@ function LogicJumpRow({
         <option value="__disqualify__">🚫 Desqualificar lead</option>
       </select>
       <button onClick={onDelete}
-        className="p-1 rounded text-ink-faint hover:text-red-400 transition-colors shrink-0 ml-auto">
+        className="p-1 rounded text-ink-faint hover:text-[var(--erro)] transition-colors shrink-0 ml-auto">
         <Trash2 className="w-3 h-3" />
       </button>
     </div>
@@ -375,11 +376,11 @@ const SOCIAL_PLATFORMS = [
 // ── BankDepositEditor ─────────────────────────────────────────
 
 function BankDepositEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: FormNode[]; onUpdate: (n: FormNode) => void }) {
-  const labelCls = 'text-[11px] font-semibold uppercase tracking-widest text-ink-mute'
+  const labelCls = 'text-[13px] font-semibold text-ink-mute'
   const inputCls = 'w-full px-3.5 py-2.5 rounded-lg text-[13px] text-ink placeholder:text-ink-faint outline-none transition-colors'
-  const inputSty = { background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)' }
-  const focusSty = 'rgba(59,130,246,0.45)'
-  const blurSty  = 'rgba(255,255,255,0.08)'
+  const inputSty = { background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)' }
+  const focusSty = 'color-mix(in srgb, var(--info) 45%, transparent)'
+  const blurSty  = 'rgba(var(--tint), 0.08)'
 
   const [uploadingImg, setUploadingImg] = useState(false)
   const imgFileRef = useRef<HTMLInputElement>(null)
@@ -415,9 +416,9 @@ function BankDepositEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: F
     <div className="flex flex-col gap-6 p-6 overflow-y-auto h-full">
 
       <div className="flex items-center gap-2 px-4 py-3 rounded-xl"
-        style={{ background: 'rgba(59,130,246,0.08)', border: '1px solid rgba(59,130,246,0.2)' }}>
-        <Landmark className="w-4 h-4 shrink-0 text-blue-400" />
-        <p className="text-[12px] leading-relaxed text-blue-300/80">
+        style={{ background: 'color-mix(in srgb, var(--info) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--info) 20%, transparent)' }}>
+        <Landmark className="w-4 h-4 shrink-0 text-[var(--info)]" />
+        <p className="text-[13px] leading-relaxed text-[color-mix(in_srgb,var(--info)_80%,transparent)]">
           Exibe os dados bancários para o lead realizar a transferência.
         </p>
       </div>
@@ -447,8 +448,8 @@ function BankDepositEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: F
           <select
             value={bi.currency ?? 'BRL'}
             onChange={e => setInfo({ currency: e.target.value })}
-            className="px-2.5 py-1.5 rounded-lg text-[12px] outline-none appearance-none"
-            style={{ background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)', color: '#EDEDED' }}
+            className="px-2.5 py-1.5 rounded-lg text-[13px] outline-none appearance-none"
+            style={{ background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)', color: 'var(--texto)' }}
           >
             <option value="BRL">BRL — Real</option>
             <option value="JPY">JPY — Yen</option>
@@ -457,21 +458,21 @@ function BankDepositEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: F
         </div>
         <div className="flex gap-3">
           <div className="flex flex-col gap-1.5 flex-1">
-            <label className="text-[10px] text-ink-faint uppercase tracking-wider">Matrícula</label>
+            <label className="text-[13px] text-ink-faint">Matrícula</label>
             <input value={bi.enrollmentAmount ?? ''} onChange={e => setInfo({ enrollmentAmount: e.target.value })}
               placeholder="Ex: 1200.00" className={inputCls} style={inputSty}
               onFocus={e => { e.currentTarget.style.borderColor = focusSty }}
               onBlur={e  => { e.currentTarget.style.borderColor = blurSty }} />
           </div>
           <div className="flex flex-col gap-1.5 flex-1">
-            <label className="text-[10px] text-ink-faint uppercase tracking-wider">Mensalidade</label>
+            <label className="text-[13px] text-ink-faint">Mensalidade</label>
             <input value={bi.monthlyAmount ?? ''} onChange={e => setInfo({ monthlyAmount: e.target.value })}
               placeholder="Ex: 250.00" className={inputCls} style={inputSty}
               onFocus={e => { e.currentTarget.style.borderColor = focusSty }}
               onBlur={e  => { e.currentTarget.style.borderColor = blurSty }} />
           </div>
         </div>
-        <p className="text-[10px] text-ink-faint">Use apenas números (ex: 1200.00). A moeda é definida pelo campo acima.</p>
+        <p className="text-[13px] text-ink-faint">Use apenas números (ex: 1200.00). A moeda é definida pelo campo acima.</p>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -482,20 +483,20 @@ function BankDepositEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: F
           onBlur={e  => { e.currentTarget.style.borderColor = blurSty }} />
       </div>
 
-      <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
+      <div style={{ borderTop: '1px solid rgba(var(--tint), 0.06)' }} />
       <p className={labelCls}>Dados para Transferência Bancária</p>
 
       <div className="flex flex-col gap-3">
         <div className="flex gap-3">
           <div className="flex flex-col gap-1.5 flex-1">
-            <label className="text-[10px] text-ink-faint uppercase tracking-wider">Banco</label>
+            <label className="text-[13px] text-ink-faint">Banco</label>
             <input value={bi.bankName ?? ''} onChange={e => setInfo({ bankName: e.target.value })}
               placeholder="Ex: Nubank" className={inputCls} style={inputSty}
               onFocus={e => { e.currentTarget.style.borderColor = focusSty }}
               onBlur={e  => { e.currentTarget.style.borderColor = blurSty }} />
           </div>
           <div className="flex flex-col gap-1.5" style={{ width: 100 }}>
-            <label className="text-[10px] text-ink-faint uppercase tracking-wider">Agência</label>
+            <label className="text-[13px] text-ink-faint">Agência</label>
             <input value={bi.agency ?? ''} onChange={e => setInfo({ agency: e.target.value })}
               placeholder="0001" className={inputCls} style={inputSty}
               onFocus={e => { e.currentTarget.style.borderColor = focusSty }}
@@ -504,17 +505,17 @@ function BankDepositEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: F
         </div>
         <div className="flex gap-3">
           <div className="flex flex-col gap-1.5 flex-1">
-            <label className="text-[10px] text-ink-faint uppercase tracking-wider">Conta</label>
+            <label className="text-[13px] text-ink-faint">Conta</label>
             <input value={bi.account ?? ''} onChange={e => setInfo({ account: e.target.value })}
               placeholder="12345-6" className={inputCls} style={inputSty}
               onFocus={e => { e.currentTarget.style.borderColor = focusSty }}
               onBlur={e  => { e.currentTarget.style.borderColor = blurSty }} />
           </div>
           <div className="flex flex-col gap-1.5" style={{ width: 120 }}>
-            <label className="text-[10px] text-ink-faint uppercase tracking-wider">Tipo</label>
+            <label className="text-[13px] text-ink-faint">Tipo</label>
             <select value={bi.accountType ?? ''} onChange={e => setInfo({ accountType: e.target.value })}
-              className="px-2.5 py-2 rounded-lg text-[12px] outline-none appearance-none w-full"
-              style={{ background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)', color: '#EDEDED' }}>
+              className="px-2.5 py-2 rounded-lg text-[13px] outline-none appearance-none w-full"
+              style={{ background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)', color: 'var(--texto)' }}>
               <option value="">Tipo…</option>
               <option value="Corrente">Corrente</option>
               <option value="Poupança">Poupança</option>
@@ -524,27 +525,27 @@ function BankDepositEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: F
       </div>
 
       {/* Imagem ilustrativa (ex: QR code, dados do banco) */}
-      <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
+      <div style={{ borderTop: '1px solid rgba(var(--tint), 0.06)' }} />
       <div className="flex flex-col gap-3">
         <label className={labelCls}>Imagem dos Dados Bancários</label>
-        <p className="text-[11px] -mt-1" style={{ color: 'rgba(255,255,255,0.2)' }}>
+        <p className="text-[13px] -mt-1" style={{ color: 'var(--texto-mute)' }}>
           Opcional. Use para mostrar um QR code ou print com os dados da conta.
         </p>
         {bi.imageUrl ? (
           <div className="relative rounded-xl overflow-hidden"
-            style={{ background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)' }}>
+            style={{ background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)' }}>
             <img src={bi.imageUrl} alt="Dados bancários" className="w-full object-contain max-h-48" />
             <div className="absolute top-2 right-2 flex gap-1.5">
               <button
                 onClick={() => imgFileRef.current?.click()}
-                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all"
-                style={{ background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.7)' }}>
+                className="px-2.5 py-1 rounded-lg text-[13px] font-semibold transition-all"
+                style={{ background: 'rgba(var(--tint), 0.1)', color: 'var(--texto)' }}>
                 Trocar
               </button>
               <button
                 onClick={() => setInfo({ imageUrl: undefined })}
                 className="p-1.5 rounded-lg transition-all"
-                style={{ background: 'rgba(239,68,68,0.1)', color: '#F87171' }}>
+                style={{ background: 'color-mix(in srgb, var(--erro) 10%, transparent)', color: 'var(--erro)' }}>
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -554,13 +555,13 @@ function BankDepositEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: F
             onClick={() => imgFileRef.current?.click()}
             disabled={uploadingImg}
             className="w-full flex flex-col items-center justify-center gap-2 rounded-xl py-6 transition-all"
-            style={{ background: '#0D0E12', border: '1px dashed rgba(255,255,255,0.12)',
-              color: uploadingImg ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.3)' }}>
+            style={{ background: 'var(--campo)', border: '1px dashed rgba(var(--tint), 0.12)',
+              color: uploadingImg ? 'rgba(var(--tint), 0.2)' : 'var(--texto-mute)' }}>
             <ImageIcon className="w-5 h-5" />
-            <span className="text-[12px]">
+            <span className="text-[13px]">
               {uploadingImg ? 'Enviando…' : 'Clique para enviar imagem'}
             </span>
-            <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.15)' }}>
+            <span className="text-[13px]" style={{ color: 'var(--texto-mute)' }}>
               PNG, JPG, WebP · máx. 5 MB
             </span>
           </button>
@@ -570,13 +571,13 @@ function BankDepositEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: F
       </div>
 
       {/* Botão "Pagar depois" */}
-      <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
+      <div style={{ borderTop: '1px solid rgba(var(--tint), 0.06)' }} />
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
           <Clock className="w-3.5 h-3.5 text-ink-mute" />
           <span className={labelCls}>Opção "Pagar Depois"</span>
         </div>
-        <p className="text-[11px] -mt-1" style={{ color: 'rgba(255,255,255,0.2)' }}>
+        <p className="text-[13px] -mt-1" style={{ color: 'var(--texto-mute)' }}>
           Quando preenchido, exibe um segundo botão que permite prosseguir sem pagar agora.
         </p>
         <input
@@ -589,7 +590,7 @@ function BankDepositEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: F
         />
         {node.payLaterLabel && (
           <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-semibold text-ink-mute">→ Se clicar em &quot;{node.payLaterLabel}&quot;, ir para</span>
+            <span className="text-[13px] font-semibold text-ink-mute">→ Se clicar em &quot;{node.payLaterLabel}&quot;, ir para</span>
             <select
               value={node.logicJumps.find(j => j.ifOption === 'pay-later')?.jumpToNodeId ?? ''}
               onChange={e => {
@@ -598,8 +599,8 @@ function BankDepositEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: F
                 const payLaterJumps = dest ? [{ id: uid(), ifOption: 'pay-later', jumpToNodeId: dest }] : []
                 onUpdate({ ...node, logicJumps: [...others, ...payLaterJumps] })
               }}
-              className="px-2.5 py-1.5 rounded-md text-[12px] outline-none appearance-none cursor-pointer w-full"
-              style={{ background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)', color: '#EDEDED' }}
+              className="px-2.5 py-1.5 rounded-md text-[13px] outline-none appearance-none cursor-pointer w-full"
+              style={{ background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)', color: 'var(--texto)' }}
             >
               <option value="">Próxima tela (padrão)</option>
               {nodes.filter(n => n.id !== node.id).map(n => (
@@ -621,19 +622,19 @@ function BankDepositEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: F
 // ── PaymentDoneEditor ─────────────────────────────────────────
 
 function PaymentDoneEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: FormNode[]; onUpdate: (n: FormNode) => void }) {
-  const labelCls = 'text-[11px] font-semibold uppercase tracking-widest text-ink-mute'
+  const labelCls = 'text-[13px] font-semibold text-ink-mute'
   const inputCls = 'w-full px-3.5 py-2.5 rounded-lg text-[13px] text-ink placeholder:text-ink-faint outline-none transition-colors'
-  const inputSty = { background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)' }
-  const focusSty = 'rgba(16,185,129,0.45)'
-  const blurSty  = 'rgba(255,255,255,0.08)'
+  const inputSty = { background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)' }
+  const focusSty = 'color-mix(in srgb, var(--ok) 45%, transparent)'
+  const blurSty  = 'rgba(var(--tint), 0.08)'
 
   return (
     <div className="flex flex-col gap-6 p-6 overflow-y-auto h-full">
 
       <div className="flex items-center gap-2 px-4 py-3 rounded-xl"
-        style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)' }}>
-        <Banknote className="w-4 h-4 shrink-0 text-emerald-400" />
-        <p className="text-[12px] leading-relaxed text-emerald-300/80">
+        style={{ background: 'color-mix(in srgb, var(--ok) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--ok) 20%, transparent)' }}>
+        <Banknote className="w-4 h-4 shrink-0 text-[var(--ok)]" />
+        <p className="text-[13px] leading-relaxed text-[color-mix(in_srgb,var(--ok)_80%,transparent)]">
           Tela de confirmação para pagamento em dinheiro. Exibe uma mensagem e finaliza o formulário.
         </p>
       </div>
@@ -665,19 +666,19 @@ function PaymentDoneEditor({ node, nodes, onUpdate }: { node: FormNode; nodes: F
 // ── StripeCheckoutEditor ──────────────────────────────────────
 
 function StripeCheckoutEditor({ node, onUpdate, allowedPriceIds }: { node: FormNode; onUpdate: (n: FormNode) => void; allowedPriceIds?: string[] }) {
-  const labelCls = 'text-[11px] font-semibold uppercase tracking-widest text-ink-mute'
+  const labelCls = 'text-[13px] font-semibold text-ink-mute'
   const inputCls = 'w-full px-3.5 py-2.5 rounded-lg text-[13px] text-ink placeholder:text-ink-faint outline-none transition-colors'
-  const inputSty = { background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)' }
-  const focusSty = 'rgba(168,85,247,0.45)'
-  const blurSty  = 'rgba(255,255,255,0.08)'
+  const inputSty = { background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)' }
+  const focusSty = 'color-mix(in srgb, var(--cat-roxo) 45%, transparent)'
+  const blurSty  = 'rgba(var(--tint), 0.08)'
 
   return (
     <div className="flex flex-col gap-6 p-6 overflow-y-auto h-full">
 
       <div className="flex items-center gap-2 px-4 py-3 rounded-xl"
-        style={{ background: 'rgba(168,85,247,0.08)', border: '1px solid rgba(168,85,247,0.2)' }}>
-        <CreditCard className="w-4 h-4 shrink-0" style={{ color: '#A855F7' }} />
-        <p className="text-[12px] leading-relaxed" style={{ color: 'rgba(168,85,247,0.8)' }}>
+        style={{ background: 'color-mix(in srgb, var(--cat-roxo) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--cat-roxo) 20%, transparent)' }}>
+        <CreditCard className="w-4 h-4 shrink-0" style={{ color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))' }} />
+        <p className="text-[13px] leading-relaxed" style={{ color: 'color-mix(in srgb, var(--cat-roxo) 80%, transparent)' }}>
           Exibe o resumo do pedido e redireciona automaticamente para o checkout do Stripe.
         </p>
       </div>
@@ -701,11 +702,11 @@ function StripeCheckoutEditor({ node, onUpdate, allowedPriceIds }: { node: FormN
           onBlur={e  => { e.currentTarget.style.borderColor = blurSty }} />
       </div>
 
-      <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
+      <div style={{ borderTop: '1px solid rgba(var(--tint), 0.06)' }} />
 
       <div className="flex flex-col gap-2">
         <label className={labelCls}>Preço Stripe (opcional)</label>
-        <p className="text-[11px] text-ink-faint -mt-1">
+        <p className="text-[13px] text-ink-faint -mt-1">
           Substitui o preço padrão do produto apenas neste caminho do formulário.
         </p>
         <StripePricePicker
@@ -717,7 +718,7 @@ function StripeCheckoutEditor({ node, onUpdate, allowedPriceIds }: { node: FormN
         {node.stripeCheckoutPriceId && (
           <button
             onClick={() => onUpdate({ ...node, stripeCheckoutPriceId: undefined })}
-            className="text-[11px] text-ink-mute hover:text-red-400 transition-colors text-left"
+            className="text-[13px] text-ink-mute hover:text-[var(--erro)] transition-colors text-left"
           >
             × Remover override de preço
           </button>
@@ -737,8 +738,8 @@ function ScreenLogicSection({ node, nodes, onUpdate, actionLabel }: {
 }) {
   const targets = nodes.filter(n => n.id !== node.id)
   const jump    = node.logicJumps[0]
-  const selSty  = { background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)', color: '#EDEDED' }
-  const selCls  = 'px-2.5 py-1.5 rounded-md text-[12px] outline-none appearance-none cursor-pointer flex-1'
+  const selSty  = { background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)', color: 'var(--texto)' }
+  const selCls  = 'px-2.5 py-1.5 rounded-md text-[13px] outline-none appearance-none cursor-pointer flex-1'
 
   function setDest(dest: string) {
     const updated: LogicJump = { id: jump?.id ?? uid(), ifOption: '', jumpToNodeId: dest }
@@ -747,15 +748,15 @@ function ScreenLogicSection({ node, nodes, onUpdate, actionLabel }: {
 
   return (
     <div className="flex flex-col gap-3">
-      <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
+      <div style={{ borderTop: '1px solid rgba(var(--tint), 0.06)' }} />
       <div className="flex items-center gap-2">
-        <Zap className="w-3.5 h-3.5 text-[#E8521A]" />
-        <span className="text-[11px] font-semibold uppercase tracking-widest text-ink-mute">
+        <Zap className="w-3.5 h-3.5 text-[var(--laranja-texto)]" />
+        <span className="text-[13px] font-semibold text-ink-mute">
           Redirecionar {actionLabel}
         </span>
       </div>
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-[11px] font-semibold text-ink-mute shrink-0">→ ir para</span>
+        <span className="text-[13px] font-semibold text-ink-mute shrink-0">→ ir para</span>
         <select value={jump?.jumpToNodeId ?? ''} onChange={e => setDest(e.target.value)}
           className={selCls} style={selSty}>
           <option value="">Próxima tela (padrão)</option>
@@ -768,7 +769,7 @@ function ScreenLogicSection({ node, nodes, onUpdate, actionLabel }: {
         </select>
         {jump?.jumpToNodeId && (
           <button onClick={() => setDest('')}
-            className="p-1 rounded text-ink-faint hover:text-red-400 transition-colors shrink-0">
+            className="p-1 rounded text-ink-faint hover:text-[var(--erro)] transition-colors shrink-0">
             <X className="w-3 h-3" />
           </button>
         )}
@@ -784,18 +785,18 @@ function ReceiptUploadEditor({ node, nodes, onUpdate }: {
   nodes:    FormNode[]
   onUpdate: (n: FormNode) => void
 }) {
-  const labelCls = 'text-[11px] font-semibold uppercase tracking-widest text-ink-mute'
+  const labelCls = 'text-[13px] font-semibold text-ink-mute'
   const inputCls = 'w-full px-3.5 py-2.5 rounded-lg text-[13px] text-ink placeholder:text-ink-faint outline-none transition-colors'
-  const inputSty = { background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)' }
-  const focusSty = 'rgba(139,92,246,0.45)'
-  const blurSty  = 'rgba(255,255,255,0.08)'
+  const inputSty = { background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)' }
+  const focusSty = 'color-mix(in srgb, var(--cat-roxo) 45%, transparent)'
+  const blurSty  = 'rgba(var(--tint), 0.08)'
   return (
     <div className="flex flex-col gap-6 p-6 overflow-y-auto h-full">
 
       <div className="flex items-center gap-2 px-4 py-3 rounded-xl"
-        style={{ background: 'rgba(139,92,246,0.08)', border: '1px solid rgba(139,92,246,0.2)' }}>
-        <Upload className="w-4 h-4 shrink-0 text-violet-400" />
-        <p className="text-[12px] leading-relaxed text-violet-300/80">
+        style={{ background: 'color-mix(in srgb, var(--cat-roxo) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--cat-roxo) 20%, transparent)' }}>
+        <Upload className="w-4 h-4 shrink-0 text-[color-mix(in_srgb,var(--cat-roxo)_70%,var(--texto))]" />
+        <p className="text-[13px] leading-relaxed text-[color-mix(in_srgb,color-mix(in_srgb,var(--cat-roxo)_70%,var(--texto))_80%,transparent)]">
           O lead faz o upload do comprovante de pagamento. O arquivo é salvo e vinculado ao lead.
         </p>
       </div>
@@ -829,11 +830,11 @@ function ReceiptUploadEditor({ node, nodes, onUpdate }: {
 function ScreenEditor({ node, onUpdate }: { node: FormNode; onUpdate: (n: FormNode) => void }) {
   const { color } = TYPE_META[node.type]
   const isWelcome = node.type === 'welcome'
-  const labelCls  = 'text-[11px] font-semibold uppercase tracking-widest text-ink-mute'
+  const labelCls  = 'text-[13px] font-semibold text-ink-mute'
   const inputCls  = 'w-full px-3.5 py-2.5 rounded-lg text-[13px] text-ink placeholder:text-ink-faint outline-none transition-colors'
-  const inputSty  = { background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)' }
-  const focusSty  = 'rgba(232,82,26,0.45)'
-  const blurSty   = 'rgba(255,255,255,0.08)'
+  const inputSty  = { background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)' }
+  const focusSty  = 'color-mix(in srgb, var(--laranja-acao) 45%, transparent)'
+  const blurSty   = 'rgba(var(--tint), 0.08)'
 
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -864,11 +865,11 @@ function ScreenEditor({ node, onUpdate }: { node: FormNode; onUpdate: (n: FormNo
 
       {/* Header hint */}
       <div className="flex items-center gap-2 px-4 py-3 rounded-xl"
-        style={{ background: `${color}08`, border: `1px solid ${color}20` }}>
+        style={{ background: `${alfa(color, 3)}`, border: `1px solid ${alfa(color, 13)}` }}>
         {isWelcome
           ? <Sparkles className="w-4 h-4 shrink-0" style={{ color }} />
           : <CheckCircle className="w-4 h-4 shrink-0" style={{ color }} />}
-        <p className="text-[12px] leading-relaxed" style={{ color: `${color}cc` }}>
+        <p className="text-[13px] leading-relaxed" style={{ color: `color-mix(in srgb, ${color} 55%, var(--texto))` }}>
           {isWelcome
             ? 'Tela exibida antes das perguntas. Use para contextualizar o formulário.'
             : 'Tela exibida após o término do formulário. Personalize a mensagem de encerramento.'}
@@ -882,19 +883,19 @@ function ScreenEditor({ node, onUpdate }: { node: FormNode; onUpdate: (n: FormNo
 
           {node.logoUrl ? (
             <div className="relative w-full flex items-center justify-center rounded-xl overflow-hidden"
-              style={{ background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)', minHeight: 120 }}>
+              style={{ background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)', minHeight: 120 }}>
               <img src={node.logoUrl} alt="Logo" className="max-h-28 max-w-full object-contain p-3" />
               <div className="absolute top-2 right-2 flex gap-1.5">
                 <button
                   onClick={() => fileRef.current?.click()}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all"
-                  style={{ background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.6)' }}>
+                  className="px-2.5 py-1 rounded-lg text-[13px] font-semibold transition-all"
+                  style={{ background: 'rgba(var(--tint), 0.08)', color: 'var(--texto-sub)' }}>
                   Trocar
                 </button>
                 <button
                   onClick={() => onUpdate({ ...node, logoUrl: undefined })}
                   className="p-1.5 rounded-lg transition-all"
-                  style={{ background: 'rgba(239,68,68,0.1)', color: '#F87171' }}>
+                  style={{ background: 'color-mix(in srgb, var(--erro) 10%, transparent)', color: 'var(--erro)' }}>
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -904,13 +905,13 @@ function ScreenEditor({ node, onUpdate }: { node: FormNode; onUpdate: (n: FormNo
               onClick={() => fileRef.current?.click()}
               disabled={uploading}
               className="w-full flex flex-col items-center justify-center gap-2 rounded-xl py-7 transition-all"
-              style={{ background: '#0D0E12', border: '1px dashed rgba(255,255,255,0.12)',
-                color: uploading ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.3)' }}>
+              style={{ background: 'var(--campo)', border: '1px dashed rgba(var(--tint), 0.12)',
+                color: uploading ? 'rgba(var(--tint), 0.2)' : 'var(--texto-mute)' }}>
               <ImageIcon className="w-5 h-5" />
-              <span className="text-[12px]">
+              <span className="text-[13px]">
                 {uploading ? 'Enviando…' : 'Clique para enviar logo ou imagem'}
               </span>
-              <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.15)' }}>
+              <span className="text-[13px]" style={{ color: 'var(--texto-mute)' }}>
                 PNG, JPG, WebP · máx. 3 MB
               </span>
             </button>
@@ -978,7 +979,7 @@ function ScreenEditor({ node, onUpdate }: { node: FormNode; onUpdate: (n: FormNo
         <div className="flex flex-col gap-3">
           <div>
             <label className={labelCls}>Redes Sociais e Contatos</label>
-            <p className="text-[11px] text-ink-faint mt-1">Exibidos como botões na tela final do formulário.</p>
+            <p className="text-[13px] text-ink-faint mt-1">Exibidos como botões na tela final do formulário.</p>
           </div>
           {SOCIAL_PLATFORMS.map(({ id, label, Icon, placeholder }) => {
             const current = node.socialLinks?.find(s => s.platform === id)
@@ -986,9 +987,9 @@ function ScreenEditor({ node, onUpdate }: { node: FormNode; onUpdate: (n: FormNo
             return (
               <div key={id} className="flex flex-col gap-1.5">
                 <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg"
-                  style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}>
-                  <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: active ? '#E8521A' : 'rgba(255,255,255,0.3)' }} />
-                  <span className="text-[12px] flex-1" style={{ color: active ? '#EDEDED' : 'rgba(255,255,255,0.4)' }}>{label}</span>
+                  style={{ background: 'rgba(var(--tint), 0.02)', border: '1px solid rgba(var(--tint), 0.06)' }}>
+                  <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: active ? 'var(--laranja-texto)' : 'var(--texto-mute)' }} />
+                  <span className="text-[13px] flex-1" style={{ color: active ? 'var(--texto)' : 'var(--texto-mute)' }}>{label}</span>
                   <button
                     onClick={() => {
                       const links = node.socialLinks ?? []
@@ -998,8 +999,8 @@ function ScreenEditor({ node, onUpdate }: { node: FormNode; onUpdate: (n: FormNo
                       })
                     }}
                     className="relative rounded-full transition-all duration-200 shrink-0"
-                    style={{ width: 32, height: 18, background: active ? '#E8521A' : 'rgba(255,255,255,0.1)' }}>
-                    <span className="absolute top-0.5 left-0.5 rounded-full bg-white transition-transform duration-200"
+                    style={{ width: 32, height: 18, background: active ? 'var(--laranja-acao)' : 'rgba(var(--tint), 0.1)' }}>
+                    <span className="absolute top-0.5 left-0.5 rounded-full bg-superficie transition-transform duration-200"
                       style={{ width: 14, height: 14, transform: active ? 'translateX(14px)' : 'none' }} />
                   </button>
                 </div>
@@ -1073,7 +1074,7 @@ function QuestionEditor({
     }
   }
 
-  const labelCls = 'text-[11px] font-semibold uppercase tracking-widest text-ink-mute'
+  const labelCls = 'text-[13px] font-semibold text-ink-mute'
   const inputCls = 'w-full px-3.5 py-2.5 rounded-lg text-[13px] text-ink placeholder:text-ink-faint outline-none transition-colors'
 
   const showLogic = !SCREEN_TYPES.includes(node.type)
@@ -1086,19 +1087,19 @@ function QuestionEditor({
         const isReq = node.required !== false
         return (
           <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl"
-            style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+            style={{ background: 'rgba(var(--tint), 0.03)', border: '1px solid rgba(var(--tint), 0.07)' }}>
             <div>
-              <p className="text-[12px] font-semibold text-ink">Pergunta obrigatória</p>
-              <p className="text-[11px] text-ink-mute mt-0.5">
+              <p className="text-[13px] font-semibold text-ink">Pergunta obrigatória</p>
+              <p className="text-[13px] text-ink-mute mt-0.5">
                 {isReq ? 'Impede avançar sem responder' : 'Pode ser pulada pelo respondente'}
               </p>
             </div>
             <button
               onClick={() => set('required', !isReq)}
               className="relative rounded-full transition-all duration-200 shrink-0"
-              style={{ width: 36, height: 20, background: isReq ? '#E8521A' : 'rgba(255,255,255,0.1)' }}>
+              style={{ width: 36, height: 20, background: isReq ? 'var(--laranja-acao)' : 'rgba(var(--tint), 0.1)' }}>
               <span
-                className="absolute top-0.5 left-0.5 rounded-full bg-white transition-transform duration-200"
+                className="absolute top-0.5 left-0.5 rounded-full bg-superficie transition-transform duration-200"
                 style={{ width: 16, height: 16, transform: isReq ? 'translateX(16px)' : 'none' }}
               />
             </button>
@@ -1111,7 +1112,7 @@ function QuestionEditor({
         <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl"
           style={{ background: 'var(--warning-bg)', border: '1px solid var(--warning)' }}>
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--warning)' }} />
-          <p className="text-[12px] leading-relaxed" style={{ color: 'var(--warning)' }}>
+          <p className="text-[13px] leading-relaxed" style={{ color: 'var(--warning)' }}>
             Esta pergunta está depois de uma tela de pagamento. A ficha do aluno é criada com as
             respostas enviadas <strong>antes</strong> do pagamento — o nível respondido aqui não vai
             chegar até ela.
@@ -1132,7 +1133,7 @@ function QuestionEditor({
             <option key={f.value} value={f.value}>{f.label}</option>
           ))}
         </select>
-        <p className="text-[11px] text-ink-mute leading-relaxed">
+        <p className="text-[13px] text-ink-mute leading-relaxed">
           Quando o pagamento é confirmado, a resposta desta pergunta vai para o
           campo escolhido na ficha criada automaticamente. Aula, mensalidade e
           status ficam de fora: são decisão da equipe na revisão da matrícula.
@@ -1147,9 +1148,9 @@ function QuestionEditor({
           onChange={e => set('title', e.target.value)}
           placeholder={node.type === 'confirm' ? 'Ex: Antes de continuar, confirme:' : 'Ex: Qual é o seu nível de japonês?'}
           className={inputCls}
-          style={{ background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)' }}
-          onFocus={e => { e.currentTarget.style.borderColor = 'rgba(232,82,26,0.45)' }}
-          onBlur={e  => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)' }}
+          style={{ background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)' }}
+          onFocus={e => { e.currentTarget.style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 45%, transparent)' }}
+          onBlur={e  => { e.currentTarget.style.borderColor = 'rgba(var(--tint), 0.08)' }}
         />
       </div>
 
@@ -1163,9 +1164,9 @@ function QuestionEditor({
               onChange={e => set('description', e.target.value)}
               placeholder="Ex: Declaro que li e aceito os termos acima."
               className={inputCls}
-              style={{ background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)' }}
-              onFocus={e => { e.currentTarget.style.borderColor = 'rgba(232,82,26,0.45)' }}
-              onBlur={e  => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)' }}
+              style={{ background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)' }}
+              onFocus={e => { e.currentTarget.style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 45%, transparent)' }}
+              onBlur={e  => { e.currentTarget.style.borderColor = 'rgba(var(--tint), 0.08)' }}
             />
           </div>
 
@@ -1173,9 +1174,9 @@ function QuestionEditor({
             <label className={labelCls}>PDF de Termos (opcional)</label>
             {node.pdfUrl ? (
               <div className="flex items-center gap-2 px-3 py-2 rounded-lg"
-                style={{ background: 'rgba(232,82,26,0.06)', border: '1px solid rgba(232,82,26,0.2)' }}>
-                <FileText className="w-3.5 h-3.5 shrink-0" style={{ color: '#e8521a' }} />
-                <span className="text-[12px] text-ink flex-1 truncate">
+                style={{ background: 'color-mix(in srgb, var(--laranja-acao) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 20%, transparent)' }}>
+                <FileText className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--laranja-texto)' }} />
+                <span className="text-[13px] text-ink flex-1 truncate">
                   {node.pdfUrl.split('/').pop()?.replace(`${node.id}.pdf`, 'termos.pdf') ?? 'termos.pdf'}
                 </span>
                 <button
@@ -1188,14 +1189,14 @@ function QuestionEditor({
               <button
                 onClick={() => pdfRef.current?.click()}
                 disabled={pdfUploading}
-                className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-[12px] text-ink-mute hover:text-ink transition-all disabled:opacity-50"
-                style={{ background: 'rgba(255,255,255,0.03)', border: '1px dashed rgba(255,255,255,0.12)' }}>
+                className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-[13px] text-ink-mute hover:text-ink transition-all disabled:opacity-50"
+                style={{ background: 'rgba(var(--tint), 0.03)', border: '1px dashed rgba(var(--tint), 0.12)' }}>
                 <Upload className="w-3.5 h-3.5" />
                 {pdfUploading ? 'Enviando…' : 'Enviar PDF de termos'}
               </button>
             )}
             <input ref={pdfRef} type="file" accept=".pdf,application/pdf" className="hidden" onChange={handlePdfUpload} />
-            <p className="text-[10px] text-ink-faint leading-relaxed">
+            <p className="text-[13px] text-ink-faint leading-relaxed">
               Se enviado, o usuário precisará <strong className="text-ink-mute">abrir o PDF</strong> antes de poder marcar a confirmação.
             </p>
           </div>
@@ -1207,7 +1208,7 @@ function QuestionEditor({
         <label className={labelCls}>Tipo de Resposta</label>
 
         {/* Dados pessoais */}
-        <p className="text-[10px] text-ink-faint uppercase tracking-wider font-semibold -mb-1">Dados Pessoais</p>
+        <p className="text-[13px] text-ink-faint font-semibold -mb-1">Dados Pessoais</p>
         <div className="grid grid-cols-2 gap-1.5">
           {(['name', 'email', 'phone', 'cpf', 'city', 'state'] as NodeType[]).map(type => {
             const meta   = TYPE_META[type]
@@ -1215,12 +1216,12 @@ function QuestionEditor({
             return (
               <button key={type} onClick={() => set('type', type)}
                 className={cn(
-                  'flex items-center gap-2 px-2.5 py-2 rounded-lg text-[12px] font-medium transition-all text-left',
+                  'flex items-center gap-2 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-all text-left',
                   active ? 'text-ink' : 'text-ink-mute hover:text-ink',
                 )}
                 style={{
-                  background: active ? `${meta.color}14` : 'rgba(255,255,255,0.03)',
-                  border: active ? `1px solid ${meta.color}35` : '1px solid rgba(255,255,255,0.06)',
+                  background: active ? `${alfa(meta.color, 8)}` : 'rgba(var(--tint), 0.03)',
+                  border: active ? `1px solid ${alfa(meta.color, 21)}` : '1px solid rgba(var(--tint), 0.06)',
                 }}>
                 <meta.icon className="w-3.5 h-3.5 shrink-0" style={{ color: active ? meta.color : undefined }} />
                 {meta.label}
@@ -1230,7 +1231,7 @@ function QuestionEditor({
         </div>
 
         {/* Outros campos */}
-        <p className="text-[10px] text-ink-faint uppercase tracking-wider font-semibold mt-2 -mb-1">Outros</p>
+        <p className="text-[13px] text-ink-faint font-semibold mt-2 -mb-1">Outros</p>
         <div className="grid grid-cols-2 gap-1.5">
           {(['text', 'number', 'date', 'radio', 'select', 'textarea', 'confirm'] as NodeType[]).map(type => {
             const meta   = TYPE_META[type]
@@ -1238,12 +1239,12 @@ function QuestionEditor({
             return (
               <button key={type} onClick={() => set('type', type)}
                 className={cn(
-                  'flex items-center gap-2 px-2.5 py-2 rounded-lg text-[12px] font-medium transition-all text-left',
+                  'flex items-center gap-2 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-all text-left',
                   active ? 'text-ink' : 'text-ink-mute hover:text-ink',
                 )}
                 style={{
-                  background: active ? `${meta.color}14` : 'rgba(255,255,255,0.03)',
-                  border: active ? `1px solid ${meta.color}35` : '1px solid rgba(255,255,255,0.06)',
+                  background: active ? `${alfa(meta.color, 8)}` : 'rgba(var(--tint), 0.03)',
+                  border: active ? `1px solid ${alfa(meta.color, 21)}` : '1px solid rgba(var(--tint), 0.06)',
                 }}>
                 <meta.icon className="w-3.5 h-3.5 shrink-0" style={{ color: active ? meta.color : undefined }} />
                 {meta.label}
@@ -1258,23 +1259,23 @@ function QuestionEditor({
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <label className={labelCls}>Opções de Resposta</label>
-            <span className="text-[10px] text-ink-faint">{node.options.length} opção{node.options.length !== 1 ? 'ções' : ''}</span>
+            <span className="text-[13px] text-ink-faint">{node.options.length} opção{node.options.length !== 1 ? 'ções' : ''}</span>
           </div>
           <OptionsEditor options={node.options} onChange={opts => set('options', opts)} />
 
           {/* Allow "Outra" toggle */}
           <div className="flex items-center justify-between px-3 py-2 rounded-lg mt-1"
-            style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}>
+            style={{ background: 'rgba(var(--tint), 0.02)', border: '1px solid rgba(var(--tint), 0.06)' }}>
             <div>
-              <p className="text-[12px] font-medium text-ink">Incluir opção "Outra"</p>
-              <p className="text-[11px] text-ink-mute mt-0.5">Permite escrever resposta personalizada</p>
+              <p className="text-[13px] font-medium text-ink">Incluir opção "Outra"</p>
+              <p className="text-[13px] text-ink-mute mt-0.5">Permite escrever resposta personalizada</p>
             </div>
             <button
               onClick={() => set('allowOther', !node.allowOther)}
               className="relative rounded-full transition-all duration-200 shrink-0"
-              style={{ width: 36, height: 20, background: node.allowOther ? '#E8521A' : 'rgba(255,255,255,0.1)' }}>
+              style={{ width: 36, height: 20, background: node.allowOther ? 'var(--laranja-acao)' : 'rgba(var(--tint), 0.1)' }}>
               <span
-                className="absolute top-0.5 left-0.5 rounded-full bg-white transition-transform duration-200"
+                className="absolute top-0.5 left-0.5 rounded-full bg-superficie transition-transform duration-200"
                 style={{ width: 16, height: 16, transform: node.allowOther ? 'translateX(16px)' : 'none' }}
               />
             </button>
@@ -1285,19 +1286,19 @@ function QuestionEditor({
       {/* Preço por opção (radio / select) — vincula Stripe price a cada alternativa */}
       {hasOptions && node.options.length > 0 && (
         <div className="flex flex-col gap-3">
-          <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
+          <div style={{ borderTop: '1px solid rgba(var(--tint), 0.06)' }} />
           <div className="flex items-center gap-2">
-            <CreditCard className="w-3.5 h-3.5 shrink-0" style={{ color: '#A855F7' }} />
+            <CreditCard className="w-3.5 h-3.5 shrink-0" style={{ color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))' }} />
             <label className={labelCls}>Preço por Opção (Stripe)</label>
           </div>
-          <p className="text-[11px] leading-relaxed -mt-1" style={{ color: 'rgba(255,255,255,0.22)' }}>
+          <p className="text-[13px] leading-relaxed -mt-1" style={{ color: 'var(--texto-mute)' }}>
             Opcional. Vincula um Price ID do Stripe a cada alternativa para cobrança dinâmica no checkout.
           </p>
           {node.options.map(opt => {
             const price = node.optionPrices?.[opt]
             return (
               <div key={opt} className="flex flex-col gap-1.5">
-                <label className="text-[11px] truncate" style={{ color: 'rgba(255,255,255,0.35)', maxWidth: 200 }}>{opt}</label>
+                <label className="text-[13px] truncate" style={{ color: 'var(--texto-mute)', maxWidth: 200 }}>{opt}</label>
                 <StripePricePicker
                   value={price?.priceId ?? ''}
                   onChange={(priceId, fullPrice) => {
@@ -1321,10 +1322,10 @@ function QuestionEditor({
                       delete next[opt]
                       set('optionPrices', Object.keys(next).length ? next : undefined)
                     }}
-                    className="text-[10px] text-left transition-colors"
-                    style={{ color: 'rgba(255,255,255,0.2)' }}
-                    onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = '#F87171' }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,0.2)' }}>
+                    className="text-[13px] text-left transition-colors"
+                    style={{ color: 'var(--texto-mute)' }}
+                    onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = 'var(--erro)' }}
+                    onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = 'rgba(var(--tint), 0.2)' }}>
                     × Remover preço desta opção
                   </button>
                 )}
@@ -1335,16 +1336,16 @@ function QuestionEditor({
       )}
 
       {showLogic && hasOptions && node.options.length > 0 && (
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }} />
+        <div style={{ borderTop: '1px solid rgba(var(--tint), 0.06)' }} />
       )}
 
       {/* Logic jumps — available for all non-personal question types */}
       {showLogic && (
         hasOptions && node.options.length === 0 ? (
           <div className="flex items-center gap-3 px-4 py-3 rounded-lg"
-            style={{ background: 'rgba(255,255,255,0.02)', border: '1px dashed rgba(255,255,255,0.07)' }}>
-            <Zap className="w-4 h-4 text-ink-ghost shrink-0" />
-            <p className="text-[12px] text-ink-faint">
+            style={{ background: 'rgba(var(--tint), 0.02)', border: '1px dashed rgba(var(--tint), 0.07)' }}>
+            <Zap className="w-4 h-4 text-ink-mute shrink-0" />
+            <p className="text-[13px] text-ink-faint">
               Adicione pelo menos uma opção para criar lógicas de qualificação.
             </p>
           </div>
@@ -1352,23 +1353,23 @@ function QuestionEditor({
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Zap className="w-3.5 h-3.5 text-[#E8521A]" />
+                <Zap className="w-3.5 h-3.5 text-[var(--laranja-texto)]" />
                 <label className={labelCls}>Regras de Lógica</label>
               </div>
               <button onClick={addJump}
-                className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md text-[#E8521A] transition-colors"
-                style={{ background: 'rgba(232,82,26,0.1)', border: '1px solid rgba(232,82,26,0.2)' }}>
+                className="flex items-center gap-1 text-[13px] font-semibold px-2.5 py-1 rounded-md text-[var(--laranja-texto)] transition-colors"
+                style={{ background: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 20%, transparent)' }}>
                 <Plus className="w-3 h-3" /> Adicionar Regra
               </button>
             </div>
 
             {node.logicJumps.length === 0 ? (
               <div className="flex items-start gap-3 px-4 py-3 rounded-lg"
-                style={{ background: 'rgba(255,255,255,0.02)', border: '1px dashed rgba(255,255,255,0.07)' }}>
-                <MousePointerClick className="w-4 h-4 text-ink-ghost shrink-0 mt-0.5" />
+                style={{ background: 'rgba(var(--tint), 0.02)', border: '1px dashed rgba(var(--tint), 0.07)' }}>
+                <MousePointerClick className="w-4 h-4 text-ink-mute shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-[12px] text-ink-faint">Nenhuma regra ainda. Adicione para criar fluxos condicionais.</p>
-                  <p className="text-[11px] text-ink-ghost mt-1">
+                  <p className="text-[13px] text-ink-faint">Nenhuma regra ainda. Adicione para criar fluxos condicionais.</p>
+                  <p className="text-[13px] text-ink-mute mt-1">
                     Use <strong className="text-ink-faint">Desqualificar lead</strong> para filtrar perfis fora do público-alvo.
                   </p>
                 </div>
@@ -1379,16 +1380,16 @@ function QuestionEditor({
                   <div key={jump.id} className="p-3 rounded-lg"
                     style={{
                       background: jump.jumpToNodeId === '__disqualify__'
-                        ? 'rgba(239,68,68,0.04)'
-                        : 'rgba(232,82,26,0.04)',
+                        ? 'color-mix(in srgb, var(--erro) 4%, transparent)'
+                        : 'color-mix(in srgb, var(--laranja-acao) 4%, transparent)',
                       border: jump.jumpToNodeId === '__disqualify__'
-                        ? '1px solid rgba(239,68,68,0.15)'
-                        : '1px solid rgba(232,82,26,0.12)',
+                        ? '1px solid color-mix(in srgb, var(--erro) 15%, transparent)'
+                        : '1px solid color-mix(in srgb, var(--laranja-acao) 12%, transparent)',
                     }}>
                     {jump.jumpToNodeId === '__disqualify__' && (
                       <div className="flex items-center gap-1.5 mb-2">
-                        <XCircle className="w-3 h-3 text-red-400" />
-                        <span className="text-[10px] font-semibold text-red-400/70 uppercase tracking-wider">Desqualificação</span>
+                        <XCircle className="w-3 h-3 text-[var(--erro)]" />
+                        <span className="text-[13px] font-semibold text-[color-mix(in_srgb,var(--erro)_70%,transparent)]">Desqualificação</span>
                       </div>
                     )}
                     <LogicJumpRow
@@ -1435,11 +1436,11 @@ function EmptyEditor() {
   return (
     <div className="flex flex-col items-center justify-center h-full text-center px-8">
       <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
-        style={{ background: 'rgba(232,82,26,0.08)', border: '1px solid rgba(232,82,26,0.12)' }}>
-        <MousePointerClick className="w-6 h-6 text-[#E8521A]" />
+        style={{ background: 'color-mix(in srgb, var(--laranja-acao) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 12%, transparent)' }}>
+        <MousePointerClick className="w-6 h-6 text-[var(--laranja-texto)]" />
       </div>
       <p className="text-[14px] font-semibold text-ink">Selecione uma pergunta</p>
-      <p className="text-[12px] text-ink-mute mt-1 max-w-[200px] leading-relaxed">
+      <p className="text-[13px] text-ink-mute mt-1 max-w-[200px] leading-relaxed">
         Clique em uma pergunta à esquerda para editar seus campos e lógicas.
       </p>
     </div>
@@ -1616,7 +1617,7 @@ export default function FormBuilder({ nodes, onChange, allowedPriceIds, productI
 
   return (
     <div className="flex overflow-hidden rounded-2xl"
-      style={{ border: '1px solid rgba(255,255,255,0.07)', minHeight: 560, height: '100%' }}>
+      style={{ border: '1px solid rgba(var(--tint), 0.07)', minHeight: 560, height: '100%' }}>
 
       {/* ── Canvas view ── */}
       {view === 'canvas' && (
@@ -1625,16 +1626,16 @@ export default function FormBuilder({ nodes, onChange, allowedPriceIds, productI
           <div className="flex-1 relative overflow-hidden">
             {/* View toggle inside canvas */}
             <div className="absolute top-3 left-3 z-10 flex items-center gap-1 p-1 rounded-lg"
-              style={{ background: 'rgba(22,24,31,0.95)', border: '1px solid rgba(255,255,255,0.09)', backdropFilter: 'blur(8px)' }}>
+              style={{ background: 'var(--superficie)', border: '1px solid rgba(var(--tint), 0.09)', backdropFilter: 'blur(8px)' }}>
               <button
                 onClick={() => setView('list')}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition-all"
-                style={{ color: 'rgba(255,255,255,0.45)', background: 'transparent' }}>
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[13px] font-semibold transition-all"
+                style={{ color: 'var(--texto-sub)', background: 'transparent' }}>
                 <LayoutList className="w-3.5 h-3.5" /> Lista
               </button>
               <button
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-semibold transition-all"
-                style={{ color: '#E8521A', background: 'rgba(232,82,26,0.1)', border: '1px solid rgba(232,82,26,0.25)' }}>
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[13px] font-semibold transition-all"
+                style={{ color: 'var(--laranja-texto)', background: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 25%, transparent)' }}>
                 <Workflow className="w-3.5 h-3.5" /> Canvas
               </button>
             </div>
@@ -1660,10 +1661,10 @@ export default function FormBuilder({ nodes, onChange, allowedPriceIds, productI
           {/* Editor panel when a node is selected in canvas mode */}
           {selectedId && nodes.find(n => n.id === selectedId) && (
             <div className="w-80 shrink-0 overflow-hidden flex flex-col"
-              style={{ background: '#13151A', borderLeft: '1px solid rgba(255,255,255,0.07)' }}>
+              style={{ background: 'var(--superficie)', borderLeft: '1px solid rgba(var(--tint), 0.07)' }}>
               <div className="flex items-center justify-between px-4 py-2.5 shrink-0"
-                style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-                <p className="text-[11px] font-semibold text-ink-mute">Editar nó</p>
+                style={{ borderBottom: '1px solid rgba(var(--tint), 0.06)' }}>
+                <p className="text-[13px] font-semibold text-ink-mute">Editar nó</p>
                 <button onClick={() => setSelectedId(null)} className="text-ink-faint hover:text-ink-sub transition-colors">
                   <X className="w-4 h-4" />
                 </button>
@@ -1685,30 +1686,30 @@ export default function FormBuilder({ nodes, onChange, allowedPriceIds, productI
       {view === 'list' && (
       <>
       <div className="w-72 shrink-0 flex flex-col"
-        style={{ background: '#16181F', borderRight: '1px solid rgba(255,255,255,0.07)' }}>
+        style={{ background: 'var(--superficie)', borderRight: '1px solid rgba(var(--tint), 0.07)' }}>
 
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 shrink-0"
-          style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+          style={{ borderBottom: '1px solid rgba(var(--tint), 0.06)' }}>
           <div className="flex items-center gap-2">
-            <p className="text-[12px] font-semibold text-ink">Perguntas</p>
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded"
-              style={{ background: 'rgba(232,82,26,0.12)', color: '#F0643A' }}>
+            <p className="text-[13px] font-semibold text-ink">Perguntas</p>
+            <span className="text-[13px] font-bold px-1.5 py-0.5 rounded"
+              style={{ background: 'color-mix(in srgb, var(--laranja-acao) 12%, transparent)', color: 'var(--laranja-texto)' }}>
               {questionCount}
             </span>
           </div>
           {/* View toggle */}
           <div className="flex items-center gap-0.5 p-0.5 rounded-md"
-            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)' }}>
+            style={{ background: 'rgba(var(--tint), 0.04)', border: '1px solid rgba(var(--tint), 0.07)' }}>
             <button
-              className="flex items-center gap-1 px-2 py-1 rounded text-[10px] font-semibold transition-all"
-              style={{ color: '#E8521A', background: 'rgba(232,82,26,0.1)' }}>
+              className="flex items-center gap-1 px-2 py-1 rounded text-[13px] font-semibold transition-all"
+              style={{ color: 'var(--laranja-texto)', background: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)' }}>
               <LayoutList className="w-3 h-3" /> Lista
             </button>
             <button
               onClick={() => setView('canvas')}
-              className="flex items-center gap-1 px-2 py-1 rounded text-[10px] font-semibold transition-all"
-              style={{ color: 'rgba(255,255,255,0.35)' }}>
+              className="flex items-center gap-1 px-2 py-1 rounded text-[13px] font-semibold transition-all"
+              style={{ color: 'var(--texto-mute)' }}>
               <Workflow className="w-3 h-3" /> Canvas
             </button>
           </div>
@@ -1718,7 +1719,7 @@ export default function FormBuilder({ nodes, onChange, allowedPriceIds, productI
         <div className="flex-1 overflow-y-auto">
           {nodes.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-              <p className="text-[12px] text-ink-faint leading-relaxed">
+              <p className="text-[13px] text-ink-faint leading-relaxed">
                 Nenhuma pergunta ainda.<br />Adicione abaixo.
               </p>
             </div>
@@ -1743,13 +1744,13 @@ export default function FormBuilder({ nodes, onChange, allowedPriceIds, productI
 
         {/* Footer actions */}
         <div className="px-3 py-3 shrink-0 flex flex-col gap-2"
-          style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+          style={{ borderTop: '1px solid rgba(var(--tint), 0.06)' }}>
 
           <button onClick={addNode}
-            className="flex items-center justify-center gap-2 w-full py-2 rounded-lg text-[12px] font-semibold text-[#E8521A] transition-all"
-            style={{ background: 'rgba(232,82,26,0.08)', border: '1px solid rgba(232,82,26,0.18)' }}
-            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(232,82,26,0.14)' }}
-            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(232,82,26,0.08)' }}>
+            className="flex items-center justify-center gap-2 w-full py-2 rounded-lg text-[13px] font-semibold text-[var(--laranja-texto)] transition-all"
+            style={{ background: 'color-mix(in srgb, var(--laranja-acao) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 18%, transparent)' }}
+            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'color-mix(in srgb, var(--laranja-acao) 14%, transparent)' }}
+            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'color-mix(in srgb, var(--laranja-acao) 8%, transparent)' }}>
             <Plus className="w-3.5 h-3.5" /> Adicionar Pergunta
           </button>
 
@@ -1758,15 +1759,15 @@ export default function FormBuilder({ nodes, onChange, allowedPriceIds, productI
               onClick={addWelcome}
               disabled={hasWelcome}
               title={hasWelcome ? 'Já existe uma tela de boas-vindas' : 'Adicionar tela inicial'}
-              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-              style={{ background: 'rgba(232,82,26,0.05)', border: '1px dashed rgba(232,82,26,0.2)', color: '#E8521A' }}>
+              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[13px] font-medium transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              style={{ background: 'color-mix(in srgb, var(--laranja-acao) 5%, transparent)', border: '1px dashed color-mix(in srgb, var(--laranja-acao) 20%, transparent)', color: 'var(--laranja-texto)' }}>
               <Sparkles className="w-3 h-3" /> Intro
             </button>
             <button
               onClick={addThankyou}
               title="Adicionar tela final"
-              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-all"
-              style={{ background: 'rgba(52,211,153,0.05)', border: '1px dashed rgba(52,211,153,0.2)', color: '#34D399' }}>
+              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[13px] font-medium transition-all"
+              style={{ background: 'color-mix(in srgb, var(--ok) 5%, transparent)', border: '1px dashed color-mix(in srgb, var(--ok) 20%, transparent)', color: 'var(--ok)' }}>
               <CheckCircle className="w-3 h-3" /> Final
             </button>
           </div>
@@ -1774,15 +1775,15 @@ export default function FormBuilder({ nodes, onChange, allowedPriceIds, productI
             <button
               onClick={addBankDeposit}
               title="Adicionar tela de dados bancários"
-              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-all"
-              style={{ background: 'rgba(59,130,246,0.05)', border: '1px dashed rgba(59,130,246,0.2)', color: '#3B82F6' }}>
+              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[13px] font-medium transition-all"
+              style={{ background: 'color-mix(in srgb, var(--info) 5%, transparent)', border: '1px dashed color-mix(in srgb, var(--info) 20%, transparent)', color: 'var(--info)' }}>
               <Landmark className="w-3 h-3" /> Depósito
             </button>
             <button
               onClick={addReceiptUpload}
               title="Adicionar tela de upload de comprovante"
-              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-all"
-              style={{ background: 'rgba(139,92,246,0.05)', border: '1px dashed rgba(139,92,246,0.2)', color: '#8B5CF6' }}>
+              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[13px] font-medium transition-all"
+              style={{ background: 'color-mix(in srgb, var(--cat-roxo) 5%, transparent)', border: '1px dashed color-mix(in srgb, var(--cat-roxo) 20%, transparent)', color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))' }}>
               <Upload className="w-3 h-3" /> Comprovante
             </button>
           </div>
@@ -1790,30 +1791,30 @@ export default function FormBuilder({ nodes, onChange, allowedPriceIds, productI
             <button
               onClick={addPaymentDone}
               title="Adicionar tela de confirmação de pagamento em dinheiro"
-              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-all"
-              style={{ background: 'rgba(16,185,129,0.05)', border: '1px dashed rgba(16,185,129,0.2)', color: '#10B981' }}>
+              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[13px] font-medium transition-all"
+              style={{ background: 'color-mix(in srgb, var(--ok) 5%, transparent)', border: '1px dashed color-mix(in srgb, var(--ok) 20%, transparent)', color: 'var(--ok)' }}>
               <Banknote className="w-3 h-3" /> Dinheiro
             </button>
             <button
               onClick={addStripeCheckout}
               title="Adicionar tela de checkout com cartão de crédito"
-              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-all"
-              style={{ background: 'rgba(168,85,247,0.05)', border: '1px dashed rgba(168,85,247,0.2)', color: '#A855F7' }}>
+              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[13px] font-medium transition-all"
+              style={{ background: 'color-mix(in srgb, var(--cat-roxo) 5%, transparent)', border: '1px dashed color-mix(in srgb, var(--cat-roxo) 20%, transparent)', color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))' }}>
               <CreditCard className="w-3 h-3" /> Cartão
             </button>
           </div>
           <button
             onClick={addAssessment}
             title="Adicionar bloco de avaliação de nivelamento"
-            className="flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-medium transition-all"
-            style={{ background: 'rgba(20,184,166,0.05)', border: '1px dashed rgba(20,184,166,0.2)', color: '#14B8A6' }}>
+            className="flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[13px] font-medium transition-all"
+            style={{ background: 'color-mix(in srgb, var(--ok) 5%, transparent)', border: '1px dashed color-mix(in srgb, var(--ok) 20%, transparent)', color: 'var(--ok)' }}>
             <GraduationCap className="w-3 h-3" /> Avaliação
           </button>
         </div>
       </div>
 
       {/* ── Right: editor ── */}
-      <div className="flex-1 overflow-hidden" style={{ background: '#13151A' }}>
+      <div className="flex-1 overflow-hidden" style={{ background: 'var(--superficie)' }}>
         {selected
           ? <NodeEditor node={selected} nodes={nodes} onUpdate={updateNode} allowedPriceIds={allowedPriceIds} />
           : <EmptyEditor />}

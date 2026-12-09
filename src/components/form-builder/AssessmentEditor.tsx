@@ -13,11 +13,11 @@ import { LARANJA_ACAO, BORDA_CONTROLE } from '@/lib/theme'
 
 const JLPT_LEVELS: JlptLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1']
 
-const labelCls = 'text-[11px] font-semibold uppercase tracking-widest text-ink-mute'
+const labelCls = 'text-[13px] font-semibold text-ink-mute'
 const inputCls = 'w-full px-3.5 py-2.5 rounded-lg text-[13px] text-ink placeholder:text-ink-faint outline-none transition-colors'
-const inputSty = { background: '#0D0E12', border: '1px solid rgba(255,255,255,0.08)' }
-const focusColor = 'rgba(232,82,26,0.45)'
-const blurColor  = 'rgba(255,255,255,0.08)'
+const inputSty = { background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.08)' }
+const focusColor = 'color-mix(in srgb, var(--laranja-acao) 45%, transparent)'
+const blurColor  = 'rgba(var(--tint), 0.08)'
 
 /**
  * Interruptor de linha inteira (OS-025). Local e não exportado: o arquivo
@@ -52,7 +52,7 @@ function Interruptor({ ligado, onChange, rotulo, ajuda }: {
         style={{ width: 36, height: 20, background: ligado ? LARANJA_ACAO : BORDA_CONTROLE }}
       >
         <span
-          className="absolute top-0.5 left-0.5 rounded-full bg-white transition-transform duration-200"
+          className="absolute top-0.5 left-0.5 rounded-full bg-superficie transition-transform duration-200"
           style={{ width: 16, height: 16, transform: ligado ? 'translateX(16px)' : 'none' }}
         />
       </span>
@@ -155,7 +155,7 @@ export default function AssessmentEditor({
         <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl"
           style={{ background: 'var(--warning-bg)', border: '1px solid var(--warning)' }}>
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: 'var(--warning)' }} />
-          <p className="text-[12px] leading-relaxed" style={{ color: 'var(--warning)' }}>
+          <p className="text-[13px] leading-relaxed" style={{ color: 'var(--warning)' }}>
             Este bloco está depois de uma tela de pagamento. A ficha do aluno é criada com as respostas
             enviadas <strong>antes</strong> do pagamento — o nível respondido aqui não vai chegar até ela.
           </p>
@@ -192,18 +192,22 @@ export default function AssessmentEditor({
 
       {/* Mostrar nível ao aluno */}
       <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl"
-        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+        style={{ background: 'rgba(var(--tint), 0.03)', border: '1px solid rgba(var(--tint), 0.07)' }}>
         <div>
-          <p className="text-[12px] font-semibold text-ink">Mostrar o nível ao aluno</p>
-          <p className="text-[11px] text-ink-mute mt-0.5">
+          <p className="text-[13px] font-semibold text-ink">Mostrar o nível ao aluno</p>
+          <p className="text-[13px] text-ink-mute mt-0.5">
             {cfg.showResult ? 'O aluno vê o nível calculado ao final' : 'O resultado fica só para a equipe'}
           </p>
         </div>
         <button
+          type="button"
+          role="switch"
+          aria-checked={!!cfg.showResult}
+          aria-label="Mostrar o nível ao aluno"
           onClick={() => setCfg({ showResult: !cfg.showResult })}
           className="relative rounded-full transition-all duration-200 shrink-0"
-          style={{ width: 36, height: 20, background: cfg.showResult ? '#E8521A' : 'rgba(255,255,255,0.1)' }}>
-          <span className="absolute top-0.5 left-0.5 rounded-full bg-white transition-transform duration-200"
+          style={{ width: 36, height: 20, background: cfg.showResult ? 'var(--laranja-acao)' : 'rgba(var(--tint), 0.1)' }}>
+          <span className="absolute top-0.5 left-0.5 rounded-full bg-superficie transition-transform duration-200"
             style={{ width: 16, height: 16, transform: cfg.showResult ? 'translateX(16px)' : 'none' }} />
         </button>
       </div>
@@ -251,35 +255,35 @@ export default function AssessmentEditor({
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <label className={labelCls}>Questões</label>
-          <span className="text-[10px] text-ink-faint">{cfg.questions.length} questõe{cfg.questions.length !== 1 ? 's' : ''}</span>
+          <span className="text-[13px] text-ink-faint">{cfg.questions.length} {cfg.questions.length === 1 ? 'questão' : 'questões'}</span>
         </div>
 
         {noQuestions && (
-          <p className="text-[11px]" style={{ color: 'var(--warning)' }}>Adicione ao menos uma questão.</p>
+          <p className="text-[13px]" style={{ color: 'var(--warning)' }}>Adicione ao menos uma questão.</p>
         )}
 
         {cfg.questions.map((q, qi) => (
           <div key={q.id} className="flex flex-col gap-2.5 p-3 rounded-lg"
-            style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}>
+            style={{ background: 'rgba(var(--tint), 0.02)', border: '1px solid rgba(var(--tint), 0.06)' }}>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono text-ink-faint shrink-0">{String(qi + 1).padStart(2, '0')}</span>
+              <span className="text-[13px] font-mono text-ink-faint shrink-0">{String(qi + 1).padStart(2, '0')}</span>
               <input
                 value={q.title}
                 onChange={e => updateQuestion(q.id, { title: e.target.value })}
                 placeholder="Enunciado da questão"
-                className="flex-1 px-2.5 py-1.5 rounded-md text-[12px] text-ink placeholder:text-ink-faint outline-none"
-                style={{ background: '#0D0E12', border: '1px solid rgba(255,255,255,0.07)' }}
+                className="flex-1 px-2.5 py-1.5 rounded-md text-[13px] text-ink placeholder:text-ink-faint outline-none"
+                style={{ background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.07)' }}
               />
-              <button onClick={() => moveQuestion(q.id, -1)} disabled={qi === 0}
-                className="p-1 rounded text-ink-faint hover:text-ink transition-colors disabled:opacity-20 disabled:cursor-not-allowed shrink-0">
+              <button aria-label="Subir questão" onClick={() => moveQuestion(q.id, -1)} disabled={qi === 0}
+                className="min-w-[42px] min-h-[42px] inline-flex items-center justify-center rounded text-ink-faint hover:text-ink transition-colors disabled:opacity-20 disabled:cursor-not-allowed shrink-0">
                 <ChevronUp className="w-3.5 h-3.5" />
               </button>
-              <button onClick={() => moveQuestion(q.id, 1)} disabled={qi === cfg.questions.length - 1}
-                className="p-1 rounded text-ink-faint hover:text-ink transition-colors disabled:opacity-20 disabled:cursor-not-allowed shrink-0">
+              <button aria-label="Descer questão" onClick={() => moveQuestion(q.id, 1)} disabled={qi === cfg.questions.length - 1}
+                className="min-w-[42px] min-h-[42px] inline-flex items-center justify-center rounded text-ink-faint hover:text-ink transition-colors disabled:opacity-20 disabled:cursor-not-allowed shrink-0">
                 <ChevronDown className="w-3.5 h-3.5" />
               </button>
-              <button onClick={() => removeQuestion(q.id)}
-                className="p-1 rounded text-ink-faint hover:text-red-400 transition-colors shrink-0">
+              <button aria-label="Excluir questão" onClick={() => removeQuestion(q.id)}
+                className="min-w-[42px] min-h-[42px] inline-flex items-center justify-center rounded text-ink-faint hover:text-[var(--erro)] transition-colors shrink-0">
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -310,7 +314,7 @@ export default function AssessmentEditor({
             </div>
 
             {q.options.length === 0 && (
-              <p className="text-[11px] pl-7" style={{ color: 'var(--warning)' }}>Adicione ao menos uma alternativa.</p>
+              <p className="text-[13px] pl-7" style={{ color: 'var(--warning)' }}>Adicione ao menos uma alternativa.</p>
             )}
 
             <div className="flex flex-col gap-1.5 pl-7">
@@ -320,26 +324,26 @@ export default function AssessmentEditor({
                     value={o.label}
                     onChange={e => updateOption(q.id, o.id, { label: e.target.value })}
                     placeholder="Alternativa"
-                    className="flex-1 px-2.5 py-1.5 rounded-md text-[12px] text-ink placeholder:text-ink-faint outline-none"
-                    style={{ background: '#0D0E12', border: '1px solid rgba(255,255,255,0.07)' }}
+                    className="flex-1 px-2.5 py-1.5 rounded-md text-[13px] text-ink placeholder:text-ink-faint outline-none"
+                    style={{ background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.07)' }}
                   />
                   <input
                     type="number"
                     min={0}
                     value={o.points}
                     onChange={e => updateOption(q.id, o.id, { points: Math.max(0, Number(e.target.value) || 0) })}
-                    className="w-16 px-2 py-1.5 rounded-md text-[12px] text-ink outline-none text-center"
-                    style={{ background: '#0D0E12', border: '1px solid rgba(255,255,255,0.07)' }}
+                    className="w-16 px-2 py-1.5 rounded-md text-[13px] text-ink outline-none text-center"
+                    style={{ background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.07)' }}
                   />
-                  <span className="text-[10px] text-ink-faint shrink-0">pts</span>
-                  <button onClick={() => removeOption(q.id, o.id)}
-                    className="p-1 rounded text-ink-faint hover:text-red-400 transition-colors shrink-0">
+                  <span className="text-[13px] text-ink-faint shrink-0">pts</span>
+                  <button aria-label="Excluir opção" onClick={() => removeOption(q.id, o.id)}
+                    className="min-w-[42px] min-h-[42px] inline-flex items-center justify-center rounded text-ink-faint hover:text-[var(--erro)] transition-colors shrink-0">
                     <Trash2 className="w-3 h-3" />
                   </button>
                 </div>
               ))}
               <button onClick={() => addOption(q.id)}
-                className="flex items-center gap-1.5 text-[11px] font-medium text-[#E8521A] transition-colors self-start">
+                className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--laranja-texto)] transition-colors self-start">
                 <Plus className="w-3 h-3" /> Alternativa
               </button>
             </div>
@@ -347,8 +351,8 @@ export default function AssessmentEditor({
         ))}
 
         <button onClick={addQuestion}
-          className="flex items-center justify-center gap-2 py-2 rounded-lg text-[12px] font-semibold text-[#E8521A] transition-all"
-          style={{ background: 'rgba(232,82,26,0.08)', border: '1px solid rgba(232,82,26,0.18)' }}>
+          className="flex items-center justify-center gap-2 py-2 rounded-lg text-[13px] font-semibold text-[var(--laranja-texto)] transition-all"
+          style={{ background: 'color-mix(in srgb, var(--laranja-acao) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 18%, transparent)' }}>
           <Plus className="w-3.5 h-3.5" /> Questão
         </button>
       </div>
@@ -357,7 +361,7 @@ export default function AssessmentEditor({
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <label className={labelCls}>Faixas de Pontuação</label>
-          <span className="text-[10px] text-ink-faint">máx. {maxScore} pts</span>
+          <span className="text-[13px] text-ink-faint">máx. {maxScore} pts</span>
         </div>
 
         {/* Alternância de modo — só de tela, não é salva no nó (OS-024) */}
@@ -366,10 +370,10 @@ export default function AssessmentEditor({
             type="button"
             aria-pressed={bandMode === 'faixa'}
             onClick={() => setBandMode('faixa')}
-            className="flex-1 py-1.5 rounded-lg text-[11px] font-semibold transition-all"
+            className="flex-1 py-1.5 rounded-lg text-[13px] font-semibold transition-all"
             style={{
-              background: bandMode === 'faixa' ? 'var(--laranja-suave)' : 'rgba(255,255,255,0.03)',
-              border: `1px solid ${bandMode === 'faixa' ? 'var(--laranja-acao)' : 'rgba(255,255,255,0.07)'}`,
+              background: bandMode === 'faixa' ? 'var(--laranja-suave)' : 'rgba(var(--tint), 0.03)',
+              border: `1px solid ${bandMode === 'faixa' ? 'var(--laranja-acao)' : 'rgba(var(--tint), 0.07)'}`,
               color: bandMode === 'faixa' ? 'var(--laranja-texto)' : undefined,
             }}>
             Por faixa
@@ -378,10 +382,10 @@ export default function AssessmentEditor({
             type="button"
             aria-pressed={bandMode === 'apartir'}
             onClick={() => setBandMode('apartir')}
-            className="flex-1 py-1.5 rounded-lg text-[11px] font-semibold transition-all"
+            className="flex-1 py-1.5 rounded-lg text-[13px] font-semibold transition-all"
             style={{
-              background: bandMode === 'apartir' ? 'var(--laranja-suave)' : 'rgba(255,255,255,0.03)',
-              border: `1px solid ${bandMode === 'apartir' ? 'var(--laranja-acao)' : 'rgba(255,255,255,0.07)'}`,
+              background: bandMode === 'apartir' ? 'var(--laranja-suave)' : 'rgba(var(--tint), 0.03)',
+              border: `1px solid ${bandMode === 'apartir' ? 'var(--laranja-acao)' : 'rgba(var(--tint), 0.07)'}`,
               color: bandMode === 'apartir' ? 'var(--laranja-texto)' : undefined,
             }}>
             A partir de
@@ -389,26 +393,26 @@ export default function AssessmentEditor({
         </div>
 
         {bandsOutOfOrder && (
-          <p className="text-[11px]" style={{ color: 'var(--warning)' }}>
+          <p className="text-[13px]" style={{ color: 'var(--warning)' }}>
             {bandMode === 'faixa'
               ? 'Cada faixa precisa terminar depois de onde começa.'
               : 'As faixas precisam estar em ordem crescente de pontuação mínima.'}
           </p>
         )}
         {firstBandNotZero && (
-          <p className="text-[11px]" style={{ color: 'var(--warning)' }}>
+          <p className="text-[13px]" style={{ color: 'var(--warning)' }}>
             A primeira faixa precisa começar em 0 ponto.
           </p>
         )}
         {unreachableBands.length > 0 && (
-          <p className="text-[11px]" style={{ color: 'var(--warning)' }}>
+          <p className="text-[13px]" style={{ color: 'var(--warning)' }}>
             {unreachableBands.length === 1
               ? 'Uma faixa começa acima da pontuação máxima e nunca é atingida.'
               : `${unreachableBands.length} faixas começam acima da pontuação máxima e nunca são atingidas.`}
           </p>
         )}
         {bandMode === 'faixa' && hasFractionalPoints && (
-          <p className="text-[11px]" style={{ color: 'var(--warning)' }}>
+          <p className="text-[13px]" style={{ color: 'var(--warning)' }}>
             Há alternativas com pontos fracionados — os rótulos de intervalo só são exatos com pontos inteiros.
             Use o modo "A partir de" para conferir os valores exatos.
           </p>
@@ -418,26 +422,26 @@ export default function AssessmentEditor({
         <div className="flex flex-col gap-1.5">
           {cfg.bands.map((b, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="text-[10px] text-ink-faint shrink-0">a partir de</span>
+              <span className="text-[13px] text-ink-faint shrink-0">a partir de</span>
               <input
                 type="number"
                 min={0}
                 value={b.minScore}
                 onChange={e => updateBand(i, { minScore: Math.max(0, Number(e.target.value) || 0) })}
-                className="w-16 px-2 py-1.5 rounded-md text-[12px] text-ink outline-none text-center"
-                style={{ background: '#0D0E12', border: '1px solid rgba(255,255,255,0.07)' }}
+                className="w-16 px-2 py-1.5 rounded-md text-[13px] text-ink outline-none text-center"
+                style={{ background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.07)' }}
               />
-              <span className="text-[10px] text-ink-faint shrink-0">pts →</span>
+              <span className="text-[13px] text-ink-faint shrink-0">pts →</span>
               <select
                 value={b.level}
                 onChange={e => updateBand(i, { level: e.target.value as JlptLevel })}
-                className="flex-1 px-2.5 py-1.5 rounded-md text-[12px] text-ink outline-none appearance-none cursor-pointer"
-                style={{ background: '#0D0E12', border: '1px solid rgba(255,255,255,0.07)' }}
+                className="flex-1 px-2.5 py-1.5 rounded-md text-[13px] text-ink outline-none appearance-none cursor-pointer"
+                style={{ background: 'var(--campo)', border: '1px solid rgba(var(--tint), 0.07)' }}
               >
                 {JLPT_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
               </select>
-              <button onClick={() => removeBand(i)}
-                className="p-1 rounded text-ink-faint hover:text-red-400 transition-colors shrink-0">
+              <button aria-label="Excluir faixa" onClick={() => removeBand(i)}
+                className="min-w-[42px] min-h-[42px] inline-flex items-center justify-center rounded text-ink-faint hover:text-[var(--erro)] transition-colors shrink-0">
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -480,7 +484,7 @@ export default function AssessmentEditor({
 
             return (
               <div key={i} className="flex items-center gap-2">
-                <span className="text-[10px] text-ink-faint shrink-0">{label}</span>
+                <span className="text-[13px] text-ink-faint shrink-0">{label}</span>
                 {showInput && (
                   <input
                     type="number"
@@ -491,21 +495,21 @@ export default function AssessmentEditor({
                       const upper = Math.max(0, Math.floor(Number(e.target.value) || 0))
                       setCfg({ bands: setBandUpper(cfg.bands, i, upper) })
                     }}
-                    className="w-16 px-2 py-1.5 rounded-md text-[12px] text-ink outline-none text-center"
+                    className="w-16 px-2 py-1.5 rounded-md text-[13px] text-ink outline-none text-center"
                     style={inputSty}
                   />
                 )}
-                <span className="text-[10px] text-ink-faint shrink-0">{suffix}</span>
+                <span className="text-[13px] text-ink-faint shrink-0">{suffix}</span>
                 <select
                   value={b.level}
                   onChange={e => updateBand(i, { level: e.target.value as JlptLevel })}
-                  className="flex-1 px-2.5 py-1.5 rounded-md text-[12px] text-ink outline-none appearance-none cursor-pointer"
+                  className="flex-1 px-2.5 py-1.5 rounded-md text-[13px] text-ink outline-none appearance-none cursor-pointer"
                   style={inputSty}
                 >
                   {JLPT_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
                 </select>
-                <button onClick={() => removeBand(i)}
-                  className="p-1 rounded text-ink-faint hover:text-red-400 transition-colors shrink-0">
+                <button aria-label="Excluir faixa" onClick={() => removeBand(i)}
+                  className="min-w-[42px] min-h-[42px] inline-flex items-center justify-center rounded text-ink-faint hover:text-[var(--erro)] transition-colors shrink-0">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -515,8 +519,8 @@ export default function AssessmentEditor({
         )}
 
         <button onClick={addBand}
-          className="flex items-center justify-center gap-2 py-2 rounded-lg text-[12px] font-semibold text-[#E8521A] transition-all"
-          style={{ background: 'rgba(232,82,26,0.08)', border: '1px solid rgba(232,82,26,0.18)' }}>
+          className="flex items-center justify-center gap-2 py-2 rounded-lg text-[13px] font-semibold text-[var(--laranja-texto)] transition-all"
+          style={{ background: 'color-mix(in srgb, var(--laranja-acao) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 18%, transparent)' }}>
           <Plus className="w-3.5 h-3.5" /> Faixa
         </button>
       </div>

@@ -1,10 +1,12 @@
+import Cabecalho from '@/components/ui/Cabecalho'
+import { alfa } from '@/lib/alfa'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   TrendingUp, CreditCard, ChevronRight, ArrowUpRight, Clock, CheckCircle2, Users,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import { BG_CARD, BG_CARD2, BG_PAGE, BORDER, INK_FAINT, INK_MUTE, INK_SUB } from '@/lib/theme'
+import { BG_CARD, BG_PAGE, BORDER, INK_FAINT, INK_MUTE, INK_SUB } from '@/lib/theme'
 import { TZ } from '@/lib/timezone'
 
 // ── Helpers ───────────────────────────────────────────────────
@@ -102,7 +104,7 @@ function MonthlyChart({ leads }: { leads: FinRow[] }) {
     <div className="flex items-end gap-2 h-20 pt-2">
       {bars.map((b, i) => (
         <div key={i} className="flex-1 flex flex-col items-center justify-end gap-1">
-          <span className="text-[9px] font-medium tabular-nums" style={{ color: b.count > 0 ? '#34D399' : INK_FAINT }}>
+          <span className="text-[13px] font-medium tabular-nums" style={{ color: b.count > 0 ? 'var(--ok)' : INK_FAINT }}>
             {b.count > 0 ? b.count : ''}
           </span>
           <div
@@ -110,11 +112,11 @@ function MonthlyChart({ leads }: { leads: FinRow[] }) {
             style={{
               height: b.count > 0 ? `${Math.max((b.count / max) * 100, 8)}%` : '4px',
               background: i === bars.length - 1
-                ? 'rgba(52,211,153,0.7)'
-                : b.count > 0 ? 'rgba(52,211,153,0.25)' : 'rgba(var(--tint), 0.04)',
+                ? 'color-mix(in srgb, var(--ok) 70%, transparent)'
+                : b.count > 0 ? 'color-mix(in srgb, var(--ok) 25%, transparent)' : 'rgba(var(--tint), 0.04)',
             }}
           />
-          <span className="text-[9px]" style={{ color: INK_FAINT }}>{b.label}</span>
+          <span className="text-[13px]" style={{ color: INK_FAINT }}>{b.label}</span>
         </div>
       ))}
     </div>
@@ -144,28 +146,28 @@ export default function FinanceiroPage() {
       label: 'Pagamentos Confirmados',
       value: confirmed.length,
       sub:   `${confirmedMonth.length} este mês`,
-      color: '#34D399',
+      color: 'var(--ok)',
       icon:  CheckCircle2,
     },
     {
       label: 'Pendentes',
       value: pending.length,
       sub:   'aguardando confirmação',
-      color: '#FCD34D',
+      color: 'var(--atencao)',
       icon:  Clock,
     },
     {
       label: 'MRR (Mensalidades)',
       value: isLoading ? '—' : fmtJPY(mrr),
       sub:   `${activeStudents.length} alunos ativos`,
-      color: '#60A5FA',
+      color: 'var(--info)',
       icon:  TrendingUp,
     },
     {
       label: 'Alunos Ativos',
       value: activeStudents.length,
       sub:   `${pendingStudents.length} com pgto manual`,
-      color: '#FB923C',
+      color: 'var(--atencao)',
       icon:  Users,
     },
   ]
@@ -175,21 +177,21 @@ export default function FinanceiroPage() {
       <div className="max-w-5xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
 
         {/* ── Header ── */}
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-[18px] font-bold text-[#DADCE6] tracking-tight">Financeiro</h1>
-            <p className="text-[12px] mt-0.5" style={{ color: INK_MUTE }}>
-              Pagamentos Stripe, mensalidades e receita consolidada
-            </p>
-          </div>
+        <Cabecalho
+          titulo="Financeiro"
+          descricao={<>
+            Pagamentos Stripe, mensalidades e receita consolidada
+          </>}
+          acoes={<>
           <Link
             to="/admin/cupons"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all"
-            style={{ background: BG_CARD, border: `1px solid ${BORDER}`, color: '#9474FF' }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all"
+            style={{ background: BG_CARD, border: `1px solid ${BORDER}`, color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))' }}
           >
             Gerenciar Cupons <ArrowUpRight className="w-3 h-3" />
           </Link>
-        </div>
+          </>}
+        />
 
         {/* ── KPI cards ── */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -200,17 +202,17 @@ export default function FinanceiroPage() {
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[11px]" style={{ color: INK_MUTE }}>{stat.label}</span>
+                <span className="text-[13px]" style={{ color: INK_MUTE }}>{stat.label}</span>
                 <div className="w-6 h-6 rounded-md flex items-center justify-center"
-                  style={{ background: `${stat.color}16` }}>
+                  style={{ background: `${alfa(stat.color, 9)}` }}>
                   <stat.icon className="w-3 h-3" style={{ color: stat.color }} />
                 </div>
               </div>
               <p className="text-[24px] font-bold tabular-nums leading-none"
-                style={{ color: isLoading ? '#ffffff15' : stat.color }}>
+                style={{ color: isLoading ? 'var(--linha)' : stat.color }}>
                 {isLoading ? '—' : stat.value}
               </p>
-              <p className="text-[10.5px]" style={{ color: INK_FAINT }}>{stat.sub}</p>
+              <p className="text-[13px]" style={{ color: INK_FAINT }}>{stat.sub}</p>
             </div>
           ))}
         </div>
@@ -225,8 +227,8 @@ export default function FinanceiroPage() {
           >
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-[13px] font-semibold text-[#DADCE6]">Pagamentos por mês</p>
-                <p className="text-[11px] mt-0.5" style={{ color: INK_MUTE }}>
+                <p className="text-[13px] font-semibold text-[var(--texto)]">Pagamentos por mês</p>
+                <p className="text-[13px] mt-0.5" style={{ color: INK_MUTE }}>
                   últimos 6 meses · confirmados via Stripe
                 </p>
               </div>
@@ -249,11 +251,11 @@ export default function FinanceiroPage() {
             style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}
           >
             <div className="flex items-center justify-between mb-4">
-              <p className="text-[13px] font-semibold text-[#DADCE6]">Pendentes</p>
+              <p className="text-[13px] font-semibold text-[var(--texto)]">Pendentes</p>
               {pending.length > 0 && (
                 <span
-                  className="text-[9.5px] font-bold px-2 py-0.5 rounded-full tabular-nums"
-                  style={{ background: 'rgba(251,191,36,0.12)', color: '#FCD34D' }}
+                  className="text-[13px] font-bold px-2 py-0.5 rounded-full tabular-nums"
+                  style={{ background: 'color-mix(in srgb, var(--atencao) 12%, transparent)', color: 'var(--atencao)' }}
                 >
                   {pending.length}
                 </span>
@@ -268,8 +270,8 @@ export default function FinanceiroPage() {
               </div>
             ) : pending.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 gap-2">
-                <CheckCircle2 className="w-6 h-6" style={{ color: '#34D39940' }} />
-                <p className="text-[11px]" style={{ color: INK_FAINT }}>Nenhum pendente</p>
+                <CheckCircle2 className="w-6 h-6" style={{ color: 'var(--ok)' }} />
+                <p className="text-[13px]" style={{ color: INK_FAINT }}>Nenhum pendente</p>
               </div>
             ) : (
               <div className="flex flex-col gap-1.5">
@@ -277,23 +279,23 @@ export default function FinanceiroPage() {
                   <Link
                     key={lead.id}
                     to={`/admin/leads/${lead.id}`}
-                    className="group flex items-center gap-3 px-3 py-2 rounded-lg transition-all hover:bg-white/[0.03]"
-                    style={{ border: '1px solid rgba(251,191,36,0.1)' }}
+                    className="group flex items-center gap-3 px-3 py-2 rounded-lg transition-all hover:bg-tint/[0.03]"
+                    style={{ border: '1px solid color-mix(in srgb, var(--atencao) 10%, transparent)' }}
                   >
-                    <Clock className="w-3 h-3 shrink-0" style={{ color: '#FCD34D' }} />
+                    <Clock className="w-3 h-3 shrink-0" style={{ color: 'var(--atencao)' }} />
                     <div className="flex-1 min-w-0">
-                      <p className="text-[11.5px] font-medium text-[#DADCE6] truncate">
+                      <p className="text-[13px] font-medium text-[var(--texto)] truncate">
                         {lead.name ?? lead.email ?? 'Anônimo'}
                       </p>
-                      <p className="text-[10px] truncate" style={{ color: INK_MUTE }}>
+                      <p className="text-[13px] truncate" style={{ color: INK_MUTE }}>
                         {lead.products?.name ?? '—'}
                       </p>
                     </div>
-                    <ChevronRight className="w-3 h-3 text-ink-ghost group-hover:text-ink-mute transition-colors shrink-0" />
+                    <ChevronRight className="w-3 h-3 text-ink-mute group-hover:text-ink-mute transition-colors shrink-0" />
                   </Link>
                 ))}
                 {pending.length > 6 && (
-                  <p className="text-[10.5px] text-center mt-1" style={{ color: INK_MUTE }}>
+                  <p className="text-[13px] text-center mt-1" style={{ color: INK_MUTE }}>
                     +{pending.length - 6} mais
                   </p>
                 )}
@@ -310,8 +312,8 @@ export default function FinanceiroPage() {
           <div className="flex items-center justify-between px-5 py-4"
             style={{ borderBottom: '1px solid rgba(var(--tint), 0.05)' }}>
             <div>
-              <p className="text-[13px] font-semibold text-[#DADCE6]">Pagamentos Confirmados</p>
-              <p className="text-[11px] mt-0.5" style={{ color: INK_MUTE }}>
+              <p className="text-[13px] font-semibold text-[var(--texto)]">Pagamentos Confirmados</p>
+              <p className="text-[13px] mt-0.5" style={{ color: INK_MUTE }}>
                 {confirmed.length} registros · confirmados via webhook Stripe
               </p>
             </div>
@@ -329,15 +331,15 @@ export default function FinanceiroPage() {
             </div>
           ) : confirmed.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3">
-              <CreditCard className="w-10 h-10 text-ink-ghost" />
+              <CreditCard className="w-10 h-10 text-ink-mute" />
               <p className="text-[13px]" style={{ color: INK_FAINT }}>Nenhum pagamento confirmado ainda</p>
-              <p className="text-[11px]" style={{ color: BG_CARD2 }}>Configure o webhook Stripe para receber confirmações</p>
+              <p className="text-[13px]" style={{ color: INK_FAINT }}>Configure o webhook Stripe para receber confirmações</p>
             </div>
           ) : (
             <div>
               {/* Table header */}
               <div
-                className="grid px-5 py-2.5 text-[10px] font-semibold uppercase tracking-wider"
+                className="grid px-5 py-2.5 text-[13px] font-semibold"
                 style={{
                   gridTemplateColumns: '1fr 1fr 120px 120px',
                   color: INK_FAINT,
@@ -354,29 +356,29 @@ export default function FinanceiroPage() {
                 <Link
                   key={lead.id}
                   to={`/admin/leads/${lead.id}`}
-                  className="group grid px-5 py-3 transition-all hover:bg-white/[0.025] items-center"
+                  className="group grid px-5 py-3 transition-all hover:bg-tint/[0.025] items-center"
                   style={{
                     gridTemplateColumns: '1fr 1fr 120px 120px',
                     borderBottom: idx < confirmed.length - 1 ? '1px solid rgba(var(--tint), 0.03)' : 'none',
                   }}
                 >
                   <div className="min-w-0">
-                    <p className="text-[12.5px] font-medium text-[#DADCE6] truncate">
+                    <p className="text-[13px] font-medium text-[var(--texto)] truncate">
                       {lead.name ?? lead.email ?? 'Anônimo'}
                     </p>
                     {lead.email && (
-                      <p className="text-[10.5px] truncate" style={{ color: INK_MUTE }}>{lead.email}</p>
+                      <p className="text-[13px] truncate" style={{ color: INK_MUTE }}>{lead.email}</p>
                     )}
                   </div>
-                  <p className="text-[12px] truncate" style={{ color: INK_SUB }}>
+                  <p className="text-[13px] truncate" style={{ color: INK_SUB }}>
                     {lead.products?.name ?? '—'}
                   </p>
-                  <p className="text-[11.5px] tabular-nums" style={{ color: INK_SUB }}>
+                  <p className="text-[13px] tabular-nums" style={{ color: INK_SUB }}>
                     {fmtDate(lead.paid_at)}
                   </p>
                   <span
-                    className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full self-center"
-                    style={{ background: 'rgba(52,211,153,0.1)', color: '#34D399' }}
+                    className="inline-flex items-center gap-1 text-[13px] font-semibold px-2 py-0.5 rounded-full self-center"
+                    style={{ background: 'color-mix(in srgb, var(--ok) 10%, transparent)', color: 'var(--ok)' }}
                   >
                     <CheckCircle2 className="w-2.5 h-2.5" />
                     Confirmado
@@ -395,15 +397,15 @@ export default function FinanceiroPage() {
           <div className="flex items-center justify-between px-5 py-4"
             style={{ borderBottom: '1px solid rgba(var(--tint), 0.05)' }}>
             <div>
-              <p className="text-[13px] font-semibold text-[#DADCE6]">Mensalidades — Alunos Ativos</p>
-              <p className="text-[11px] mt-0.5" style={{ color: INK_MUTE }}>
+              <p className="text-[13px] font-semibold text-[var(--texto)]">Mensalidades — Alunos Ativos</p>
+              <p className="text-[13px] mt-0.5" style={{ color: INK_MUTE }}>
                 {activeStudents.length} alunos · {fmtJPY(mrr)}/mês estimado
               </p>
             </div>
             <Link
               to="/admin/alunos"
-              className="flex items-center gap-1 text-[11px] transition-colors hover:opacity-80"
-              style={{ color: '#60A5FA' }}
+              className="flex items-center gap-1 text-[13px] transition-colors hover:opacity-80"
+              style={{ color: 'var(--info)' }}
             >
               Gerenciar <ChevronRight className="w-3 h-3" />
             </Link>
@@ -417,8 +419,8 @@ export default function FinanceiroPage() {
             </div>
           ) : activeStudents.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 gap-2">
-              <Users className="w-8 h-8 text-ink-ghost" />
-              <p className="text-[12px]" style={{ color: INK_FAINT }}>Nenhum aluno ativo</p>
+              <Users className="w-8 h-8 text-ink-mute" />
+              <p className="text-[13px]" style={{ color: INK_FAINT }}>Nenhum aluno ativo</p>
             </div>
           ) : (
             <div>
@@ -428,27 +430,27 @@ export default function FinanceiroPage() {
                   className="flex items-center gap-4 px-5 py-3"
                   style={{ borderBottom: idx < Math.min(activeStudents.length, 10) - 1 ? '1px solid rgba(var(--tint), 0.03)' : 'none' }}
                 >
-                  <div className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0"
-                    style={{ background: 'rgba(96,165,250,0.12)', color: '#60A5FA' }}>
+                  <div className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-bold shrink-0"
+                    style={{ background: 'color-mix(in srgb, var(--info) 12%, transparent)', color: 'var(--info)' }}>
                     {(s.name ?? s.email ?? '?')[0].toUpperCase()}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12.5px] font-medium text-[#DADCE6] truncate">{s.name ?? s.email ?? '—'}</p>
-                    <p className="text-[10.5px] truncate" style={{ color: INK_MUTE }}>
+                    <p className="text-[13px] font-medium text-[var(--texto)] truncate">{s.name ?? s.email ?? '—'}</p>
+                    <p className="text-[13px] truncate" style={{ color: INK_MUTE }}>
                       {s.subject ?? '—'}{s.teacher ? ` · ${s.teacher}` : ''}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-[12.5px] font-semibold tabular-nums" style={{ color: '#60A5FA' }}>
+                    <p className="text-[13px] font-semibold tabular-nums" style={{ color: 'var(--info)' }}>
                       {s.monthly_fee != null ? fmtJPY(s.monthly_fee) : '—'}
                     </p>
-                    <p className="text-[10px]" style={{ color: INK_FAINT }}>/mês</p>
+                    <p className="text-[13px]" style={{ color: INK_FAINT }}>/mês</p>
                   </div>
                 </div>
               ))}
               {activeStudents.length > 10 && (
                 <div className="px-5 py-3 text-center">
-                  <Link to="/admin/alunos" className="text-[11px] transition-colors hover:opacity-70"
+                  <Link to="/admin/alunos" className="text-[13px] transition-colors hover:opacity-70"
                     style={{ color: INK_MUTE }}>
                     +{activeStudents.length - 10} alunos · Ver todos
                   </Link>

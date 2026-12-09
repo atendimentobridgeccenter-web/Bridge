@@ -1,3 +1,6 @@
+import Botao from '@/components/ui/Botao'
+import Cabecalho from '@/components/ui/Cabecalho'
+import { alfa } from '@/lib/alfa'
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -56,8 +59,8 @@ function timeAgo(iso: string) {
 }
 
 const PAY_CONFIG = {
-  confirmed: { label: 'Pago',      color: '#34D399', icon: CreditCard },
-  pending:   { label: 'Pendente',  color: '#FCD34D', icon: Clock       },
+  confirmed: { label: 'Pago',      color: 'var(--ok)', icon: CreditCard },
+  pending:   { label: 'Pendente',  color: 'var(--atencao)', icon: Clock       },
   none:      { label: '',          color: '',        icon: null         },
 }
 
@@ -106,7 +109,7 @@ function PersonRow({
   return (
     <Link
       to={`/admin/leads/${lead.id}`}
-      className="group flex items-center gap-4 px-4 py-3 transition-all duration-150 hover:bg-white/[0.025]"
+      className="group flex items-center gap-4 px-4 py-3 transition-all duration-150 hover:bg-tint/[0.025]"
       style={{ borderBottom: `1px solid rgba(var(--tint), 0.04)` }}
     >
       {/* Avatar */}
@@ -120,21 +123,21 @@ function PersonRow({
       {/* Main info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-0.5">
-          <span className="text-[13px] font-medium text-[#DADCE6] truncate">{name}</span>
+          <span className="text-[13px] font-medium text-[var(--texto)] truncate">{name}</span>
           {group.leads.length > 1 && (
             <Etiqueta variante="info" icone={Layers}>{group.leads.length} inscrições</Etiqueta>
           )}
           {pay && (
             <span
-              className="flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0"
-              style={{ background: `${pay.color}18`, color: pay.color }}
+              className="flex items-center gap-1 text-[13px] font-bold px-1.5 py-0.5 rounded shrink-0"
+              style={{ background: `${alfa(pay.color, 9)}`, color: pay.color }}
             >
               {pay.icon && <pay.icon className="w-2.5 h-2.5" />}
               {pay.label}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-3 text-[11px]" style={{ color: INK_MUTE }}>
+        <div className="flex items-center gap-3 text-[13px]" style={{ color: INK_MUTE }}>
           {lead.email && <span className="flex items-center gap-1 truncate"><Mail className="w-2.5 h-2.5 shrink-0" />{lead.email}</span>}
           {lead.phone && <span className="flex items-center gap-1 shrink-0"><Phone className="w-2.5 h-2.5" />{lead.phone}</span>}
           {lead.product_name && <span className="truncate">{lead.product_name}</span>}
@@ -160,7 +163,7 @@ function PersonRow({
         </p>
       </div>
 
-      <ChevronRight className="w-3.5 h-3.5 text-ink-ghost group-hover:text-ink-mute transition-colors shrink-0" />
+      <ChevronRight className="w-3.5 h-3.5 text-ink-mute group-hover:text-ink-mute transition-colors shrink-0" />
     </Link>
   )
 }
@@ -170,7 +173,7 @@ function PersonRow({
 function EmptyState({ query, semClientes }: { query: string; semClientes: boolean }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 gap-3 text-center px-6">
-      <Users className="w-10 h-10 text-ink-ghost" />
+      <Users className="w-10 h-10 text-ink-mute" />
       <p className="text-[15px] text-ink-sub">
         {query
           ? `Nenhum resultado para "${query}"`
@@ -265,24 +268,20 @@ export default function PessoasPage() {
       <div className="max-w-5xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
 
         {/* ── Header ── */}
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-[18px] font-bold text-[#DADCE6] tracking-tight">Central de Clientes</h1>
-            <p className="text-[13px] mt-0.5" style={{ color: INK_MUTE }}>
-              Quem fechou ou comprou. Quem ainda não fechou está no Leads CRM
-            </p>
-          </div>
+        <Cabecalho
+          titulo="Central de Clientes"
+          descricao={<>
+            Quem fechou ou comprou. Quem ainda não fechou está no Leads CRM
+          </>}
+          acoes={<>
           <div className="flex items-center gap-2">
-            <button
-              onClick={refresh}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all cursor-pointer"
-              style={{ background: BG_CARD, border: `1px solid ${BORDER}`, color: INK_SUB }}
-            >
-              <RefreshCw className={cn('w-3 h-3', loading && 'animate-spin')} />
+            <Botao onClick={refresh}>
+              <RefreshCw className={cn('w-4 h-4', loading && 'animate-spin')} />
               Atualizar
-            </button>
+            </Botao>
           </div>
-        </div>
+          </>}
+        />
 
         {/* ── KPI row ── */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -326,11 +325,11 @@ export default function PessoasPage() {
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Buscar por nome, email, telefone ou produto…"
-                className="w-full pl-8 pr-8 py-1.5 rounded-lg text-[12.5px] outline-none transition-all"
+                className="w-full pl-8 pr-8 py-1.5 rounded-lg text-[13px] outline-none transition-all"
                 style={{
                   background: BG_PAGE,
                   border: '1px solid rgba(var(--tint), 0.06)',
-                  color: '#DADCE6',
+                  color: 'var(--texto)',
                 }}
               />
               {query && (
@@ -349,9 +348,9 @@ export default function PessoasPage() {
                 <button
                   key={id}
                   onClick={() => setPayFilter(id)}
-                  className="px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer"
+                  className="px-2.5 py-1 rounded-md text-[13px] font-medium transition-all cursor-pointer"
                   style={payFilter === id
-                    ? { background: 'rgba(var(--tint), 0.08)', color: '#DADCE6' }
+                    ? { background: 'rgba(var(--tint), 0.08)', color: 'var(--texto)' }
                     : { color: INK_MUTE }}
                 >
                   {lbl}
@@ -420,7 +419,7 @@ export default function PessoasPage() {
               {/* Count bar */}
               <div className="px-4 py-2 flex items-center justify-between"
                 style={{ borderBottom: '1px solid rgba(var(--tint), 0.03)' }}>
-                <span className="text-[11px]" style={{ color: INK_FAINT }}>
+                <span className="text-[13px]" style={{ color: INK_FAINT }}>
                   {filtered.length} cliente{filtered.length !== 1 ? 's' : ''}
                 </span>
               </div>
@@ -439,9 +438,9 @@ export default function PessoasPage() {
         {/* ── Quick links ── */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
-            { to: '/admin/leads',    label: 'Leads CRM',       sub: 'Kanban e pipeline completo',  color: '#60A5FA' },
-            { to: '/admin/alunos',   label: 'Gerenciar Alunos', sub: 'Aulas, matrículas, status',  color: '#34D399' },
-            { to: '/admin/acessos',  label: 'Acessos',          sub: 'Quem tem acesso a cada curso', color: '#9474FF' },
+            { to: '/admin/leads',    label: 'Leads CRM',       sub: 'Kanban e pipeline completo',  color: 'var(--info)' },
+            { to: '/admin/alunos',   label: 'Gerenciar Alunos', sub: 'Aulas, matrículas, status',  color: 'var(--ok)' },
+            { to: '/admin/acessos',  label: 'Acessos',          sub: 'Quem tem acesso a cada curso', color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))' },
           ].map(item => (
             <Link
               key={item.to}
@@ -451,10 +450,10 @@ export default function PessoasPage() {
             >
               <div className="w-2 h-2 rounded-full shrink-0" style={{ background: item.color }} />
               <div className="flex-1 min-w-0">
-                <p className="text-[12.5px] font-semibold text-[#DADCE6] truncate">{item.label}</p>
-                <p className="text-[11px] mt-0.5" style={{ color: INK_MUTE }}>{item.sub}</p>
+                <p className="text-[13px] font-semibold text-[var(--texto)] truncate">{item.label}</p>
+                <p className="text-[13px] mt-0.5" style={{ color: INK_MUTE }}>{item.sub}</p>
               </div>
-              <ArrowUpRight className="w-3.5 h-3.5 text-ink-ghost group-hover:text-ink-mute transition-colors" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-ink-mute group-hover:text-ink-mute transition-colors" />
             </Link>
           ))}
         </div>

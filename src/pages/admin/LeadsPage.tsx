@@ -1,3 +1,5 @@
+import Botao from '@/components/ui/Botao'
+import Cabecalho from '@/components/ui/Cabecalho'
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
@@ -86,8 +88,8 @@ function PaymentBadge({ status, paidAt, size = 'md' }: {
     return (
       <span
         title={paidAt ? `Pago em ${fmtDateShort(paidAt)}` : 'Pagamento confirmado'}
-        className={`inline-flex items-center gap-1 font-semibold rounded-md ${sm ? 'px-1.5 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]'}`}
-        style={{ background: 'rgba(52,211,153,0.1)', color: '#34D399', border: '1px solid rgba(52,211,153,0.2)' }}>
+        className={`inline-flex items-center gap-1 font-semibold rounded-md ${sm ? 'px-1.5 py-0.5 text-[13px]' : 'px-2.5 py-1 text-[13px]'}`}
+        style={{ background: 'color-mix(in srgb, var(--ok) 10%, transparent)', color: 'var(--ok)', border: '1px solid color-mix(in srgb, var(--ok) 20%, transparent)' }}>
         <CreditCard className={sm ? 'w-2.5 h-2.5' : 'w-3 h-3'} />
         Pago
       </span>
@@ -96,8 +98,8 @@ function PaymentBadge({ status, paidAt, size = 'md' }: {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 font-semibold rounded-md ${sm ? 'px-1.5 py-0.5 text-[10px]' : 'px-2.5 py-1 text-[11px]'}`}
-      style={{ background: 'rgba(251,191,36,0.08)', color: '#FBBF24', border: '1px solid rgba(251,191,36,0.2)' }}>
+      className={`inline-flex items-center gap-1 font-semibold rounded-md ${sm ? 'px-1.5 py-0.5 text-[13px]' : 'px-2.5 py-1 text-[13px]'}`}
+      style={{ background: 'color-mix(in srgb, var(--atencao) 8%, transparent)', color: 'var(--atencao)', border: '1px solid color-mix(in srgb, var(--atencao) 20%, transparent)' }}>
       <Clock className={sm ? 'w-2.5 h-2.5' : 'w-3 h-3'} />
       Pend. pagamento
     </span>
@@ -105,12 +107,12 @@ function PaymentBadge({ status, paidAt, size = 'md' }: {
 }
 
 const PRODUCT_COLORS = [
-  { bg: 'rgba(232,82,26,0.1)',  text: '#F0643A', border: 'rgba(232,82,26,0.25)'  },
-  { bg: 'rgba(96,165,250,0.1)', text: '#93C5FD', border: 'rgba(96,165,250,0.25)' },
-  { bg: 'rgba(167,139,250,0.1)',text: '#C4B5FD', border: 'rgba(167,139,250,0.25)'},
-  { bg: 'rgba(52,211,153,0.1)', text: '#6EE7B7', border: 'rgba(52,211,153,0.25)' },
-  { bg: 'rgba(251,191,36,0.1)', text: '#FCD34D', border: 'rgba(251,191,36,0.25)' },
-  { bg: 'rgba(244,114,182,0.1)',text: '#F9A8D4', border: 'rgba(244,114,182,0.25)'},
+  { bg: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)',  text: 'var(--laranja-acao)', border: 'color-mix(in srgb, var(--laranja-acao) 25%, transparent)'  },
+  { bg: 'color-mix(in srgb, var(--info) 10%, transparent)', text: 'var(--info)', border: 'color-mix(in srgb, var(--info) 25%, transparent)' },
+  { bg: 'color-mix(in srgb, var(--cat-roxo) 10%, transparent)',text: 'var(--cat-roxo)', border: 'color-mix(in srgb, var(--cat-roxo) 25%, transparent)'},
+  { bg: 'color-mix(in srgb, var(--ok) 10%, transparent)', text: 'var(--ok)', border: 'color-mix(in srgb, var(--ok) 25%, transparent)' },
+  { bg: 'color-mix(in srgb, var(--atencao) 10%, transparent)', text: 'var(--atencao)', border: 'color-mix(in srgb, var(--atencao) 25%, transparent)' },
+  { bg: 'color-mix(in srgb, var(--cat-rosa) 10%, transparent)',text: 'var(--cat-rosa)', border: 'color-mix(in srgb, var(--cat-rosa) 25%, transparent)'},
 ]
 
 function productColor(name: string | null | undefined) {
@@ -141,7 +143,7 @@ function SelectFilter({ value, onChange, placeholder, options }: {
     <div ref={ref} className="relative">
       <button onClick={() => setOpen(o => !o)}
         className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] transition-all whitespace-nowrap"
-        style={{ background: BG_CARD, border: `1px solid ${open ? 'rgba(232,82,26,0.4)' : BORDER}`, color: selected ? '#EDEDED' : 'rgba(var(--tint), 0.35)' }}>
+        style={{ background: BG_CARD, border: `1px solid ${open ? 'color-mix(in srgb, var(--laranja-acao) 40%, transparent)' : BORDER}`, color: selected ? 'var(--texto)' : 'var(--texto-mute)' }}>
         <Package className="w-3.5 h-3.5 shrink-0 text-ink-faint" />
         <span className="truncate max-w-[160px]">{selected?.label ?? placeholder}</span>
         {value
@@ -153,8 +155,8 @@ function SelectFilter({ value, onChange, placeholder, options }: {
           style={{ background: BG_DROP, border: `1px solid ${BORDER}`, boxShadow: '0 20px 48px rgba(0,0,0,0.55)' }}>
           {options.map(opt => (
             <button key={opt.value} onClick={() => { onChange(opt.value); setOpen(false) }}
-              className={cn('w-full flex items-center px-4 py-2 text-[12px] text-left transition-colors',
-                opt.value === value ? 'text-[#F0643A]' : 'text-ink-sub hover:text-ink hover:bg-tint/4')}>
+              className={cn('w-full flex items-center px-4 py-2 text-[13px] text-left transition-colors',
+                opt.value === value ? 'text-[var(--laranja-texto)]' : 'text-ink-sub hover:text-ink hover:bg-tint/4')}>
               {opt.label}
             </button>
           ))}
@@ -182,7 +184,7 @@ function EditLeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void }) 
   const inputStyle = { background: BG_INPUT, border: `1px solid ${BORDER}` }
 
   function onFocus(e: React.FocusEvent<HTMLInputElement>) {
-    (e.target as HTMLInputElement).style.borderColor = 'rgba(232,82,26,0.4)'
+    (e.target as HTMLInputElement).style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 40%, transparent)'
   }
   function onBlur(e: React.FocusEvent<HTMLInputElement>) {
     (e.target as HTMLInputElement).style.borderColor = BORDER
@@ -219,7 +221,7 @@ function EditLeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void }) 
           style={{ borderBottom: `1px solid ${BORDER}` }}>
           <div>
             <p className="text-[15px] font-bold text-ink">Editar Lead</p>
-            <p className="text-[12px] text-ink-mute mt-0.5">{displayName(lead) || lead.email || lead.id.slice(0, 8)}</p>
+            <p className="text-[13px] text-ink-mute mt-0.5">{displayName(lead) || lead.email || lead.id.slice(0, 8)}</p>
           </div>
           <button onClick={onClose}
             className="w-7 h-7 rounded-lg flex items-center justify-center text-ink-mute hover:text-ink hover:bg-tint/6 transition-all">
@@ -231,19 +233,19 @@ function EditLeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void }) 
             style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
             <div>
               <p className="text-[13px] font-medium text-ink">Status de Qualificação</p>
-              <p className="text-[11px] text-ink-mute mt-0.5">Afeta relatórios e automações</p>
+              <p className="text-[13px] text-ink-mute mt-0.5">Afeta relatórios e automações</p>
             </div>
             <button
               onClick={() => setForm(f => ({ ...f, qualified: !f.qualified }))}
               className="relative rounded-full transition-all duration-200 shrink-0"
-              style={{ width: 40, height: 22, background: form.qualified ? '#34D399' : 'rgba(var(--tint), 0.1)' }}>
-              <span className="absolute top-0.5 left-0.5 rounded-full bg-white transition-transform duration-200"
+              style={{ width: 40, height: 22, background: form.qualified ? 'var(--ok)' : 'rgba(var(--tint), 0.1)' }}>
+              <span className="absolute top-0.5 left-0.5 rounded-full bg-superficie transition-transform duration-200"
                 style={{ width: 18, height: 18, transform: form.qualified ? 'translateX(18px)' : 'none' }} />
             </button>
           </div>
           {fields.map(({ key, label, placeholder, icon: Icon }) => (
             <div key={key}>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-ink-mute mb-1.5">{label}</label>
+              <label className="block text-[13px] font-semibold text-ink-mute mb-1.5">{label}</label>
               <div className="relative">
                 <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-faint pointer-events-none" />
                 <input
@@ -264,8 +266,8 @@ function EditLeadDrawer({ lead, onClose }: { lead: Lead; onClose: () => void }) 
             Cancelar
           </button>
           <button onClick={save} disabled={updateMutation.isPending}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-white transition-all"
-            style={{ background: '#E8521A' }}>
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-on-laranja transition-all"
+            style={{ background: 'var(--laranja-acao)' }}>
             {updateMutation.isPending
               ? <Loader2 className="w-4 h-4 animate-spin" />
               : <Save className="w-4 h-4" />}
@@ -292,15 +294,15 @@ function DeleteConfirm({ lead, onClose }: { lead: Lead; onClose: () => void }) {
       <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }}
         onClick={onClose} />
       <div className="relative w-full max-w-sm rounded-2xl p-6 flex flex-col gap-4"
-        style={{ background: '#1A1C23', border: `1px solid ${BORDER}`, zIndex: 1 }}>
+        style={{ background: 'var(--superficie)', border: `1px solid ${BORDER}`, zIndex: 1 }}>
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-            style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)' }}>
-            <AlertTriangle className="w-5 h-5 text-red-400" />
+            style={{ background: 'color-mix(in srgb, var(--erro) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--erro) 20%, transparent)' }}>
+            <AlertTriangle className="w-5 h-5 text-[var(--erro)]" />
           </div>
           <div>
             <p className="text-[14px] font-bold text-ink">Excluir lead?</p>
-            <p className="text-[12px] text-ink-mute mt-0.5">Esta ação não pode ser desfeita.</p>
+            <p className="text-[13px] text-ink-mute mt-0.5">Esta ação não pode ser desfeita.</p>
           </div>
         </div>
         <p className="text-[13px] text-ink-sub">
@@ -313,8 +315,8 @@ function DeleteConfirm({ lead, onClose }: { lead: Lead; onClose: () => void }) {
             Cancelar
           </button>
           <button onClick={confirm} disabled={deleteMutation.isPending}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-white transition-all"
-            style={{ background: '#DC2626' }}>
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-texto transition-all"
+            style={{ background: 'var(--erro)' }}>
             {deleteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
             Excluir
           </button>
@@ -338,14 +340,14 @@ function LeadRow({
   return (
     <tr className="group border-b transition-colors duration-100"
       style={{ borderColor: 'rgba(var(--tint), 0.05)' }}
-      onMouseEnter={e => { (e.currentTarget as HTMLTableRowElement).style.background = '#22242F' }}
+      onMouseEnter={e => { (e.currentTarget as HTMLTableRowElement).style.background = 'var(--superficie)' }}
       onMouseLeave={e => { (e.currentTarget as HTMLTableRowElement).style.background = 'transparent' }}>
 
       {/* Nome responsável + aluno */}
       <td className="px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[12px] font-bold shrink-0"
-            style={{ background: 'rgba(232,82,26,0.1)', color: '#E8521A' }}>
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[13px] font-bold shrink-0"
+            style={{ background: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)', color: 'var(--laranja-texto)' }}>
             {(name || lead.email || '?')[0]?.toUpperCase()}
           </div>
           <div className="min-w-0">
@@ -353,7 +355,7 @@ function LeadRow({
               {name || <span className="text-ink-mute font-normal">—</span>}
             </p>
             {studentName && (
-              <p className="flex items-center gap-1 text-[11px] text-ink-mute truncate mt-0.5">
+              <p className="flex items-center gap-1 text-[13px] text-ink-mute truncate mt-0.5">
                 <GraduationCap className="w-3 h-3 shrink-0 text-ink-faint" />
                 {studentName}
               </p>
@@ -365,7 +367,7 @@ function LeadRow({
       {/* Ano Escolar */}
       <td className="px-5 py-3.5">
         <span
-          className="text-[12px] text-ink-sub truncate block max-w-[140px]"
+          className="text-[13px] text-ink-sub truncate block max-w-[140px]"
           title={displaySchoolYear(lead) || undefined}
         >
           {displaySchoolYear(lead) || '—'}
@@ -374,31 +376,31 @@ function LeadRow({
 
       {/* Email */}
       <td className="px-5 py-3.5">
-        <span className="text-[12px] text-ink-sub truncate block max-w-[180px]">{lead.email ?? '—'}</span>
+        <span className="text-[13px] text-ink-sub truncate block max-w-[180px]">{lead.email ?? '—'}</span>
       </td>
 
       {/* Telefone */}
       <td className="px-5 py-3.5">
-        <span className="text-[12px] text-ink-sub">{lead.phone ?? '—'}</span>
+        <span className="text-[13px] text-ink-sub">{lead.phone ?? '—'}</span>
       </td>
 
       {/* Produto */}
       <td className="px-5 py-3.5">
         {lead.product_name ? (
-          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold"
+          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[13px] font-semibold"
             style={{ background: color.bg, color: color.text, border: `1px solid ${color.border}` }}>
             {lead.product_name}
           </span>
-        ) : <span className="text-[12px] text-ink-faint">—</span>}
+        ) : <span className="text-[13px] text-ink-faint">—</span>}
       </td>
 
       {/* Status */}
       <td className="px-5 py-3.5">
         <div className="flex flex-col gap-1.5">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium"
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[13px] font-medium"
             style={lead.qualified
-              ? { background: 'rgba(52,211,153,0.08)', color: '#34D399', border: '1px solid rgba(52,211,153,0.15)' }
-              : { background: 'rgba(239,68,68,0.06)',  color: '#F87171', border: '1px solid rgba(239,68,68,0.12)'  }}>
+              ? { background: 'color-mix(in srgb, var(--ok) 8%, transparent)', color: 'var(--ok)', border: '1px solid color-mix(in srgb, var(--ok) 15%, transparent)' }
+              : { background: 'color-mix(in srgb, var(--erro) 6%, transparent)',  color: 'var(--erro)', border: '1px solid color-mix(in srgb, var(--erro) 12%, transparent)'  }}>
             {lead.qualified
               ? <><CheckCircle2 className="w-2.5 h-2.5" />Qualificado</>
               : <><XCircle      className="w-2.5 h-2.5" />Desqualificado</>}
@@ -409,8 +411,8 @@ function LeadRow({
 
       {/* Data */}
       <td className="px-5 py-3.5">
-        <p className="text-[12px] text-ink-mute">{fmtDateShort(lead.created_at)}</p>
-        <p className="text-[10px] text-ink-faint mt-0.5">{timeAgo(lead.created_at)}</p>
+        <p className="text-[13px] text-ink-mute">{fmtDateShort(lead.created_at)}</p>
+        <p className="text-[13px] text-ink-faint mt-0.5">{timeAgo(lead.created_at)}</p>
       </td>
 
       {/* Ações */}
@@ -422,12 +424,12 @@ function LeadRow({
             <Eye className="w-3.5 h-3.5" />
           </button>
           <button onClick={onEdit}
-            className="p-1.5 rounded-lg transition-colors text-ink-mute hover:text-[#93C5FD] hover:bg-blue-500/10"
+            className="p-1.5 rounded-lg transition-colors text-ink-mute hover:text-[var(--info)] hover:bg-[color-mix(in_srgb,var(--info)_10%,transparent)]"
             title="Editar">
             <Edit2 className="w-3.5 h-3.5" />
           </button>
           <button onClick={onDelete}
-            className="p-1.5 rounded-lg transition-colors text-ink-mute hover:text-red-400 hover:bg-red-500/10"
+            className="p-1.5 rounded-lg transition-colors text-ink-mute hover:text-[var(--erro)] hover:bg-[color-mix(in_srgb,var(--erro)_10%,transparent)]"
             title="Excluir">
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -444,7 +446,7 @@ function StatChip({ value, label, color }: { value: number; label: string; color
     <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl"
       style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
       <span className="text-[18px] font-bold tabular-nums" style={{ color }}>{value}</span>
-      <span className="text-[11px] text-ink-mute">{label}</span>
+      <span className="text-[13px] text-ink-mute">{label}</span>
     </div>
   )
 }
@@ -566,37 +568,31 @@ export default function LeadsPage() {
         <div className="w-full px-4 py-6 flex flex-col gap-6">
 
           {/* Header */}
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h1 className="text-xl font-bold text-ink tracking-tight">Leads CRM</h1>
-              <p className="text-[13px] text-ink-mute mt-0.5">Leads que ainda não fecharam. Quem fechou ou pagou está na Central de Clientes</p>
-            </div>
+          <Cabecalho
+            titulo="Leads CRM"
+            descricao={<>
+              Leads que ainda não fecharam. Quem fechou ou pagou está na Central de Clientes
+            </>}
+            acoes={<>
             <div className="flex items-center gap-2">
-              <button onClick={exportCSV}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] font-medium transition-all"
-                style={{ background: BG_CARD, border: `1px solid ${BORDER}`, color: 'rgba(var(--tint), 0.45)' }}
-                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(var(--tint), 0.18)' }}
-                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = BORDER }}>
-                <Download className="w-3.5 h-3.5" /> Exportar CSV
-              </button>
-              <button onClick={refresh}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] font-medium transition-all"
-                style={{ background: BG_CARD, border: `1px solid ${BORDER}`, color: 'rgba(var(--tint), 0.45)' }}
-                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(var(--tint), 0.18)' }}
-                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = BORDER }}>
-                <RefreshCw className={cn('w-3.5 h-3.5', isFetching && 'animate-spin')} />
+              <Botao onClick={exportCSV}>
+                <Download className="w-4 h-4" /> Exportar CSV
+              </Botao>
+              <Botao onClick={refresh}>
+                <RefreshCw className={cn('w-4 h-4', isFetching && 'animate-spin')} />
                 Atualizar
-              </button>
+              </Botao>
             </div>
-          </div>
+            </>}
+          />
 
           {/* Stats */}
           <div className="flex items-center gap-3 flex-wrap">
-            <StatChip value={total}       label="total"           color="#EDEDED" />
-            <StatChip value={qualified}   label="qualificados"    color="#34D399" />
-            <StatChip value={unqualified} label="desqualificados" color="#F87171" />
-            <StatChip value={paidCount}   label="pagamentos confirmados" color="#34D399" />
-            <StatChip value={todayCount}  label="hoje"            color="#E8521A" />
+            <StatChip value={total}       label="total"           color="var(--texto)" />
+            <StatChip value={qualified}   label="qualificados"    color="var(--ok)" />
+            <StatChip value={unqualified} label="desqualificados" color="var(--erro)" />
+            <StatChip value={paidCount}   label="pagamentos confirmados" color="var(--ok)" />
+            <StatChip value={todayCount}  label="hoje"            color="var(--laranja-texto)" />
           </div>
 
           {/* Toolbar */}
@@ -626,10 +622,10 @@ export default function LeadsPage() {
               ] as { value: QualFilter; label: string }[]).map(opt => (
                 <button key={opt.value}
                   onClick={() => setQualFilter(opt.value)}
-                  className="px-3 py-2 text-[12px] font-medium transition-all"
+                  className="px-3 py-2 text-[13px] font-medium transition-all"
                   style={qualFilter === opt.value
-                    ? { background: 'rgba(232,82,26,0.15)', color: '#F0643A' }
-                    : { color: 'rgba(var(--tint), 0.35)' }}>
+                    ? { background: 'color-mix(in srgb, var(--laranja-acao) 15%, transparent)', color: 'var(--laranja-texto)' }
+                    : { color: 'var(--texto-mute)' }}>
                   {opt.label}
                 </button>
               ))}
@@ -646,10 +642,10 @@ export default function LeadsPage() {
               ] as { value: PaymentFilter; label: string }[]).map(opt => (
                 <button key={opt.value}
                   onClick={() => setPaymentFilter(opt.value)}
-                  className="px-3 py-2 text-[12px] font-medium transition-all"
+                  className="px-3 py-2 text-[13px] font-medium transition-all"
                   style={paymentFilter === opt.value
-                    ? { background: opt.value === 'confirmed' ? 'rgba(52,211,153,0.15)' : opt.value === 'pending' ? 'rgba(251,191,36,0.12)' : 'rgba(232,82,26,0.15)', color: opt.value === 'confirmed' ? '#34D399' : opt.value === 'pending' ? '#FBBF24' : '#F0643A' }
-                    : { color: 'rgba(var(--tint), 0.35)' }}>
+                    ? { background: opt.value === 'confirmed' ? 'color-mix(in srgb, var(--ok) 15%, transparent)' : opt.value === 'pending' ? 'color-mix(in srgb, var(--atencao) 12%, transparent)' : 'color-mix(in srgb, var(--laranja-acao) 15%, transparent)', color: opt.value === 'confirmed' ? 'var(--ok)' : opt.value === 'pending' ? 'var(--atencao)' : 'var(--laranja-texto)' }
+                    : { color: 'var(--texto-mute)' }}>
                   {opt.label}
                 </button>
               ))}
@@ -661,7 +657,7 @@ export default function LeadsPage() {
           <div className="flex items-center gap-1 flex-wrap -mt-2">
             <button
               onClick={() => setStageFilter('all')}
-              className={cn('px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all',
+              className={cn('px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all',
                 stageFilter === 'all' ? 'text-ink' : 'text-ink-mute hover:text-ink-sub')}
               style={{
                 background: stageFilter === 'all' ? 'rgba(var(--tint), 0.08)' : 'transparent',
@@ -674,10 +670,10 @@ export default function LeadsPage() {
               return (
                 <button key={s.value}
                   onClick={() => setStageFilter(active ? 'all' : s.value)}
-                  className="px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all"
+                  className="px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all"
                   style={{
                     background: active ? s.bg : 'transparent',
-                    color:      active ? s.color : 'rgba(var(--tint), 0.35)',
+                    color:      active ? s.color : 'var(--texto-mute)',
                     border:     `1px solid ${active ? s.border : 'transparent'}`,
                   }}>
                   {s.label}
@@ -687,7 +683,7 @@ export default function LeadsPage() {
             {(stageFilter !== 'all' || qualFilter !== 'all' || paymentFilter !== 'all' || search || productId) && (
               <button
                 onClick={() => { setStageFilter('all'); setQualFilter('all'); setPaymentFilter('all'); setSearch(''); setProductId('') }}
-                className="px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all text-ink-faint hover:text-ink-sub flex items-center gap-1"
+                className="px-3 py-1.5 rounded-lg text-[13px] font-medium transition-all text-ink-faint hover:text-ink-sub flex items-center gap-1"
                 style={{ border: '1px solid transparent' }}>
                 <X className="w-3 h-3" /> Limpar filtros
               </button>
@@ -698,17 +694,17 @@ export default function LeadsPage() {
           {loading ? (
             <div className="rounded-2xl flex items-center justify-center py-20"
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-              <div className="w-5 h-5 rounded-full border-2 border-[#E8521A] border-t-transparent animate-spin" />
+              <div className="w-5 h-5 rounded-full border-2 border-[var(--laranja-acao)] border-t-transparent animate-spin" />
             </div>
           ) : error || stagesError ? (
             <div className="rounded-2xl flex flex-col items-center justify-center py-16 gap-3"
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-              <p className="text-[13px] text-red-400">
+              <p className="text-[13px] text-[var(--erro)]">
                 {error
                   ? 'Erro ao carregar leads.'
                   : 'Erro ao carregar os estágios dos leads. Sem eles não dá para separar quem já fechou.'}
               </p>
-              <button onClick={refresh} className="text-[12px] text-[#E8521A] hover:underline">
+              <button onClick={refresh} className="text-[13px] text-[var(--laranja-texto)] hover:underline">
                 Tentar novamente
               </button>
             </div>
@@ -724,8 +720,8 @@ export default function LeadsPage() {
                   {search || productId ? 'Nenhum lead encontrado' : 'Nenhum lead ainda'}
                 </p>
                 {(search || productId) && (
-                  <p className="text-[12px] text-ink-faint mt-1">
-                    <button className="text-[#E8521A] hover:underline"
+                  <p className="text-[13px] text-ink-faint mt-1">
+                    <button className="text-[var(--laranja-texto)] hover:underline"
                       onClick={() => { setSearch(''); setProductId('') }}>
                       Limpar filtros
                     </button>
@@ -741,8 +737,8 @@ export default function LeadsPage() {
                   <thead>
                     <tr style={{ borderBottom: '1px solid rgba(var(--tint), 0.05)' }}>
                       {['Nome / Aluno', 'Ano Escolar', 'E-mail', 'Telefone', 'Produto', 'Status', 'Data', ''].map((h, i) => (
-                        <th key={i} className="text-left px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wider"
-                          style={{ color: 'rgba(var(--tint), 0.28)' }}>{h}</th>
+                        <th key={i} className="text-left px-5 py-3.5 text-[13px] font-semibold"
+                          style={{ color: 'var(--texto-mute)' }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -763,7 +759,7 @@ export default function LeadsPage() {
               {/* Pagination footer */}
               <div className="px-5 py-3 flex items-center justify-between"
                 style={{ borderTop: '1px solid rgba(var(--tint), 0.05)' }}>
-                <p className="text-[11px] text-ink-faint">
+                <p className="text-[13px] text-ink-faint">
                   {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filtered.length)} de {filtered.length} lead{filtered.length !== 1 ? 's' : ''}
                 </p>
                 <div className="flex items-center gap-2">
@@ -783,14 +779,14 @@ export default function LeadsPage() {
                       }, [])
                       .map((p, i) =>
                         p === '…'
-                          ? <span key={`ellipsis-${i}`} className="px-1 text-[11px] text-ink-faint">…</span>
+                          ? <span key={`ellipsis-${i}`} className="px-1 text-[13px] text-ink-faint">…</span>
                           : <button
                               key={p}
                               onClick={() => setPage(p as number)}
-                              className={cn('w-7 h-7 rounded-lg text-[11px] font-medium transition-all')}
+                              className={cn('w-7 h-7 rounded-lg text-[13px] font-medium transition-all')}
                               style={safePage === p
-                                ? { background: 'rgba(232,82,26,0.2)', color: '#F0643A' }
-                                : { color: 'rgba(var(--tint), 0.35)' }}>
+                                ? { background: 'color-mix(in srgb, var(--laranja-acao) 20%, transparent)', color: 'var(--laranja-texto)' }
+                                : { color: 'var(--texto-mute)' }}>
                               {p}
                             </button>
                       )
@@ -803,7 +799,7 @@ export default function LeadsPage() {
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <p className="text-[10px] text-ink-ghost">
+                <p className="text-[13px] text-ink-mute">
                   {isFetching ? 'Atualizando…' : 'Dados em tempo real'}
                 </p>
               </div>

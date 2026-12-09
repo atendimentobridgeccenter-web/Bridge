@@ -1,3 +1,4 @@
+import Cabecalho from '@/components/ui/Cabecalho'
 import { useState, useMemo, useRef, useEffect, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
@@ -61,12 +62,12 @@ function displayStudentName(lead: Lead): string {
 }
 
 const PRODUCT_COLORS = [
-  { bg: 'rgba(232,82,26,0.1)',   text: '#F0643A', border: 'rgba(232,82,26,0.25)'  },
-  { bg: 'rgba(96,165,250,0.1)',  text: '#93C5FD', border: 'rgba(96,165,250,0.25)' },
-  { bg: 'rgba(167,139,250,0.1)', text: '#C4B5FD', border: 'rgba(167,139,250,0.25)'},
-  { bg: 'rgba(52,211,153,0.1)',  text: '#6EE7B7', border: 'rgba(52,211,153,0.25)' },
-  { bg: 'rgba(251,191,36,0.1)',  text: '#FCD34D', border: 'rgba(251,191,36,0.25)' },
-  { bg: 'rgba(244,114,182,0.1)', text: '#F9A8D4', border: 'rgba(244,114,182,0.25)'},
+  { bg: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)',   text: 'var(--laranja-acao)', border: 'color-mix(in srgb, var(--laranja-acao) 25%, transparent)'  },
+  { bg: 'color-mix(in srgb, var(--info) 10%, transparent)',  text: 'var(--info)', border: 'color-mix(in srgb, var(--info) 25%, transparent)' },
+  { bg: 'color-mix(in srgb, var(--cat-roxo) 10%, transparent)', text: 'var(--cat-roxo)', border: 'color-mix(in srgb, var(--cat-roxo) 25%, transparent)'},
+  { bg: 'color-mix(in srgb, var(--ok) 10%, transparent)',  text: 'var(--ok)', border: 'color-mix(in srgb, var(--ok) 25%, transparent)' },
+  { bg: 'color-mix(in srgb, var(--atencao) 10%, transparent)',  text: 'var(--atencao)', border: 'color-mix(in srgb, var(--atencao) 25%, transparent)' },
+  { bg: 'color-mix(in srgb, var(--cat-rosa) 10%, transparent)', text: 'var(--cat-rosa)', border: 'color-mix(in srgb, var(--cat-rosa) 25%, transparent)'},
 ]
 
 function productColor(name: string | null | undefined) {
@@ -85,15 +86,15 @@ function PaymentBadge({ status, paidAt }: {
     return (
       <span
         title={paidAt ? `Pago em ${fmtDateShort(paidAt)}` : 'Pagamento confirmado'}
-        className="inline-flex items-center gap-1 font-semibold rounded-md px-1.5 py-0.5 text-[10px]"
-        style={{ background: 'rgba(52,211,153,0.1)', color: '#34D399', border: '1px solid rgba(52,211,153,0.2)' }}>
+        className="inline-flex items-center gap-1 font-semibold rounded-md px-1.5 py-0.5 text-[13px]"
+        style={{ background: 'color-mix(in srgb, var(--ok) 10%, transparent)', color: 'var(--ok)', border: '1px solid color-mix(in srgb, var(--ok) 20%, transparent)' }}>
         <CreditCard className="w-2.5 h-2.5" />Pago
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center gap-1 font-semibold rounded-md px-1.5 py-0.5 text-[10px]"
-      style={{ background: 'rgba(251,191,36,0.08)', color: '#FBBF24', border: '1px solid rgba(251,191,36,0.2)' }}>
+    <span className="inline-flex items-center gap-1 font-semibold rounded-md px-1.5 py-0.5 text-[13px]"
+      style={{ background: 'color-mix(in srgb, var(--atencao) 8%, transparent)', color: 'var(--atencao)', border: '1px solid color-mix(in srgb, var(--atencao) 20%, transparent)' }}>
       <Clock className="w-2.5 h-2.5" />Pend. pagamento
     </span>
   )
@@ -114,15 +115,15 @@ function DeleteConfirm({ lead, onClose }: { lead: Lead; onClose: () => void }) {
       <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }}
         onClick={onClose} />
       <div className="relative w-full max-w-sm rounded-2xl p-6 flex flex-col gap-4"
-        style={{ background: '#1A1C23', border: `1px solid ${BORDER}`, zIndex: 1 }}>
+        style={{ background: 'var(--superficie)', border: `1px solid ${BORDER}`, zIndex: 1 }}>
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-            style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)' }}>
-            <AlertTriangle className="w-5 h-5 text-red-400" />
+            style={{ background: 'color-mix(in srgb, var(--erro) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--erro) 20%, transparent)' }}>
+            <AlertTriangle className="w-5 h-5 text-[var(--erro)]" />
           </div>
           <div>
             <p className="text-[14px] font-bold text-ink">Excluir lead?</p>
-            <p className="text-[12px] text-ink-mute mt-0.5">Esta ação não pode ser desfeita.</p>
+            <p className="text-[13px] text-ink-mute mt-0.5">Esta ação não pode ser desfeita.</p>
           </div>
         </div>
         <p className="text-[13px] text-ink-sub">
@@ -135,8 +136,8 @@ function DeleteConfirm({ lead, onClose }: { lead: Lead; onClose: () => void }) {
             Cancelar
           </button>
           <button onClick={confirm} disabled={deleteMutation.isPending}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-white transition-all"
-            style={{ background: '#DC2626' }}>
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-texto transition-all"
+            style={{ background: 'var(--erro)' }}>
             {deleteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
             Excluir
           </button>
@@ -175,7 +176,7 @@ function CardBody({ group, stage, onMove, onEdit, onDelete, dragging }: {
     >
       <div className="flex items-start gap-2.5">
         <div className="w-7 h-7 rounded-md flex items-center justify-center text-[13px] font-bold shrink-0 mt-0.5"
-          style={{ background: 'rgba(232,82,26,0.1)', color: '#E8521A' }}>
+          style={{ background: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)', color: 'var(--laranja-texto)' }}>
           {(name || lead.email || '?')[0]?.toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
@@ -194,14 +195,14 @@ function CardBody({ group, stage, onMove, onEdit, onDelete, dragging }: {
             {onEdit && (
               <button aria-label="Abrir lead" onClick={e => { e.stopPropagation(); onEdit() }}
                 onPointerDown={e => e.stopPropagation()}
-                className="p-1.5 rounded text-ink-faint hover:text-[#93C5FD] hover:bg-blue-500/10 transition-colors">
+                className="p-1.5 rounded text-ink-faint hover:text-[var(--info)] hover:bg-[color-mix(in_srgb,var(--info)_10%,transparent)] transition-colors">
                 <Edit2 className="w-3.5 h-3.5" />
               </button>
             )}
             {onDelete && (
               <button aria-label="Excluir lead" onClick={e => { e.stopPropagation(); onDelete() }}
                 onPointerDown={e => e.stopPropagation()}
-                className="p-1.5 rounded text-ink-faint hover:text-red-400 hover:bg-red-500/10 transition-colors">
+                className="p-1.5 rounded text-ink-faint hover:text-[var(--erro)] hover:bg-[color-mix(in_srgb,var(--erro)_10%,transparent)] transition-colors">
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             )}
@@ -223,7 +224,7 @@ function CardBody({ group, stage, onMove, onEdit, onDelete, dragging }: {
 
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1 text-[13px] font-medium"
-          style={lead.qualified ? { color: '#34D399' } : { color: ERRO }}>
+          style={lead.qualified ? { color: 'var(--ok)' } : { color: ERRO }}>
           {lead.qualified
             ? <><CheckCircle2 className="w-3.5 h-3.5" />Qualificado</>
             : <><XCircle      className="w-3.5 h-3.5" />Desqualificado</>}
@@ -582,20 +583,18 @@ export default function PipelinePage() {
         <div className="w-full px-4 pt-6 pb-3 flex flex-col gap-6 flex-1 min-h-0">
 
           {/* Header */}
-          <div className="flex items-start justify-between gap-4 shrink-0">
-            <div>
-              <h1 className="text-xl font-bold text-ink tracking-tight">Pipeline</h1>
-              <p className="text-[13px] text-ink-mute mt-0.5">Leads por estágio de relacionamento</p>
-            </div>
-            <button onClick={refresh}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] font-medium transition-all"
-              style={{ background: BG_CARD, border: `1px solid ${BORDER}`, color: 'rgba(var(--tint), 0.45)' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(var(--tint), 0.18)' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = BORDER }}>
-              <RefreshCw className={cn('w-3.5 h-3.5', isFetching && 'animate-spin')} />
+          <Cabecalho
+            titulo="Pipeline"
+            descricao={<>
+              Leads por estágio de relacionamento
+            </>}
+            acoes={<>
+            <Botao onClick={refresh}>
+              <RefreshCw className={cn('w-4 h-4', isFetching && 'animate-spin')} />
               Atualizar
-            </button>
-          </div>
+            </Botao>
+            </>}
+          />
 
           {/* Filtros: busca + filtro avançado (todos os demais filtros moram nele) */}
           <div className="flex flex-col gap-3 shrink-0">
@@ -627,7 +626,7 @@ export default function PipelinePage() {
 
           {stagesError && (
             <div role="alert" className="shrink-0 flex items-center gap-2 rounded-xl px-4 py-3 text-[13px]"
-              style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', color: ERRO }}>
+              style={{ background: 'color-mix(in srgb, var(--erro) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--erro) 25%, transparent)', color: ERRO }}>
               <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
               Não consegui carregar os estágios. Os cartões podem aparecer na coluna errada: use Atualizar.
             </div>
@@ -637,7 +636,7 @@ export default function PipelinePage() {
           {isLoading || stagesLoading ? (
             <div className="rounded-2xl flex items-center justify-center py-20"
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-              <div className="w-5 h-5 rounded-full border-2 border-[#E8521A] border-t-transparent animate-spin" />
+              <div className="w-5 h-5 rounded-full border-2 border-[var(--laranja-acao)] border-t-transparent animate-spin" />
             </div>
           ) : (
             <PipelineView

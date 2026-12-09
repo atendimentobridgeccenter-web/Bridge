@@ -37,10 +37,10 @@ const SELECT = `*,
   recommended_class:classes(id, name, capacity, sessions:class_sessions(id, weekday, time_start, time_end))`
 
 export const EVALUATION_STATUS: Record<EvaluationStatus, { label: string; color: string }> = {
-  agendada:       { label: 'Agendada',        color: '#7DD3FC' },
-  realizada:      { label: 'Realizada',       color: '#5EEAD4' },
-  cancelada:      { label: 'Cancelada',       color: '#9CA3AF' },
-  nao_compareceu: { label: 'Não compareceu',  color: '#F87171' },
+  agendada:       { label: 'Agendada',        color: 'color-mix(in srgb, var(--cat-azul) 60%, var(--texto))' },
+  realizada:      { label: 'Realizada',       color: 'color-mix(in srgb, var(--cat-verde) 60%, var(--texto))' },
+  cancelada:      { label: 'Cancelada',       color: 'color-mix(in srgb, var(--cat-cinza) 60%, var(--texto))' },
+  nao_compareceu: { label: 'Não compareceu',  color: 'color-mix(in srgb, var(--cat-vermelho) 60%, var(--texto))' },
 }
 
 // ── Por contato ───────────────────────────────────────────────

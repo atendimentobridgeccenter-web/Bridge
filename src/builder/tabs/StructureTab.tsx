@@ -112,46 +112,46 @@ export default function StructureTab({ productId }: Props) {
       {modules.map((mod, mi) => (
         <div key={mod.id} className={cn(
           'rounded-2xl border transition-colors',
-          openMod === mod.id ? 'border-violet-500/40 bg-zinc-900' : 'border-zinc-800 bg-zinc-900/40',
+          openMod === mod.id ? 'border-laranja-acao bg-campo' : 'border-line bg-campo',
         )}>
           {/* Module header */}
           <div className="flex items-center gap-2 p-4">
-            <GripVertical className="w-4 h-4 text-zinc-600 shrink-0" />
-            <span className="w-6 h-6 rounded-lg bg-violet-500/15 text-violet-400 text-xs flex items-center justify-center font-bold shrink-0">
+            <GripVertical className="w-4 h-4 text-texto-mute shrink-0" />
+            <span className="w-6 h-6 rounded-lg bg-laranja-suave text-laranja-texto text-[13px] flex items-center justify-center font-bold shrink-0">
               {mi + 1}
             </span>
             <input
               value={mod.title}
               onChange={e => patchModule(mod.id, { title: e.target.value })}
               onBlur={() => updateModule(mod)}
-              className="flex-1 bg-transparent text-white font-semibold text-sm outline-none"
+              className="flex-1 bg-transparent text-texto font-semibold text-sm outline-none"
             />
-            {saving === mod.id && <span className="text-xs text-zinc-600">salvando...</span>}
-            <button onClick={() => deleteModule(mod.id)} className="p-1.5 text-red-400/40 hover:text-red-400">
+            {saving === mod.id && <span className="text-[13px] text-texto-mute">salvando...</span>}
+            <button onClick={() => deleteModule(mod.id)} className="p-1.5 text-texto-mute hover:text-erro">
               <Trash2 className="w-3.5 h-3.5" />
             </button>
             <button onClick={() => setOpenMod(openMod === mod.id ? null : mod.id)}>
-              <ChevronDown className={cn('w-4 h-4 text-zinc-500 transition-transform', openMod === mod.id && 'rotate-180')} />
+              <ChevronDown className={cn('w-4 h-4 text-texto-mute transition-transform', openMod === mod.id && 'rotate-180')} />
             </button>
           </div>
 
           {/* Module body: lessons */}
           {openMod === mod.id && (
-            <div className="border-t border-zinc-800 px-4 pb-4 pt-3 space-y-2">
+            <div className="border-t border-line px-4 pb-4 pt-3 space-y-2">
               {mod.content_json.lessons.map(lesson => (
                 <div key={lesson.id} className={cn(
                   'rounded-xl border p-3 transition-colors',
-                  openLes === lesson.id ? 'border-zinc-600 bg-zinc-800/60' : 'border-zinc-800 bg-zinc-800/20',
+                  openLes === lesson.id ? 'border-line bg-superficie-2' : 'border-line bg-superficie-2',
                 )}>
                   <div className="flex items-center gap-2">
-                    <span className="text-zinc-500">{LESSON_ICONS[lesson.type]}</span>
+                    <span className="text-texto-mute">{LESSON_ICONS[lesson.type]}</span>
                     <input
                       value={lesson.title}
                       onChange={e => patchLesson(mod.id, lesson.id, { title: e.target.value })}
                       onBlur={() => updateModule(mod)}
-                      className="flex-1 bg-transparent text-sm text-white outline-none"
+                      className="flex-1 bg-transparent text-sm text-texto outline-none"
                     />
-                    <label className="flex items-center gap-1 text-xs text-zinc-500">
+                    <label className="flex items-center gap-1 text-[13px] text-texto-mute">
                       <input
                         type="checkbox"
                         checked={lesson.free_preview ?? false}
@@ -161,19 +161,19 @@ export default function StructureTab({ productId }: Props) {
                       Preview
                     </label>
                     <button onClick={() => setOpenLes(openLes === lesson.id ? null : lesson.id)}>
-                      <ChevronDown className={cn('w-3.5 h-3.5 text-zinc-600 transition-transform', openLes === lesson.id && 'rotate-180')} />
+                      <ChevronDown className={cn('w-3.5 h-3.5 text-texto-mute transition-transform', openLes === lesson.id && 'rotate-180')} />
                     </button>
                     <button onClick={() => { removeLesson(mod.id, lesson.id); updateModule({ ...mod, content_json: { lessons: mod.content_json.lessons.filter(l => l.id !== lesson.id) } }) }}>
-                      <Trash2 className="w-3.5 h-3.5 text-red-400/40 hover:text-red-400" />
+                      <Trash2 className="w-3.5 h-3.5 text-texto-mute hover:text-erro" />
                     </button>
                   </div>
 
                   {openLes === lesson.id && (
-                    <div className="mt-3 pt-3 border-t border-zinc-700 space-y-3">
+                    <div className="mt-3 pt-3 border-t border-line space-y-3">
                       <select
                         value={lesson.type}
                         onChange={e => { patchLesson(mod.id, lesson.id, { type: e.target.value as Lesson['type'] }); updateModule(mod) }}
-                        className="bg-zinc-700 border border-zinc-600 rounded-lg px-3 py-1.5 text-xs text-white outline-none"
+                        className="bg-superficie-2 border border-line rounded-lg px-3 py-1.5 text-[13px] text-texto outline-none"
                       >
                         <option value="video">Vídeo</option>
                         <option value="text">Texto</option>
@@ -186,7 +186,7 @@ export default function StructureTab({ productId }: Props) {
                           onChange={e => patchLesson(mod.id, lesson.id, { video_url: e.target.value })}
                           onBlur={() => updateModule(mod)}
                           placeholder="URL do vídeo (YouTube, Vimeo, Panda...)"
-                          className="w-full bg-zinc-700 border border-zinc-600 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-violet-500 placeholder:text-zinc-500"
+                          className="w-full bg-superficie-2 border border-line rounded-lg px-3 py-1.5 text-[13px] text-texto outline-none focus:border-laranja-acao placeholder:text-texto-mute"
                         />
                       )}
                       {lesson.type === 'text' && (
@@ -196,7 +196,7 @@ export default function StructureTab({ productId }: Props) {
                           onBlur={() => updateModule(mod)}
                           placeholder="Conteúdo em Markdown ou HTML..."
                           rows={4}
-                          className="w-full bg-zinc-700 border border-zinc-600 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-violet-500 placeholder:text-zinc-500 resize-none"
+                          className="w-full bg-superficie-2 border border-line rounded-lg px-3 py-1.5 text-[13px] text-texto outline-none focus:border-laranja-acao placeholder:text-texto-mute resize-none"
                         />
                       )}
                       {lesson.type === 'download' && (
@@ -205,7 +205,7 @@ export default function StructureTab({ productId }: Props) {
                           onChange={e => patchLesson(mod.id, lesson.id, { file_url: e.target.value })}
                           onBlur={() => updateModule(mod)}
                           placeholder="URL do arquivo"
-                          className="w-full bg-zinc-700 border border-zinc-600 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-violet-500 placeholder:text-zinc-500"
+                          className="w-full bg-superficie-2 border border-line rounded-lg px-3 py-1.5 text-[13px] text-texto outline-none focus:border-laranja-acao placeholder:text-texto-mute"
                         />
                       )}
                       <input
@@ -214,7 +214,7 @@ export default function StructureTab({ productId }: Props) {
                         onChange={e => patchLesson(mod.id, lesson.id, { duration_min: Number(e.target.value) })}
                         onBlur={() => updateModule(mod)}
                         placeholder="Duração (min)"
-                        className="w-32 bg-zinc-700 border border-zinc-600 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-violet-500"
+                        className="w-32 bg-superficie-2 border border-line rounded-lg px-3 py-1.5 text-[13px] text-texto outline-none focus:border-laranja-acao"
                       />
                     </div>
                   )}
@@ -223,7 +223,7 @@ export default function StructureTab({ productId }: Props) {
 
               <button
                 onClick={() => addLesson(mod.id)}
-                className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-violet-400 transition-colors pt-1"
+                className="flex items-center gap-1.5 text-[13px] text-texto-mute hover:text-laranja-texto transition-colors pt-1"
               >
                 <Plus className="w-3.5 h-3.5" /> Adicionar aula
               </button>
@@ -234,7 +234,7 @@ export default function StructureTab({ productId }: Props) {
 
       <button
         onClick={addModule}
-        className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-xl border border-dashed border-zinc-700 text-zinc-500 hover:border-violet-500/50 hover:text-violet-400 text-sm transition-colors"
+        className="flex items-center justify-center gap-2 w-full px-5 py-3 rounded-xl border border-dashed border-line text-texto-mute hover:border-laranja-acao hover:text-laranja-texto text-sm transition-colors"
       >
         <Plus className="w-4 h-4" /> Adicionar módulo
       </button>

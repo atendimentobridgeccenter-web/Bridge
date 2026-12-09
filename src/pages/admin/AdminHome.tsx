@@ -1,4 +1,7 @@
-import { useState, useMemo, useEffect } from 'react'
+import Cabecalho from '@/components/ui/Cabecalho'
+import Botao from '@/components/ui/Botao'
+import { alfa } from '@/lib/alfa'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -6,10 +9,9 @@ import {
   ChevronRight, RefreshCw, DollarSign,
   Activity, Clock, Zap, } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import type { User } from '@supabase/supabase-js'
 import { cn } from '@/lib/cn'
 import { STAGES } from '@/lib/stageConfig'
-import { BG_PAGE, BG_CARD, BORDER, SHADOW_CARD, ACCENT_GRADIENT } from '@/lib/theme'
+import { BG_PAGE, BG_CARD, BORDER, SHADOW_CARD, } from '@/lib/theme'
 import { TZ } from '@/lib/timezone'
 
 // ── Types ──────────────────────────────────────────────────────
@@ -33,14 +35,6 @@ interface DashHistory { contact_key: string; stage: string; previous_stage: stri
 interface DashProduct { id: string; name: string; slug: string; status: string; created_at: string }
 
 // ── Helpers ────────────────────────────────────────────────────
-
-function greeting(user: User | null): string {
-  const h = new Date().getHours()
-  const name = (user?.user_metadata?.full_name as string | undefined)?.split(' ')[0]
-    ?? (user?.user_metadata?.name as string | undefined)?.split(' ')[0]
-    ?? 'Admin'
-  return `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${name}`
-}
 
 function fmtBRL(v: number) {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(v)
@@ -142,18 +136,18 @@ function StatCard({ label, value, sub, accent, icon: Icon, loading }: {
       style={{ background: BG_CARD, boxShadow: SHADOW_CARD, borderRadius: 18 }}
     >
       <div className="flex items-center justify-between">
-        <span className="text-[12px] font-medium text-[#7C8294]">{label}</span>
+        <span className="text-[13px] font-medium text-[var(--texto-mute)]">{label}</span>
         <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: accent ? `${accent}16` : 'rgba(15,23,42,0.05)' }}>
-          <Icon className="w-3.5 h-3.5" style={{ color: accent ?? '#7C8294' }} />
+          style={{ background: accent ? `${alfa(accent, 9)}` : 'rgba(var(--tint), 0.05)' }}>
+          <Icon className="w-3.5 h-3.5" style={{ color: accent ?? 'var(--texto-mute)' }} />
         </div>
       </div>
 
       <div>
         <p className="text-[26px] font-bold tabular-nums tracking-tight text-ink leading-none">
-          {loading ? <span className="text-[#C7CBD6]">—</span> : value}
+          {loading ? <span className="text-[var(--texto)]">—</span> : value}
         </p>
-        {sub && <p className="text-[11px] text-[#8A8FA0] mt-1.5">{sub}</p>}
+        {sub && <p className="text-[13px] text-[var(--texto-sub)] mt-1.5">{sub}</p>}
       </div>
     </div>
   )
@@ -164,7 +158,7 @@ function LeadsChart({ data, loading }: { data: { label: string; total: number }[
     <div className="flex items-end gap-0.5 h-20">
       {Array.from({ length: 30 }).map((_, i) => (
         <div key={i} className="flex-1 rounded-sm animate-pulse"
-          style={{ height: `${20 + ((i * 37) % 60)}%`, background: 'rgba(15,23,42,0.04)' }} />
+          style={{ height: `${20 + ((i * 37) % 60)}%`, background: 'rgba(var(--tint), 0.04)' }} />
       ))}
     </div>
   )
@@ -172,11 +166,11 @@ function LeadsChart({ data, loading }: { data: { label: string; total: number }[
   return (
     <div className="flex items-end gap-0.5 h-20">
       {data.map((d, i) => (
-        <div key={i} className="flex-1 flex flex-col justify-end" title={`${d.label}: ${d.total}`}>
+        <div key={i} className="flex-1 h-full flex flex-col justify-end" title={`${d.label}: ${d.total}`}>
           <div className="w-full rounded-sm transition-all"
             style={{
               height: d.total > 0 ? `${Math.max((d.total / max) * 100, 6)}%` : '2px',
-              background: d.total > 0 ? 'rgba(232,82,26,0.45)' : 'rgba(15,23,42,0.04)',
+              background: d.total > 0 ? 'color-mix(in srgb, var(--laranja-acao) 45%, transparent)' : 'rgba(var(--tint), 0.04)',
             }} />
         </div>
       ))}
@@ -190,7 +184,7 @@ function PipelineFunnel({ dist, total, loading }: {
   if (loading) return (
     <div className="flex flex-col gap-2.5">
       {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="h-7 rounded-lg animate-pulse" style={{ background: 'rgba(15,23,42,0.04)' }} />
+        <div key={i} className="h-7 rounded-lg animate-pulse" style={{ background: 'rgba(var(--tint), 0.04)' }} />
       ))}
     </div>
   )
@@ -199,11 +193,11 @@ function PipelineFunnel({ dist, total, loading }: {
     <div className="flex flex-col gap-2.5">
       {dist.map(s => (
         <div key={s.value} className="flex items-center gap-3">
-          <span className="text-[10px] font-semibold w-16 text-right shrink-0" style={{ color: s.color }}>
+          <span className="text-[13px] font-semibold w-16 text-right shrink-0" style={{ color: s.color }}>
             {s.label}
           </span>
           <div className="flex-1 h-6 overflow-hidden relative"
-            style={{ background: 'rgba(15,23,42,0.04)', borderRadius: 3 }}>
+            style={{ background: 'rgba(var(--tint), 0.04)', borderRadius: 3 }}>
             <div className="h-full transition-all duration-700"
               style={{
                 width: s.count > 0 ? `${Math.max((s.count / maxCount) * 100, 5)}%` : '0%',
@@ -212,13 +206,13 @@ function PipelineFunnel({ dist, total, loading }: {
                 borderRadius: 3,
               }} />
             {s.count > 0 && (
-              <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold font-mono tabular-nums"
+              <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[13px] font-semibold font-mono tabular-nums"
                 style={{ color: s.color }}>
                 {s.count}
               </span>
             )}
           </div>
-          <span className="text-[10px] font-mono tabular-nums text-[#8A8FA0] w-8 text-right shrink-0">
+          <span className="text-[13px] font-mono tabular-nums text-[var(--texto-sub)] w-8 text-right shrink-0">
             {total > 0 ? `${Math.round(s.count / total * 100)}%` : '—'}
           </span>
         </div>
@@ -233,24 +227,24 @@ function UTMList({ sources, total, loading }: {
   if (loading) return (
     <div className="flex flex-col gap-3">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="h-8 rounded animate-pulse" style={{ background: 'rgba(15,23,42,0.04)' }} />
+        <div key={i} className="h-8 rounded animate-pulse" style={{ background: 'rgba(var(--tint), 0.04)' }} />
       ))}
     </div>
   )
   if (sources.length === 0) return (
-    <p className="text-[12px] text-[#8A8FA0] py-4 text-center">Sem dados UTM ainda</p>
+    <p className="text-[13px] text-[var(--texto-sub)] py-4 text-center">Sem dados UTM ainda</p>
   )
   return (
     <div className="flex flex-col gap-3">
       {sources.map(({ source, count }) => (
         <div key={source}>
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[11px] font-medium text-ink truncate">{source}</span>
-            <span className="text-[11px] text-[#6B7280] ml-3 shrink-0 tabular-nums">{count}</span>
+            <span className="text-[13px] font-medium text-ink truncate">{source}</span>
+            <span className="text-[13px] text-[var(--texto-mute)] ml-3 shrink-0 tabular-nums">{count}</span>
           </div>
-          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(15,23,42,0.06)' }}>
+          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(var(--tint), 0.06)' }}>
             <div className="h-full rounded-full"
-              style={{ width: `${Math.round(count / total * 100)}%`, background: '#E8521A' }} />
+              style={{ width: `${Math.round(count / total * 100)}%`, background: 'var(--laranja-acao)' }} />
           </div>
         </div>
       ))}
@@ -259,20 +253,16 @@ function UTMList({ sources, total, loading }: {
 }
 
 const STATUS_STYLE: Record<string, { bg: string; color: string; label: string }> = {
-  published: { bg: 'rgba(52,211,153,0.08)',  color: '#34D399', label: 'Publicado' },
-  draft:     { bg: 'rgba(15,23,42,0.05)', color: '#71717A', label: 'Rascunho'  },
-  archived:  { bg: 'rgba(239,68,68,0.08)',   color: '#F87171', label: 'Arquivado' },
+  published: { bg: 'color-mix(in srgb, var(--ok) 8%, transparent)',  color: 'var(--ok)', label: 'Publicado' },
+  draft:     { bg: 'rgba(var(--tint), 0.05)', color: 'var(--texto-mute)', label: 'Rascunho'  },
+  archived:  { bg: 'color-mix(in srgb, var(--erro) 8%, transparent)',   color: 'var(--erro)', label: 'Arquivado' },
 }
 
 // ── Page ──────────────────────────────────────────────────────
 
 export default function AdminHome() {
-  const [user, setUser] = useState<User | null>(null)
   const qc = useQueryClient()
 
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user: u } }) => setUser(u))
-  }, [])
 
   const { data, isLoading, isFetching } = useDash()
 
@@ -312,7 +302,7 @@ export default function AdminHome() {
       text:  l.name ?? l.email ?? 'Lead anônimo',
       sub:   l.products?.name ?? 'Produto removido',
       time:  timeAgo(l.created_at),
-      color: l.qualified ? '#34D399' : '#E8521A',
+      color: l.qualified ? 'var(--ok)' : 'var(--laranja-texto)',
       ts:    new Date(l.created_at).getTime(),
     }))
     const histItems = history.map(h => {
@@ -322,7 +312,7 @@ export default function AdminHome() {
         text:  h.contact_key.length > 32 ? h.contact_key.slice(0, 32) + '…' : h.contact_key,
         sub:   `Estágio: ${from ? from.label + ' → ' : ''}${to?.label ?? h.stage}`,
         time:  timeAgo(h.changed_at),
-        color: to?.color ?? '#71717A',
+        color: to?.color ?? 'var(--texto-mute)',
         ts:    new Date(h.changed_at).getTime(),
       }
     })
@@ -339,77 +329,63 @@ export default function AdminHome() {
     <div className="flex flex-col min-h-full" style={{ background: BG_PAGE }}>
       <div className="flex flex-col gap-6">
 
-        {/* ── Header — gradient hero, the one bold element on the page ── */}
-        <div
-          className="flex items-center justify-between gap-4 px-6 py-5 overflow-hidden relative"
-          style={{ background: ACCENT_GRADIENT, borderRadius: 20 }}
-        >
-          <div
-            className="absolute -right-10 -top-16 w-56 h-56 rounded-full"
-            style={{ background: 'rgba(var(--tint), 0.08)' }}
-          />
-          <div
-            className="absolute right-16 -bottom-20 w-40 h-40 rounded-full"
-            style={{ background: 'rgba(var(--tint), 0.06)' }}
-          />
-          <div className="relative z-10">
-            <h1 className="text-xl font-bold tracking-tight text-white">{greeting(user)}</h1>
-            <p className="text-[13px] text-ink mt-0.5 capitalize">{today}</p>
-          </div>
-          <button onClick={refresh}
-            className="relative z-10 flex items-center gap-2 px-4 py-2 text-[12px] font-semibold text-white transition-all shrink-0"
-            style={{ background: 'rgba(var(--tint), 0.16)', borderRadius: 999 }}>
-            <RefreshCw className={cn('w-3.5 h-3.5', isFetching && 'animate-spin')} />
-            Atualizar
-          </button>
-        </div>
+        <Cabecalho
+          titulo="Hoje"
+          descricao={<span className="capitalize">{today}</span>}
+          acoes={
+            <Botao onClick={refresh}>
+              <RefreshCw className={cn('w-4 h-4', isFetching && 'animate-spin')} aria-hidden="true" />
+              Atualizar
+            </Botao>
+          }
+        />
 
         {/* ── Hoje — fila de ação ── */}
         {!isLoading && (todayLeads > 0 || leads.filter(l => !l.qualified && isWithinDays(l.created_at, 1)).length > 0) && (
           <div
             className="p-4 flex flex-col gap-3"
-            style={{ background: 'rgba(96,165,250,0.06)', border: '1px solid rgba(96,165,250,0.16)', borderRadius: 16 }}
+            style={{ background: 'color-mix(in srgb, var(--info) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--info) 16%, transparent)', borderRadius: 16 }}
           >
             <div className="flex items-center gap-2">
-              <Zap className="w-3.5 h-3.5" style={{ color: '#60A5FA' }} />
-              <span className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: '#60A5FA' }}>
+              <Zap className="w-3.5 h-3.5" style={{ color: 'var(--info)' }} />
+              <span className="text-[13px] font-semibold" style={{ color: 'var(--info)' }}>
                 Hoje
               </span>
             </div>
             <div className="flex flex-wrap gap-3">
               {todayLeads > 0 && (
-                <Link to="/admin/pessoas" className="group flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all hover:bg-[#F1F2F7]"
-                  style={{ border: '1px solid rgba(96,165,250,0.12)' }}>
-                  <Users className="w-3.5 h-3.5" style={{ color: '#60A5FA' }} />
-                  <span className="text-[12.5px] font-medium text-[#1D1F29]">
-                    <strong className="tabular-nums" style={{ color: '#60A5FA' }}>{todayLeads}</strong> lead{todayLeads !== 1 ? 's' : ''} hoje
+                <Link to="/admin/pessoas" className="group flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all hover:bg-[var(--superficie-2)]"
+                  style={{ border: '1px solid color-mix(in srgb, var(--info) 12%, transparent)' }}>
+                  <Users className="w-3.5 h-3.5" style={{ color: 'var(--info)' }} />
+                  <span className="text-[13px] font-medium text-[var(--texto)]">
+                    <strong className="tabular-nums" style={{ color: 'var(--info)' }}>{todayLeads}</strong> lead{todayLeads !== 1 ? 's' : ''} hoje
                   </span>
-                  <ChevronRight className="w-3 h-3 text-[#9CA1B0] group-hover:text-ink-sub transition-colors" />
+                  <ChevronRight className="w-3 h-3 text-[var(--texto-sub)] group-hover:text-ink-sub transition-colors" />
                 </Link>
               )}
               {(() => {
                 const pending = leads.filter(l => l.payment_status === 'pending').length
                 return pending > 0 ? (
-                  <Link to="/admin/financeiro" className="group flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all hover:bg-[#F1F2F7]"
-                    style={{ border: '1px solid rgba(251,191,36,0.15)' }}>
-                    <Clock className="w-3.5 h-3.5" style={{ color: '#FCD34D' }} />
-                    <span className="text-[12.5px] font-medium text-[#1D1F29]">
-                      <strong className="tabular-nums" style={{ color: '#FCD34D' }}>{pending}</strong> pagamento{pending !== 1 ? 's' : ''} pendente{pending !== 1 ? 's' : ''}
+                  <Link to="/admin/financeiro" className="group flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all hover:bg-[var(--superficie-2)]"
+                    style={{ border: '1px solid color-mix(in srgb, var(--atencao) 15%, transparent)' }}>
+                    <Clock className="w-3.5 h-3.5" style={{ color: 'var(--atencao)' }} />
+                    <span className="text-[13px] font-medium text-[var(--texto)]">
+                      <strong className="tabular-nums" style={{ color: 'var(--atencao)' }}>{pending}</strong> pagamento{pending !== 1 ? 's' : ''} pendente{pending !== 1 ? 's' : ''}
                     </span>
-                    <ChevronRight className="w-3 h-3 text-[#9CA1B0] group-hover:text-ink-sub transition-colors" />
+                    <ChevronRight className="w-3 h-3 text-[var(--texto-sub)] group-hover:text-ink-sub transition-colors" />
                   </Link>
                 ) : null
               })()}
               {(() => {
                 const stale = leads.filter(l => !l.qualified && !isWithinDays(l.created_at, 3)).length
                 return stale > 0 ? (
-                  <Link to="/admin/pessoas?journey=lead" className="group flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all hover:bg-[#F1F2F7]"
-                    style={{ border: '1px solid rgba(239,68,68,0.15)' }}>
-                    <Activity className="w-3.5 h-3.5" style={{ color: '#F87171' }} />
-                    <span className="text-[12.5px] font-medium text-[#1D1F29]">
-                      <strong className="tabular-nums" style={{ color: '#F87171' }}>{stale}</strong> lead{stale !== 1 ? 's' : ''} sem contato há +3 dias
+                  <Link to="/admin/pessoas?journey=lead" className="group flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all hover:bg-[var(--superficie-2)]"
+                    style={{ border: '1px solid color-mix(in srgb, var(--erro) 15%, transparent)' }}>
+                    <Activity className="w-3.5 h-3.5" style={{ color: 'var(--erro)' }} />
+                    <span className="text-[13px] font-medium text-[var(--texto)]">
+                      <strong className="tabular-nums" style={{ color: 'var(--erro)' }}>{stale}</strong> lead{stale !== 1 ? 's' : ''} sem contato há +3 dias
                     </span>
-                    <ChevronRight className="w-3 h-3 text-[#9CA1B0] group-hover:text-ink-sub transition-colors" />
+                    <ChevronRight className="w-3 h-3 text-[var(--texto-sub)] group-hover:text-ink-sub transition-colors" />
                   </Link>
                 ) : null
               })()}
@@ -423,7 +399,7 @@ export default function AdminHome() {
             label="Leads Hoje"
             value={todayLeads}
             sub={`${weekLeads} nos últimos 7 dias`}
-            accent="#60A5FA"
+            accent="var(--info)"
             icon={Users}
             loading={isLoading}
           />
@@ -431,7 +407,7 @@ export default function AdminHome() {
             label="Taxa de Qualificação"
             value={`${qualRate}%`}
             sub={`${qualLeads} de ${leads.length} qualificados`}
-            accent="#A78BFA"
+            accent="var(--cat-roxo)"
             icon={TrendingUp}
             loading={isLoading}
           />
@@ -439,7 +415,7 @@ export default function AdminHome() {
             label="Alunos Ativos"
             value={activeStudents}
             sub={`${lockedStudents} trancados · ${cancelledStudents} cancelados`}
-            accent="#34D399"
+            accent="var(--ok)"
             icon={GraduationCap}
             loading={isLoading}
           />
@@ -447,7 +423,7 @@ export default function AdminHome() {
             label="Receita Mensal"
             value={isLoading ? '—' : fmtBRL(monthlyRevenue)}
             sub={`${activeStudents} alunos pagantes (estimado)`}
-            accent="#FB923C"
+            accent="var(--atencao)"
             icon={DollarSign}
             loading={isLoading}
           />
@@ -460,10 +436,10 @@ export default function AdminHome() {
             <div className="flex items-center justify-between mb-5">
               <div>
                 <p className="text-[13px] font-bold tracking-tight text-ink">Leads — últimos 30 dias</p>
-                <p className="text-[11px] text-[#8A8FA0] mt-0.5">{leads.length} lead{leads.length !== 1 ? 's' : ''} no total</p>
+                <p className="text-[13px] text-[var(--texto-sub)] mt-0.5">{leads.length} lead{leads.length !== 1 ? 's' : ''} no total</p>
               </div>
               <Link to="/admin/leads"
-                className="flex items-center gap-1 text-[11px] text-[#7C8294] hover:text-ink-mute transition-colors">
+                className="flex items-center gap-1 text-[13px] text-[var(--texto-mute)] hover:text-ink-mute transition-colors">
                 Ver todos <ChevronRight className="w-3 h-3" />
               </Link>
             </div>
@@ -474,10 +450,10 @@ export default function AdminHome() {
             <div className="flex items-center justify-between mb-5">
               <div>
                 <p className="text-[13px] font-bold tracking-tight text-ink">Pipeline de Contatos</p>
-                <p className="text-[11px] text-[#8A8FA0] mt-0.5">{totalContacts} contato{totalContacts !== 1 ? 's' : ''} únicos</p>
+                <p className="text-[13px] text-[var(--texto-sub)] mt-0.5">{totalContacts} contato{totalContacts !== 1 ? 's' : ''} únicos</p>
               </div>
               <Link to="/admin/contatos"
-                className="flex items-center gap-1 text-[11px] text-[#7C8294] hover:text-ink-mute transition-colors">
+                className="flex items-center gap-1 text-[13px] text-[var(--texto-mute)] hover:text-ink-mute transition-colors">
                 Ver CRM <ChevronRight className="w-3 h-3" />
               </Link>
             </div>
@@ -493,7 +469,7 @@ export default function AdminHome() {
             <div className="flex items-center justify-between mb-3">
               <p className="text-[13px] font-semibold text-ink">Atividade Recente</p>
               <Link to="/admin/leads"
-                className="flex items-center gap-1 text-[11px] text-[#7C8294] hover:text-ink-mute transition-colors">
+                className="flex items-center gap-1 text-[13px] text-[var(--texto-mute)] hover:text-ink-mute transition-colors">
                 Leads <ChevronRight className="w-3 h-3" />
               </Link>
             </div>
@@ -501,32 +477,32 @@ export default function AdminHome() {
               <div>
                 {Array.from({ length: 8 }).map((_, i) => (
                   <div key={i} className="flex items-center gap-3 py-2.5"
-                    style={{ borderBottom: '1px solid rgba(15,23,42,0.04)' }}>
-                    <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: 'rgba(15,23,42,0.1)' }} />
+                    style={{ borderBottom: '1px solid rgba(var(--tint), 0.04)' }}>
+                    <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: 'rgba(var(--tint), 0.1)' }} />
                     <div className="flex-1 flex flex-col gap-1.5">
-                      <div className="h-3 w-40 rounded animate-pulse" style={{ background: 'rgba(15,23,42,0.06)' }} />
-                      <div className="h-2 w-24 rounded animate-pulse" style={{ background: 'rgba(15,23,42,0.04)' }} />
+                      <div className="h-3 w-40 rounded animate-pulse" style={{ background: 'rgba(var(--tint), 0.06)' }} />
+                      <div className="h-2 w-24 rounded animate-pulse" style={{ background: 'rgba(var(--tint), 0.04)' }} />
                     </div>
-                    <div className="w-10 h-2 rounded animate-pulse" style={{ background: 'rgba(15,23,42,0.04)' }} />
+                    <div className="w-10 h-2 rounded animate-pulse" style={{ background: 'rgba(var(--tint), 0.04)' }} />
                   </div>
                 ))}
               </div>
             ) : activityItems.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 gap-3">
-                <Activity className="w-8 h-8 text-[#D7D9E0]" />
-                <p className="text-[12px] text-[#8A8FA0]">Nenhuma atividade ainda</p>
+                <Activity className="w-8 h-8 text-[var(--texto)]" />
+                <p className="text-[13px] text-[var(--texto-sub)]">Nenhuma atividade ainda</p>
               </div>
             ) : (
               <div>
                 {activityItems.map((item, i) => (
                   <div key={i} className="flex items-start gap-3 py-2.5"
-                    style={{ borderBottom: i < activityItems.length - 1 ? '1px solid rgba(15,23,42,0.04)' : 'none' }}>
+                    style={{ borderBottom: i < activityItems.length - 1 ? '1px solid rgba(var(--tint), 0.04)' : 'none' }}>
                     <div className="w-1.5 h-1.5 rounded-full shrink-0 mt-1.5" style={{ background: item.color }} />
                     <div className="flex-1 min-w-0">
-                      <p className="text-[12px] font-medium text-ink truncate">{item.text}</p>
-                      <p className="text-[10px] text-[#7C8294] mt-0.5 truncate">{item.sub}</p>
+                      <p className="text-[13px] font-medium text-ink truncate">{item.text}</p>
+                      <p className="text-[13px] text-[var(--texto-mute)] mt-0.5 truncate">{item.sub}</p>
                     </div>
-                    <span className="text-[10px] text-[#9CA1B0] shrink-0 mt-0.5">{item.time}</span>
+                    <span className="text-[13px] text-[var(--texto-sub)] shrink-0 mt-0.5">{item.time}</span>
                   </div>
                 ))}
               </div>
@@ -547,36 +523,36 @@ export default function AdminHome() {
               <div className="flex items-center justify-between mb-4">
                 <p className="text-[13px] font-semibold text-ink">Alunos</p>
                 <Link to="/admin/alunos"
-                  className="flex items-center gap-1 text-[11px] text-[#7C8294] hover:text-ink-mute transition-colors">
+                  className="flex items-center gap-1 text-[13px] text-[var(--texto-mute)] hover:text-ink-mute transition-colors">
                   Gerenciar <ChevronRight className="w-3 h-3" />
                 </Link>
               </div>
               {isLoading ? (
                 <div className="flex flex-col gap-2">
                   {Array.from({ length: 3 }).map((_, i) => (
-                    <div key={i} className="h-9 rounded-lg animate-pulse" style={{ background: 'rgba(15,23,42,0.04)' }} />
+                    <div key={i} className="h-9 rounded-lg animate-pulse" style={{ background: 'rgba(var(--tint), 0.04)' }} />
                   ))}
                 </div>
               ) : (
                 <>
                   <div className="flex flex-col gap-2">
                     {[
-                      { label: 'Ativos',     value: activeStudents,    color: '#34D399', bg: 'rgba(52,211,153,0.08)',  bd: 'rgba(52,211,153,0.15)'  },
-                      { label: 'Trancados',  value: lockedStudents,    color: '#FCD34D', bg: 'rgba(251,191,36,0.08)', bd: 'rgba(251,191,36,0.15)'  },
-                      { label: 'Cancelados', value: cancelledStudents, color: '#F87171', bg: 'rgba(239,68,68,0.06)',  bd: 'rgba(239,68,68,0.12)'   },
+                      { label: 'Ativos',     value: activeStudents,    color: 'var(--ok)', bg: 'color-mix(in srgb, var(--ok) 8%, transparent)',  bd: 'color-mix(in srgb, var(--ok) 15%, transparent)'  },
+                      { label: 'Trancados',  value: lockedStudents,    color: 'var(--atencao)', bg: 'color-mix(in srgb, var(--atencao) 8%, transparent)', bd: 'color-mix(in srgb, var(--atencao) 15%, transparent)'  },
+                      { label: 'Cancelados', value: cancelledStudents, color: 'var(--erro)', bg: 'color-mix(in srgb, var(--erro) 6%, transparent)',  bd: 'color-mix(in srgb, var(--erro) 12%, transparent)'   },
                     ].map(item => (
                       <div key={item.label} className="flex items-center justify-between px-3 py-2 rounded-lg"
                         style={{ background: item.bg, border: `1px solid ${item.bd}` }}>
-                        <span className="text-[12px] font-medium" style={{ color: item.color }}>{item.label}</span>
+                        <span className="text-[13px] font-medium" style={{ color: item.color }}>{item.label}</span>
                         <span className="text-[15px] font-bold tabular-nums" style={{ color: item.color }}>{item.value}</span>
                       </div>
                     ))}
                   </div>
                   {monthlyRevenue > 0 && (
                     <div className="mt-3 pt-3 flex items-center justify-between"
-                      style={{ borderTop: '1px solid rgba(15,23,42,0.06)' }}>
-                      <span className="text-[11px] text-[#7C8294]">Receita estimada</span>
-                      <span className="text-[13px] font-semibold" style={{ color: '#FB923C' }}>
+                      style={{ borderTop: '1px solid rgba(var(--tint), 0.06)' }}>
+                      <span className="text-[13px] text-[var(--texto-mute)]">Receita estimada</span>
+                      <span className="text-[13px] font-semibold" style={{ color: 'var(--atencao)' }}>
                         {fmtBRL(monthlyRevenue)}/mês
                       </span>
                     </div>
@@ -587,22 +563,22 @@ export default function AdminHome() {
 
             {/* Quick links */}
             <div className="rounded-2xl p-4" style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-              <p className="text-[10px] font-semibold text-[#8A8FA0] uppercase tracking-widest mb-3">Acesso rápido</p>
+              <p className="text-[13px] font-semibold text-[var(--texto-sub)] mb-3">Acesso rápido</p>
               <div className="flex flex-col gap-1">
                 {[
-                  { to: '/admin/leads',    label: 'Leads CRM',  sub: `${leads.length} leads`,        color: '#60A5FA' },
-                  { to: '/admin/contatos', label: 'Contatos',   sub: `${totalContacts} únicos`,       color: '#A78BFA' },
-                  { to: '/admin/alunos',   label: 'Alunos',     sub: `${activeStudents} ativos`,      color: '#34D399' },
-                  { to: '/admin/products', label: 'Produtos',   sub: `${activeProducts} publicados`,  color: '#FB923C' },
+                  { to: '/admin/leads',    label: 'Leads CRM',  sub: `${leads.length} leads`,        color: 'var(--info)' },
+                  { to: '/admin/contatos', label: 'Contatos',   sub: `${totalContacts} únicos`,       color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))' },
+                  { to: '/admin/alunos',   label: 'Alunos',     sub: `${activeStudents} ativos`,      color: 'var(--ok)' },
+                  { to: '/admin/products', label: 'Produtos',   sub: `${activeProducts} publicados`,  color: 'var(--atencao)' },
                 ].map(item => (
                   <Link key={item.to} to={item.to}
-                    className="group flex items-center gap-3 px-3 py-2 rounded-xl transition-all hover:bg-[#F1F2F7]">
+                    className="group flex items-center gap-3 px-3 py-2 rounded-xl transition-all hover:bg-[var(--superficie-2)]">
                     <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: item.color }} />
                     <div className="flex-1 min-w-0">
-                      <p className="text-[12px] font-medium text-ink truncate">{item.label}</p>
-                      <p className="text-[10px] text-[#8A8FA0]">{isLoading ? '…' : item.sub}</p>
+                      <p className="text-[13px] font-medium text-ink truncate">{item.label}</p>
+                      <p className="text-[13px] text-[var(--texto-sub)]">{isLoading ? '…' : item.sub}</p>
                     </div>
-                    <ArrowUpRight className="w-3 h-3 text-[#B7BBC6] group-hover:text-[#6B7280] transition-colors shrink-0" />
+                    <ArrowUpRight className="w-3 h-3 text-[var(--texto-sub)] group-hover:text-[var(--texto-mute)] transition-colors shrink-0" />
                   </Link>
                 ))}
               </div>
@@ -613,7 +589,7 @@ export default function AdminHome() {
               <div className="flex items-center justify-between mb-2">
                 <p className="text-[13px] font-semibold text-ink">Produtos</p>
                 <Link to="/admin/products"
-                  className="flex items-center gap-1 text-[11px] text-[#7C8294] hover:text-ink-mute transition-colors">
+                  className="flex items-center gap-1 text-[13px] text-[var(--texto-mute)] hover:text-ink-mute transition-colors">
                   Ver todos <ChevronRight className="w-3 h-3" />
                 </Link>
               </div>
@@ -621,13 +597,13 @@ export default function AdminHome() {
                 <div className="flex flex-col gap-2 pt-1">
                   {Array.from({ length: 3 }).map((_, i) => (
                     <div key={i} className="flex items-center gap-3 py-2">
-                      <div className="w-7 h-7 rounded-lg animate-pulse" style={{ background: 'rgba(15,23,42,0.05)' }} />
-                      <div className="flex-1 h-3 rounded animate-pulse" style={{ background: 'rgba(15,23,42,0.05)' }} />
+                      <div className="w-7 h-7 rounded-lg animate-pulse" style={{ background: 'rgba(var(--tint), 0.05)' }} />
+                      <div className="flex-1 h-3 rounded animate-pulse" style={{ background: 'rgba(var(--tint), 0.05)' }} />
                     </div>
                   ))}
                 </div>
               ) : recentProds.length === 0 ? (
-                <p className="text-[12px] text-[#8A8FA0] py-4 text-center">Nenhum produto ainda</p>
+                <p className="text-[13px] text-[var(--texto-sub)] py-4 text-center">Nenhum produto ainda</p>
               ) : (
                 <div>
                   {recentProds.map((p, idx) => {
@@ -635,17 +611,17 @@ export default function AdminHome() {
                     return (
                       <Link key={p.id} to={`/admin/products/${p.id}`}
                         className="group flex items-center gap-3 py-2.5 transition-colors"
-                        style={{ borderBottom: idx < recentProds.length - 1 ? '1px solid rgba(15,23,42,0.04)' : 'none' }}>
-                        <div className="w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0 text-white"
-                          style={{ background: 'linear-gradient(135deg, rgba(232,82,26,0.5), rgba(194,63,18,0.5))' }}>
+                        style={{ borderBottom: idx < recentProds.length - 1 ? '1px solid rgba(var(--tint), 0.04)' : 'none' }}>
+                        <div className="w-7 h-7 rounded-lg flex items-center justify-center text-[13px] font-bold shrink-0 text-on-laranja"
+                          style={{ background: 'var(--laranja-acao)' }}>
                           {p.name[0].toUpperCase()}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-[12px] font-medium text-ink truncate group-hover:text-[#E8521A] transition-colors">
+                          <p className="text-[13px] font-medium text-ink truncate group-hover:text-[var(--laranja-texto)] transition-colors">
                             {p.name}
                           </p>
                         </div>
-                        <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded shrink-0"
+                        <span className="text-[13px] font-semibold px-1.5 py-0.5 rounded shrink-0"
                           style={{ background: s.bg, color: s.color }}>
                           {s.label}
                         </span>
@@ -660,28 +636,28 @@ export default function AdminHome() {
 
         {/* ── Summary chip ── */}
         <div className="rounded-2xl p-4 flex items-center gap-6 flex-wrap"
-          style={{ background: 'rgba(232,82,26,0.05)', border: '1px solid rgba(232,82,26,0.12)' }}>
+          style={{ background: 'color-mix(in srgb, var(--laranja-acao) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 12%, transparent)' }}>
           {[
-            { value: todayLeads,    label: 'leads hoje',     color: '#E8521A'  },
-            { value: `${qualRate}%`, label: 'qualificação',  color: '#A78BFA'  },
-            { value: activeStudents, label: 'alunos ativos', color: '#34D399'  },
-            ...(monthlyRevenue > 0 ? [{ value: fmtBRL(monthlyRevenue), label: 'receita/mês', color: '#FB923C' }] : []),
+            { value: todayLeads,    label: 'leads hoje',     color: 'var(--laranja-texto)'  },
+            { value: `${qualRate}%`, label: 'qualificação',  color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))'  },
+            { value: activeStudents, label: 'alunos ativos', color: 'var(--ok)'  },
+            ...(monthlyRevenue > 0 ? [{ value: fmtBRL(monthlyRevenue), label: 'receita/mês', color: 'var(--atencao)' }] : []),
           ].map((item, i, arr) => (
             <div key={i} className="flex items-center gap-6">
               <div>
                 <p className="text-[22px] font-bold tabular-nums" style={{ color: item.color }}>
                   {isLoading ? '—' : item.value}
                 </p>
-                <p className="text-[11px] text-[#737A8C] mt-0.5">{item.label}</p>
+                <p className="text-[13px] text-[var(--texto-mute)] mt-0.5">{item.label}</p>
               </div>
               {i < arr.length - 1 && (
-                <div className="w-px h-8" style={{ background: 'rgba(232,82,26,0.2)' }} />
+                <div className="w-px h-8" style={{ background: 'color-mix(in srgb, var(--laranja-acao) 20%, transparent)' }} />
               )}
             </div>
           ))}
         </div>
 
-        <p className="text-[11px] text-[#B7BBC6] text-center pb-2">
+        <p className="text-[13px] text-[var(--texto-sub)] text-center pb-2">
           Bridge HUB · Dados em tempo real
         </p>
       </div>

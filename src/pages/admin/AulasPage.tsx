@@ -1,3 +1,4 @@
+import Cabecalho from '@/components/ui/Cabecalho'
 import { useState, useMemo } from 'react'
 import {
   Plus, X, Edit2, Trash2, RefreshCw, Loader2,
@@ -30,8 +31,8 @@ const SUBJECT_LABEL: Record<StudentSubject, string> = {
 const JLPT_LEVELS: JlptLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1']
 
 const CLASS_STATUS = {
-  ativa:     { label: 'Ativa',     color: '#34D399', bg: 'rgba(52,211,153,0.08)', border: 'rgba(52,211,153,0.18)' },
-  encerrada: { label: 'Encerrada', color: '#6B7280', bg: 'rgba(107,114,128,0.08)', border: 'rgba(107,114,128,0.2)' },
+  ativa:     { label: 'Ativa',     color: 'var(--ok)', bg: 'color-mix(in srgb, var(--ok) 8%, transparent)', border: 'color-mix(in srgb, var(--ok) 18%, transparent)' },
+  encerrada: { label: 'Encerrada', color: 'var(--texto-mute)', bg: 'color-mix(in srgb, var(--texto-mute) 8%, transparent)', border: 'color-mix(in srgb, var(--texto-mute) 20%, transparent)' },
 }
 
 // ── Class drawer ──────────────────────────────────────────────
@@ -138,7 +139,7 @@ function ClassDrawer({ row, onClose }: { row: ClassRow | null; onClose: () => vo
       onClose={onClose}
       footer={
         <>
-          {error && <p className="text-[11.5px] mr-auto" style={{ color: '#F87171' }}>{error}</p>}
+          {error && <p className="text-[13px] mr-auto" style={{ color: 'var(--erro)' }}>{error}</p>}
           <GhostBtn onClick={onClose}>Cancelar</GhostBtn>
           <PrimaryBtn onClick={save} loading={saving}>
             {isEdit ? 'Salvar' : 'Criar aula'}
@@ -216,20 +217,20 @@ function ClassDrawer({ row, onClose }: { row: ClassRow | null; onClose: () => vo
             {teachers.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
           {teachers.length === 0 && (
-            <p className="text-[11px] text-ink-mute">
+            <p className="text-[13px] text-ink-mute">
               Nenhum professor ativo cadastrado — crie na aba Professores.
             </p>
           )}
         </Field>
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
-            <label className="text-[11px] font-medium text-ink-mute">
+            <label className="text-[13px] font-medium text-ink-mute">
               Encontros na semana
             </label>
             <button
               onClick={() => setSessions(list => [...list, { weekday: 1, time_start: '', time_end: '' }])}
-              className="px-2 py-0.5 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition-all"
-              style={{ background: 'rgba(232,82,26,0.12)', color: ACCENT, border: '1px solid rgba(232,82,26,0.22)' }}>
+              className="px-2 py-0.5 rounded-lg text-[13px] font-semibold flex items-center gap-1 transition-all"
+              style={{ background: 'color-mix(in srgb, var(--laranja-acao) 12%, transparent)', color: ACCENT, border: '1px solid color-mix(in srgb, var(--laranja-acao) 22%, transparent)' }}>
               <Plus className="w-3 h-3" /> Adicionar
             </button>
           </div>
@@ -256,13 +257,13 @@ function ClassDrawer({ row, onClose }: { row: ClassRow | null; onClose: () => vo
                 onClick={() => setSessions(list => list.filter((_, idx) => idx !== i))}
                 disabled={sessions.length === 1}
                 title={sessions.length === 1 ? 'A aula precisa de pelo menos um encontro' : 'Remover encontro'}
-                className="p-2 rounded-lg text-ink-mute hover:text-[#F87171] hover:bg-red-500/8 transition-all disabled:opacity-20 disabled:hover:bg-transparent shrink-0">
+                className="p-2 rounded-lg text-ink-mute hover:text-[var(--erro)] hover:bg-[color-mix(in_srgb,var(--erro)_8%,transparent)] transition-all disabled:opacity-20 disabled:hover:bg-transparent shrink-0">
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>
           ))}
 
-          <p className="text-[11px] text-ink-faint leading-relaxed">
+          <p className="text-[13px] text-ink-faint leading-relaxed">
             Aula que acontece duas vezes na semana leva dois encontros. O horário aparece
             agrupado quando coincide — "Seg, Qua · 19:00–20:30".
           </p>
@@ -319,11 +320,11 @@ function ClassDrawer({ row, onClose }: { row: ClassRow | null; onClose: () => vo
             const active = form.status === s
             return (
               <button key={s} onClick={() => set('status', s)}
-                className="flex-1 px-3 py-2 rounded-xl text-[12px] font-medium transition-all"
+                className="flex-1 px-3 py-2 rounded-xl text-[13px] font-medium transition-all"
                 style={{
                   background: active ? cfg.bg : 'transparent',
                   border: `1px solid ${active ? cfg.border : BORDER}`,
-                  color: active ? cfg.color : 'rgba(var(--tint), 0.35)',
+                  color: active ? cfg.color : 'var(--texto-mute)',
                 }}>
                 {cfg.label}
               </button>
@@ -347,17 +348,17 @@ function ClassDrawer({ row, onClose }: { row: ClassRow | null; onClose: () => vo
 function Occupancy({ enrolled, capacity }: { enrolled: number; capacity: number | null }) {
   if (capacity == null) {
     return (
-      <p className="text-[12px] text-ink-sub tabular-nums">
+      <p className="text-[13px] text-ink-sub tabular-nums">
         {enrolled} <span className="text-ink-faint">aluno{enrolled !== 1 ? 's' : ''}</span>
       </p>
     )
   }
   const pct  = Math.min(100, Math.round((enrolled / capacity) * 100))
   const full = enrolled >= capacity
-  const tone = full ? '#F87171' : pct >= 80 ? '#FCD34D' : '#34D399'
+  const tone = full ? 'var(--erro)' : pct >= 80 ? 'var(--atencao)' : 'var(--ok)'
   return (
     <div className="flex flex-col gap-1.5 min-w-[72px]">
-      <p className="text-[12px] font-medium tabular-nums" style={{ color: tone }}>
+      <p className="text-[13px] font-medium tabular-nums" style={{ color: tone }}>
         {enrolled}<span className="text-ink-faint"> / {capacity}</span>
       </p>
       <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(var(--tint), 0.07)' }}>
@@ -430,16 +431,12 @@ export default function AulasPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-[20px] font-semibold text-ink flex items-center gap-2">
-            <CalendarDays className="w-5 h-5" style={{ color: ACCENT }} />
-            Aulas
-          </h1>
-          <p className="text-[13px] text-ink-mute mt-1 max-w-[560px]">
-            Horário, professor e links de acesso vivem na aula. Mudar aqui vale para todos os alunos vinculados, sem editar ficha por ficha.
-          </p>
-        </div>
+      <Cabecalho
+        titulo="Aulas"
+        descricao={<>
+          Horário, professor e links de acesso vivem na aula. Mudar aqui vale para todos os alunos vinculados, sem editar ficha por ficha.
+        </>}
+        acoes={<>
         <div className="flex items-center gap-2">
           <Botao icone aria-label="Recarregar" onClick={() => classes.refetch()}>
             <RefreshCw className={cn('w-4 h-4', classes.isFetching && 'animate-spin')} />
@@ -449,7 +446,8 @@ export default function AulasPage() {
             Nova aula
           </Botao>
         </div>
-      </div>
+        </>}
+      />
 
       <div
         className="rounded-2xl px-4 py-3 flex items-center gap-3 flex-wrap"
@@ -477,7 +475,7 @@ export default function AulasPage() {
               return (
                 <button key={s} onClick={() => setStatusFilter(s)}
                   className={cn(
-                    'px-2.5 py-1 rounded-lg text-[11.5px] font-medium transition-all',
+                    'px-2.5 py-1 rounded-lg text-[13px] font-medium transition-all',
                     active ? 'text-ink' : 'text-ink-mute hover:text-ink-sub',
                   )}
                   style={{
@@ -601,21 +599,21 @@ function ClassCard({ row, enrolled, onEdit, onDelete }: {
           <p className="text-[13.5px] font-semibold text-ink truncate">{row.name}</p>
           <div className="flex items-center gap-1.5 mt-1 flex-wrap">
             {row.subject && (
-              <span className="text-[11px] text-ink-mute">{SUBJECT_LABEL[row.subject]}</span>
+              <span className="text-[13px] text-ink-mute">{SUBJECT_LABEL[row.subject]}</span>
             )}
             {row.jlpt_level && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold"
-                style={{ background: 'rgba(var(--tint), 0.06)', color: 'rgba(var(--tint), 0.5)' }}>
+              <span className="text-[13px] px-1.5 py-0.5 rounded font-semibold"
+                style={{ background: 'rgba(var(--tint), 0.06)', color: 'var(--texto-sub)' }}>
                 {row.jlpt_level}
               </span>
             )}
             {row.school_year && (
-              <span className="text-[10.5px] text-ink-faint">{row.school_year}</span>
+              <span className="text-[13px] text-ink-faint">{row.school_year}</span>
             )}
           </div>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+          <span className="text-[13px] font-semibold px-2 py-0.5 rounded-full"
             style={{ background: cfg.bg, border: `1px solid ${cfg.border}`, color: cfg.color }}>
             {cfg.label}
           </span>
@@ -629,7 +627,7 @@ function ClassCard({ row, enrolled, onEdit, onDelete }: {
               className="p-1.5 rounded-lg text-ink-mute hover:bg-tint/6 transition-all"
               style={{ color: undefined }}
               title="Excluir">
-              <Trash2 className="w-3.5 h-3.5 hover:text-[#F87171]" />
+              <Trash2 className="w-3.5 h-3.5 hover:text-[var(--erro)]" />
             </button>
           </div>
         </div>
@@ -638,16 +636,16 @@ function ClassCard({ row, enrolled, onEdit, onDelete }: {
       <div className="px-4 py-3.5 flex items-center gap-4 flex-wrap" style={{ background: BG_CARD2 }}>
         <div className="flex items-center gap-2 min-w-0">
           <Clock className="w-3.5 h-3.5 text-ink-faint shrink-0" />
-          <p className="text-[12px] text-ink-sub truncate tabular-nums">{formatSchedule(row.sessions)}</p>
+          <p className="text-[13px] text-ink-sub truncate tabular-nums">{formatSchedule(row.sessions)}</p>
         </div>
         <div className="flex items-center gap-2 min-w-0">
           <User className="w-3.5 h-3.5 text-ink-faint shrink-0" />
-          <p className="text-[12px] text-ink-sub truncate">{row.teacher?.name ?? 'Sem professor'}</p>
+          <p className="text-[13px] text-ink-sub truncate">{row.teacher?.name ?? 'Sem professor'}</p>
         </div>
         {(row.modality || row.unit) && (
           <div className="flex items-center gap-2 min-w-0">
             <MapPin className="w-3.5 h-3.5 text-ink-faint shrink-0" />
-            <p className="text-[12px] text-ink-sub truncate">
+            <p className="text-[13px] text-ink-sub truncate">
               {[row.modality === 'online' ? 'Online' : row.modality === 'presencial' ? 'Presencial' : null, row.unit]
                 .filter(Boolean).join(' · ')}
             </p>
@@ -655,7 +653,7 @@ function ClassCard({ row, enrolled, onEdit, onDelete }: {
         )}
         {row.meet_link && (
           <a href={row.meet_link} target="_blank" rel="noreferrer"
-            className="flex items-center gap-1.5 text-[11.5px] text-ink-mute hover:text-ink transition-colors">
+            className="flex items-center gap-1.5 text-[13px] text-ink-mute hover:text-ink transition-colors">
             <LinkIcon className="w-3 h-3" /> Meet
           </a>
         )}

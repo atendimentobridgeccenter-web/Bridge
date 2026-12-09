@@ -113,8 +113,8 @@ export default function ProductBuilder() {
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
-        <div className="w-8 h-8 rounded-full border-2 border-violet-500 border-t-transparent animate-spin" />
+      <div className="min-h-screen bg-[var(--superficie)] flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-2 border-laranja-acao border-t-transparent animate-spin" />
       </div>
     )
   }
@@ -122,27 +122,27 @@ export default function ProductBuilder() {
   const isPublished = product.status === 'published'
 
   return (
-    <div className="flex flex-col h-screen bg-zinc-950 text-white overflow-hidden">
+    <div className="flex flex-col h-screen bg-[var(--superficie)] text-texto overflow-hidden">
       {/* Header */}
-      <header className="h-14 shrink-0 flex items-center gap-3 px-4 border-b border-zinc-800 bg-zinc-900">
-        <Link to="/admin/products" className="p-2 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-ink">
+      <header className="h-14 shrink-0 flex items-center gap-3 px-4 border-b border-[var(--linha)] bg-[var(--superficie-2)]">
+        <Link to="/admin/products" className="p-2 rounded-lg hover:bg-[var(--superficie-2)] text-[var(--texto-mute)] hover:text-ink">
           <ArrowLeft className="w-4 h-4" />
         </Link>
 
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-white truncate">{product.name}</p>
-          <p className="text-xs text-zinc-500">/{product.slug}</p>
+          <p className="text-sm font-semibold text-texto truncate">{product.name}</p>
+          <p className="text-[13px] text-[var(--texto-mute)]">/{product.slug}</p>
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center gap-1 bg-zinc-800 rounded-xl p-1">
+        <div className="flex items-center gap-1 bg-[var(--superficie-2)] rounded-xl p-1">
           {TABS.map(t => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
               className={cn(
                 'px-4 py-1.5 rounded-lg text-sm font-medium transition-colors',
-                tab === t.id ? 'bg-zinc-700 text-white shadow' : 'text-zinc-400 hover:text-ink',
+                tab === t.id ? 'bg-[var(--superficie-2)] text-texto shadow' : 'text-[var(--texto-mute)] hover:text-ink',
               )}
             >
               {t.label}
@@ -152,15 +152,15 @@ export default function ProductBuilder() {
 
         <div className="flex items-center gap-2 shrink-0">
           {showSaved && (
-            <span className="flex items-center gap-1 text-xs text-green-400">
+            <span className="flex items-center gap-1 text-[13px] text-[var(--ok)]">
               <Check className="w-3.5 h-3.5" /> Salvo
             </span>
           )}
           <button
             onClick={saveNow}
             disabled={isSaving}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-zinc-400
-                       hover:text-ink hover:bg-zinc-800 disabled:opacity-40 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[var(--texto-mute)]
+                       hover:text-ink hover:bg-[var(--superficie-2)] disabled:opacity-40 transition-colors"
           >
             <Save className="w-4 h-4" />
             {isSaving ? 'Salvando...' : 'Salvar'}
@@ -172,8 +172,8 @@ export default function ProductBuilder() {
             className={cn(
               'flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors',
               isPublished
-                ? 'bg-green-600/20 text-green-400 hover:bg-green-600/30'
-                : 'bg-violet-600 hover:bg-violet-500 text-white',
+                ? 'bg-[color-mix(in_srgb,var(--ok)_20%,transparent)] text-[var(--ok)] hover:bg-[color-mix(in_srgb,var(--ok)_30%,transparent)]'
+                : 'bg-laranja-acao hover:bg-laranja-acao-hover text-on-laranja',
             )}
           >
             <Globe className="w-4 h-4" />
@@ -184,9 +184,9 @@ export default function ProductBuilder() {
 
       {/* Validation errors */}
       {errors.length > 0 && (
-        <div className="shrink-0 px-6 py-3 bg-red-900/30 border-b border-red-800/50 flex items-start gap-2">
-          <AlertCircle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
-          <div className="text-sm text-red-300 space-y-0.5">
+        <div className="shrink-0 px-6 py-3 bg-[color-mix(in_srgb,var(--erro)_30%,transparent)] border-b border-[color-mix(in_srgb,var(--erro)_50%,transparent)] flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 text-[var(--erro)] mt-0.5 shrink-0" />
+          <div className="text-sm text-[var(--erro)] space-y-0.5">
             {errors.map((e, i) => <p key={`err-${i}-${e.slice(0, 20)}`}>{e}</p>)}
           </div>
         </div>

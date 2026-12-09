@@ -1,3 +1,4 @@
+import { alfa } from '@/lib/alfa'
 import { useState } from 'react'
 import { useParams, useNavigate, Link as RouterLink } from 'react-router-dom'
 import {
@@ -23,10 +24,10 @@ import { BG_PAGE, BG_CARD2, BG_CARD, BG_INPUT, BORDER2, BORDER, ACCENT } from '@
 import { TZ } from '@/lib/timezone'
 
 const STATUS: Record<StudentStatus, { label: string; color: string }> = {
-  rascunho:  { label: 'Rascunho',  color: '#FDBA74' },
-  ativo:     { label: 'Ativo',     color: '#34D399' },
-  trancado:  { label: 'Trancado',  color: '#FCD34D' },
-  cancelado: { label: 'Cancelado', color: '#F87171' },
+  rascunho:  { label: 'Rascunho',  color: 'var(--atencao)' },
+  ativo:     { label: 'Ativo',     color: 'var(--ok)' },
+  trancado:  { label: 'Trancado',  color: 'var(--atencao)' },
+  cancelado: { label: 'Cancelado', color: 'var(--erro)' },
 }
 
 const SUBJECT_LABEL: Record<string, string> = {
@@ -42,7 +43,7 @@ const inputStyle = { background: BG_INPUT, border: `1px solid ${BORDER}` }
 const selectCls = inputCls + ' appearance-none cursor-pointer'
 
 function focusBorder(e: React.FocusEvent<HTMLElement>) {
-  e.target.style.borderColor = 'rgba(232,82,26,0.45)'
+  e.target.style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 45%, transparent)'
 }
 function blurBorder(e: React.FocusEvent<HTMLElement>) {
   e.target.style.borderColor = BORDER
@@ -81,7 +82,7 @@ function Card({ title, icon: Icon, action, children }: {
       <div className="px-4 py-3 flex items-center justify-between gap-3" style={{ borderBottom: `1px solid ${BORDER2}` }}>
         <div className="flex items-center gap-2 min-w-0">
           <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: ACCENT }} />
-          <p className="text-[12px] font-semibold text-ink">{title}</p>
+          <p className="text-[13px] font-semibold text-ink">{title}</p>
         </div>
         {action}
       </div>
@@ -97,15 +98,15 @@ function Row({ icon: Icon, label, value, href }: {
     <div className="flex items-start gap-2.5">
       <Icon className="w-3.5 h-3.5 text-ink-faint shrink-0 mt-0.5" />
       <div className="min-w-0 flex-1">
-        <p className="text-[10.5px] text-ink-mute">{label}</p>
+        <p className="text-[13px] text-ink-mute">{label}</p>
         {value
           ? href
             ? <a href={href} target="_blank" rel="noreferrer"
-                className="text-[12.5px] text-ink hover:text-ink break-words transition-colors">
+                className="text-[13px] text-ink hover:text-ink break-words transition-colors">
                 {value}
               </a>
-            : <p className="text-[12.5px] text-ink break-words">{value}</p>
-          : <p className="text-[12.5px] text-ink-faint">—</p>}
+            : <p className="text-[13px] text-ink break-words">{value}</p>
+          : <p className="text-[13px] text-ink-faint">—</p>}
       </div>
     </div>
   )
@@ -214,17 +215,17 @@ function GradeForm({ studentId, defaultClassId, row, onClose }: {
 
       <div className="flex items-center gap-2">
         {error && (
-          <p className="text-[11px] flex items-center gap-1 mr-auto" style={{ color: '#F87171' }}>
+          <p className="text-[13px] flex items-center gap-1 mr-auto" style={{ color: 'var(--erro)' }}>
             <AlertCircle className="w-3 h-3 shrink-0" /> {error}
           </p>
         )}
         <button onClick={onClose}
-          className="px-3 py-1.5 rounded-lg text-[11.5px] font-medium text-ink-sub hover:text-ink hover:bg-tint/5 transition-all ml-auto">
+          className="px-3 py-1.5 rounded-lg text-[13px] font-medium text-ink-sub hover:text-ink hover:bg-tint/5 transition-all ml-auto">
           Cancelar
         </button>
         <button onClick={save} disabled={saving}
-          className="px-3 py-1.5 rounded-lg text-[11.5px] font-semibold flex items-center gap-1.5 transition-all disabled:opacity-40"
-          style={{ background: ACCENT, color: '#fff' }}>
+          className="px-3 py-1.5 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 transition-all disabled:opacity-40"
+          style={{ background: ACCENT, color: 'var(--on-laranja)' }}>
           {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
           {row ? 'Salvar' : 'Lançar'}
         </button>
@@ -237,26 +238,26 @@ function GradeRow({ row, onEdit, onDelete }: {
   row: Grade; onEdit: () => void; onDelete: () => void
 }) {
   const pct = row.score != null && row.max_score ? (row.score / row.max_score) * 100 : null
-  const tone = pct == null ? '#9CA3AF' : pct >= 70 ? '#34D399' : pct >= 50 ? '#FCD34D' : '#F87171'
+  const tone = pct == null ? 'var(--texto-sub)' : pct >= 70 ? 'var(--ok)' : pct >= 50 ? 'var(--atencao)' : 'var(--erro)'
   return (
     <div className="group rounded-xl px-3.5 py-3 flex items-start gap-3"
       style={{ background: BG_CARD2, border: `1px solid ${BORDER2}` }}>
       <div className="min-w-0 flex-1">
-        <p className="text-[12.5px] font-medium text-ink truncate">{row.title}</p>
+        <p className="text-[13px] font-medium text-ink truncate">{row.title}</p>
         <div className="flex items-center gap-2.5 mt-1 flex-wrap">
-          <span className="text-[11px] text-ink-mute tabular-nums">{fmtShort(row.assessed_on)}</span>
-          {row.teacher && <span className="text-[11px] text-ink-mute">{row.teacher.name}</span>}
-          {row.class && <span className="text-[11px] text-ink-faint truncate">{row.class.name}</span>}
+          <span className="text-[13px] text-ink-mute tabular-nums">{fmtShort(row.assessed_on)}</span>
+          {row.teacher && <span className="text-[13px] text-ink-mute">{row.teacher.name}</span>}
+          {row.class && <span className="text-[13px] text-ink-faint truncate">{row.class.name}</span>}
         </div>
-        {row.note && <p className="text-[11.5px] text-ink-mute mt-1.5 whitespace-pre-wrap">{row.note}</p>}
+        {row.note && <p className="text-[13px] text-ink-mute mt-1.5 whitespace-pre-wrap">{row.note}</p>}
       </div>
 
       <div className="text-right shrink-0">
         <p className="text-[15px] font-semibold tabular-nums" style={{ color: tone }}>
           {row.score != null ? row.score : '—'}
-          {row.max_score != null && <span className="text-[11px] text-ink-faint"> / {row.max_score}</span>}
+          {row.max_score != null && <span className="text-[13px] text-ink-faint"> / {row.max_score}</span>}
         </p>
-        {pct != null && <p className="text-[10px] text-ink-faint tabular-nums">{Math.round(pct)}%</p>}
+        {pct != null && <p className="text-[13px] text-ink-faint tabular-nums">{Math.round(pct)}%</p>}
       </div>
 
       <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -297,11 +298,11 @@ export default function StudentProfilePage() {
   if (error || !student) {
     return (
       <div className="flex flex-col items-center justify-center py-24 gap-3">
-        <AlertCircle className="w-9 h-9 text-ink-ghost" />
+        <AlertCircle className="w-9 h-9 text-ink-mute" />
         <p className="text-[13px] text-ink-mute">Aluno não encontrado</p>
         <button onClick={() => navigate('/admin/alunos')}
-          className="text-[12px] px-3 py-1.5 rounded-lg transition-all"
-          style={{ background: BG_CARD, border: `1px solid ${BORDER}`, color: 'rgba(var(--tint), 0.55)' }}>
+          className="text-[13px] px-3 py-1.5 rounded-lg transition-all"
+          style={{ background: BG_CARD, border: `1px solid ${BORDER}`, color: 'var(--texto-sub)' }}>
           Voltar para Alunos
         </button>
       </div>
@@ -325,14 +326,14 @@ export default function StudentProfilePage() {
 
       {/* Back */}
       <button onClick={() => navigate('/admin/alunos')}
-        className="flex items-center gap-1.5 text-[12px] text-ink-mute hover:text-ink transition-colors w-fit">
+        className="flex items-center gap-1.5 text-[13px] text-ink-mute hover:text-ink transition-colors w-fit">
         <ArrowLeft className="w-3.5 h-3.5" /> Alunos
       </button>
 
       {/* Header */}
       <div className="flex items-start gap-4 flex-wrap">
         <div className="w-12 h-12 rounded-2xl grid place-items-center shrink-0 text-[15px] font-bold"
-          style={{ background: 'rgba(232,82,26,0.12)', color: ACCENT }}>
+          style={{ background: 'color-mix(in srgb, var(--laranja-acao) 12%, transparent)', color: ACCENT }}>
           {initials(s.student_name)}
         </div>
         <div className="min-w-0 flex-1">
@@ -340,22 +341,22 @@ export default function StudentProfilePage() {
             {s.student_name}
           </h1>
           <div className="flex items-center gap-2.5 mt-1 flex-wrap">
-            <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full"
-              style={{ background: `${st.color}14`, color: st.color, border: `1px solid ${st.color}2E` }}>
+            <span className="text-[13px] font-semibold px-2 py-0.5 rounded-full"
+              style={{ background: `${alfa(st.color, 8)}`, color: st.color, border: `1px solid ${alfa(st.color, 18)}` }}>
               {st.label}
             </span>
             {stage && (
-              <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full"
+              <span className="text-[13px] font-semibold px-2 py-0.5 rounded-full"
                 style={{ background: stage.bg, color: stage.color, border: `1px solid ${stage.border}` }}>
                 {stage.label}
               </span>
             )}
             {s.subject && (
-              <span className="text-[11.5px] text-ink-mute">{SUBJECT_LABEL[s.subject] ?? s.subject}</span>
+              <span className="text-[13px] text-ink-mute">{SUBJECT_LABEL[s.subject] ?? s.subject}</span>
             )}
             {s.jlpt_level && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold"
-                style={{ background: 'rgba(var(--tint), 0.06)', color: 'rgba(var(--tint), 0.5)' }}>
+              <span className="text-[13px] px-1.5 py-0.5 rounded font-semibold"
+                style={{ background: 'rgba(var(--tint), 0.06)', color: 'var(--texto-sub)' }}>
                 {s.jlpt_level}
               </span>
             )}
@@ -365,10 +366,10 @@ export default function StudentProfilePage() {
           {avg != null && (
             <div className="px-3 py-1.5 rounded-xl text-center" style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
               <p className="text-[15px] font-semibold tabular-nums"
-                style={{ color: avg >= 70 ? '#34D399' : avg >= 50 ? '#FCD34D' : '#F87171' }}>
+                style={{ color: avg >= 70 ? 'var(--ok)' : avg >= 50 ? 'var(--atencao)' : 'var(--erro)' }}>
                 {avg}%
               </p>
-              <p className="text-[9.5px] text-ink-faint">média</p>
+              <p className="text-[13px] text-ink-faint">média</p>
             </div>
           )}
           <button onClick={() => refetch()} title="Recarregar"
@@ -411,11 +412,11 @@ export default function StudentProfilePage() {
             {s.lead && s.lead.payment_status !== 'none' && (
               <div className="rounded-lg px-3 py-2 flex items-center gap-2"
                 style={{
-                  background: s.lead.payment_status === 'confirmed' ? 'rgba(52,211,153,0.07)' : 'rgba(251,191,36,0.07)',
-                  border: `1px solid ${s.lead.payment_status === 'confirmed' ? 'rgba(52,211,153,0.2)' : 'rgba(251,191,36,0.2)'}`,
+                  background: s.lead.payment_status === 'confirmed' ? 'color-mix(in srgb, var(--ok) 7%, transparent)' : 'color-mix(in srgb, var(--atencao) 7%, transparent)',
+                  border: `1px solid ${s.lead.payment_status === 'confirmed' ? 'color-mix(in srgb, var(--ok) 20%, transparent)' : 'color-mix(in srgb, var(--atencao) 20%, transparent)'}`,
                 }}>
-                <p className="text-[11.5px] font-medium"
-                  style={{ color: s.lead.payment_status === 'confirmed' ? '#34D399' : '#FCD34D' }}>
+                <p className="text-[13px] font-medium"
+                  style={{ color: s.lead.payment_status === 'confirmed' ? 'var(--ok)' : 'var(--atencao)' }}>
                   {s.lead.payment_status === 'confirmed'
                     ? `Pagamento confirmado em ${fmtShort(s.lead.paid_at)}`
                     : 'Pagamento em aberto'}
@@ -432,13 +433,13 @@ export default function StudentProfilePage() {
                 <Row icon={ExternalLink} label="Fonte"        value={s.lead.utm_source} />
                 <Row icon={ExternalLink} label="Campanha"     value={s.lead.utm_campaign} />
                 <RouterLink to={`/admin/leads/${s.lead.id}`}
-                  className="text-[11.5px] flex items-center gap-1.5 transition-colors hover:opacity-80"
+                  className="text-[13px] flex items-center gap-1.5 transition-colors hover:opacity-80"
                   style={{ color: ACCENT }}>
                   <ExternalLink className="w-3 h-3" /> Abrir card do lead
                 </RouterLink>
               </>
             ) : (
-              <p className="text-[12px] text-ink-mute">
+              <p className="text-[13px] text-ink-mute">
                 Ficha cadastrada manualmente — sem inscrição de origem.
               </p>
             )}
@@ -465,18 +466,18 @@ export default function StudentProfilePage() {
                 <div className="flex items-center gap-4 flex-wrap pt-1">
                   {s.class.meet_link && (
                     <a href={s.class.meet_link} target="_blank" rel="noreferrer"
-                      className="text-[11.5px] text-ink-mute hover:text-ink flex items-center gap-1.5 transition-colors">
+                      className="text-[13px] text-ink-mute hover:text-ink flex items-center gap-1.5 transition-colors">
                       <Video className="w-3 h-3" /> Google Meet
                     </a>
                   )}
                   {s.class.classroom_link && (
                     <a href={s.class.classroom_link} target="_blank" rel="noreferrer"
-                      className="text-[11.5px] text-ink-mute hover:text-ink flex items-center gap-1.5 transition-colors">
+                      className="text-[13px] text-ink-mute hover:text-ink flex items-center gap-1.5 transition-colors">
                       <BookOpen className="w-3 h-3" /> Classroom
                     </a>
                   )}
                   <RouterLink to="/admin/aulas"
-                    className="text-[11.5px] flex items-center gap-1.5 transition-colors hover:opacity-80 ml-auto"
+                    className="text-[13px] flex items-center gap-1.5 transition-colors hover:opacity-80 ml-auto"
                     style={{ color: ACCENT }}>
                     <ExternalLink className="w-3 h-3" /> Gerenciar aula
                   </RouterLink>
@@ -484,8 +485,8 @@ export default function StudentProfilePage() {
               </>
             ) : (
               <div className="flex flex-col gap-2">
-                <p className="text-[12.5px] text-ink-mute">Sem aula vinculada.</p>
-                <p className="text-[11.5px] text-ink-faint">
+                <p className="text-[13px] text-ink-mute">Sem aula vinculada.</p>
+                <p className="text-[13px] text-ink-faint">
                   Horário, professor e links de acesso vêm da aula — vincule uma na ficha do aluno.
                 </p>
               </div>
@@ -497,8 +498,8 @@ export default function StudentProfilePage() {
             icon={GraduationCap}
             action={!gradeForm && (
               <button onClick={() => setGradeForm({ row: null })}
-                className="px-2.5 py-1 rounded-lg text-[11.5px] font-semibold flex items-center gap-1 shrink-0 transition-all"
-                style={{ background: 'rgba(232,82,26,0.12)', color: ACCENT, border: '1px solid rgba(232,82,26,0.22)' }}>
+                className="px-2.5 py-1 rounded-lg text-[13px] font-semibold flex items-center gap-1 shrink-0 transition-all"
+                style={{ background: 'color-mix(in srgb, var(--laranja-acao) 12%, transparent)', color: ACCENT, border: '1px solid color-mix(in srgb, var(--laranja-acao) 22%, transparent)' }}>
                 <Plus className="w-3 h-3" /> Lançar nota
               </button>
             )}
@@ -519,8 +520,8 @@ export default function StudentProfilePage() {
               </div>
             ) : gradeRows.length === 0 && !gradeForm ? (
               <div className="py-8 flex flex-col items-center gap-2">
-                <GraduationCap className="w-7 h-7 text-ink-ghost" />
-                <p className="text-[12px] text-ink-mute">Nenhuma nota lançada</p>
+                <GraduationCap className="w-7 h-7 text-ink-mute" />
+                <p className="text-[13px] text-ink-mute">Nenhuma nota lançada</p>
               </div>
             ) : (
               gradeRows.map(g => (
@@ -549,8 +550,8 @@ export default function StudentProfilePage() {
               )}
               {s.notes && (
                 <div>
-                  <p className="text-[10.5px] text-ink-mute mb-1">Observações</p>
-                  <p className="text-[12.5px] text-ink-sub whitespace-pre-wrap">{s.notes}</p>
+                  <p className="text-[13px] text-ink-mute mb-1">Observações</p>
+                  <p className="text-[13px] text-ink-sub whitespace-pre-wrap">{s.notes}</p>
                 </div>
               )}
             </Card>

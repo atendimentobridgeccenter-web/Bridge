@@ -1,3 +1,6 @@
+import Botao from '@/components/ui/Botao'
+import Cabecalho from '@/components/ui/Cabecalho'
+import { alfa } from '@/lib/alfa'
 import { useState, useMemo } from 'react'
 import {
   ClipboardCheck, Search, X, RefreshCw, Loader2, Users, Clock, User,
@@ -13,19 +16,19 @@ import { BG_CARD2, BG_CARD, BORDER2, BORDER, ACCENT } from '@/lib/theme'
 import { TZ } from '@/lib/timezone'
 
 const STUDENT_STATUS: Record<StudentStatus, { label: string; color: string }> = {
-  rascunho:  { label: 'Rascunho',  color: '#FDBA74' },
-  ativo:     { label: 'Ativo',     color: '#34D399' },
-  trancado:  { label: 'Trancado',  color: '#FCD34D' },
-  cancelado: { label: 'Cancelado', color: '#F87171' },
+  rascunho:  { label: 'Rascunho',  color: 'var(--atencao)' },
+  ativo:     { label: 'Ativo',     color: 'var(--ok)' },
+  trancado:  { label: 'Trancado',  color: 'var(--atencao)' },
+  cancelado: { label: 'Cancelado', color: 'var(--erro)' },
 }
 
 // Sem lead vinculado é matrícula cadastrada à mão: não há pagamento de
 // formulário para consultar, então não é pendência nem confirmação.
 const PAYMENT: Record<LeadPaymentStatus | 'sem_lead', { label: string; color: string; icon: React.ElementType }> = {
-  confirmed: { label: 'Pago',      color: '#34D399', icon: CheckCircle2  },
-  pending:   { label: 'Em aberto', color: '#FCD34D', icon: AlertCircle   },
-  none:      { label: 'Sem cobrança', color: '#9CA3AF', icon: CircleDashed },
-  sem_lead:  { label: 'Manual',    color: '#6B7280', icon: CircleDashed },
+  confirmed: { label: 'Pago',      color: 'var(--ok)', icon: CheckCircle2  },
+  pending:   { label: 'Em aberto', color: 'var(--atencao)', icon: AlertCircle   },
+  none:      { label: 'Sem cobrança', color: 'var(--texto-sub)', icon: CircleDashed },
+  sem_lead:  { label: 'Manual',    color: 'var(--texto-mute)', icon: CircleDashed },
 }
 
 function paymentOf(s: Student): keyof typeof PAYMENT {
@@ -159,46 +162,39 @@ export default function MatriculasPage() {
     URL.revokeObjectURL(url)
   }
 
-  const selectCls = 'px-2.5 py-1.5 rounded-lg text-[12px] text-ink outline-none appearance-none cursor-pointer'
+  const selectCls = 'px-2.5 py-1.5 rounded-lg text-[13px] text-ink outline-none appearance-none cursor-pointer'
   const selectStyle = { background: BG_CARD2, border: `1px solid ${BORDER}` }
 
   return (
     <div className="flex flex-col gap-5">
 
       {/* Header */}
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-[20px] font-semibold text-ink flex items-center gap-2">
-            <ClipboardCheck className="w-5 h-5" style={{ color: ACCENT }} />
-            Controle de Matrícula
-          </h1>
-          <p className="text-[12.5px] text-ink-mute mt-1 max-w-[560px]">
-            Quem está em cada aula, quem tem pagamento em aberto e quem ainda
-            precisa ser alocado. As vagas são contadas a partir dos alunos ativos.
-          </p>
-        </div>
+      <Cabecalho
+        titulo="Controle de Matrícula"
+        descricao={<>
+          Quem está em cada aula, quem tem pagamento em aberto e quem ainda
+          precisa ser alocado. As vagas são contadas a partir dos alunos ativos.
+        </>}
+        acoes={<>
         <div className="flex items-center gap-2">
-          <button onClick={() => students.refetch()} title="Recarregar"
-            className="p-2 rounded-xl text-ink-mute hover:text-ink transition-all"
-            style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-            <RefreshCw className={cn('w-3.5 h-3.5', students.isFetching && 'animate-spin')} />
-          </button>
-          <button onClick={exportCSV} disabled={filtered.length === 0}
-            className="px-3.5 py-2 rounded-xl text-[12.5px] font-medium flex items-center gap-1.5 text-ink-sub hover:text-ink transition-all disabled:opacity-30"
-            style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-            <Download className="w-3.5 h-3.5" /> CSV
-          </button>
+          <Botao icone aria-label="Recarregar" onClick={() => students.refetch()} title="Recarregar">
+            <RefreshCw className={cn('w-4 h-4', students.isFetching && 'animate-spin')} />
+          </Botao>
+          <Botao onClick={exportCSV} disabled={filtered.length === 0}>
+            <Download className="w-4 h-4" /> CSV
+          </Botao>
         </div>
-      </div>
+        </>}
+      />
 
       {/* Totals */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <Stat label="Matrículas"      value={totals.total}     color="#EDEDED" />
-        <Stat label="Ativos"          value={totals.ativos}    color="#34D399" />
-        <Stat label="Rascunhos"       value={totals.rascunhos} color="#FDBA74"
+        <Stat label="Matrículas"      value={totals.total}     color="var(--texto)" />
+        <Stat label="Ativos"          value={totals.ativos}    color="var(--ok)" />
+        <Stat label="Rascunhos"       value={totals.rascunhos} color="var(--atencao)"
               hint="Criados pelo pagamento, aguardando revisão" />
-        <Stat label="Pagto. em aberto" value={totals.emAberto} color="#FCD34D" />
-        <Stat label="Sem aula"       value={totals.semTurma}  color="#F87171"
+        <Stat label="Pagto. em aberto" value={totals.emAberto} color="var(--atencao)" />
+        <Stat label="Sem aula"       value={totals.semTurma}  color="var(--erro)"
               hint="Precisam ser alocados" />
       </div>
 
@@ -249,7 +245,7 @@ export default function MatriculasPage() {
 
         {anyFilter && (
           <button onClick={clearFilters}
-            className="px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium text-ink-mute hover:text-ink transition-all flex items-center gap-1">
+            className="px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-ink-mute hover:text-ink transition-all flex items-center gap-1">
             <X className="w-3 h-3" /> Limpar
           </button>
         )}
@@ -262,12 +258,12 @@ export default function MatriculasPage() {
         </div>
       ) : groups.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 gap-3">
-          <ClipboardCheck className="w-10 h-10 text-ink-ghost" />
+          <ClipboardCheck className="w-10 h-10 text-ink-mute" />
           <p className="text-[13px] text-ink-mute">
             {anyFilter ? 'Nenhuma matrícula com esses filtros' : 'Nenhuma matrícula registrada'}
           </p>
           {!anyFilter && (
-            <p className="text-[12px] text-ink-faint max-w-[340px] text-center">
+            <p className="text-[13px] text-ink-faint max-w-[340px] text-center">
               As fichas aparecem aqui conforme os pagamentos são confirmados ou a
               equipe cadastra alunos manualmente.
             </p>
@@ -286,10 +282,10 @@ export default function MatriculasPage() {
                   <p className="text-[13px] font-semibold text-ink truncate">{g.name}</p>
                   {g.key !== '__sem_turma__' && (
                     <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-                      <span className="text-[11px] text-ink-mute flex items-center gap-1 tabular-nums">
+                      <span className="text-[13px] text-ink-mute flex items-center gap-1 tabular-nums">
                         <Clock className="w-2.5 h-2.5" /> {g.schedule}
                       </span>
-                      <span className="text-[11px] text-ink-mute flex items-center gap-1">
+                      <span className="text-[13px] text-ink-mute flex items-center gap-1">
                         <User className="w-2.5 h-2.5" /> {g.teacher}
                       </span>
                     </div>
@@ -304,7 +300,7 @@ export default function MatriculasPage() {
                   <thead>
                     <tr style={{ borderBottom: `1px solid ${BORDER2}` }}>
                       {['Aluno', 'Início', 'Status', 'Pagamento', 'Mensalidade', ''].map(h => (
-                        <th key={h} className="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+                        <th key={h} className="px-4 py-2 text-left text-[13px] font-semibold text-ink-faint">
                           {h}
                         </th>
                       ))}
@@ -316,43 +312,43 @@ export default function MatriculasPage() {
                       const pay = PAYMENT[paymentOf(s)]
                       const PayIcon = pay.icon
                       return (
-                        <tr key={s.id} className="hover:bg-white/[0.02] transition-colors"
+                        <tr key={s.id} className="hover:bg-tint/[0.02] transition-colors"
                           style={{ borderBottom: `1px solid ${BORDER2}` }}>
                           <td className="px-4 py-2.5">
-                            <p className="text-[12.5px] text-ink truncate">{s.student_name}</p>
+                            <p className="text-[13px] text-ink truncate">{s.student_name}</p>
                             {s.responsible_name && (
-                              <p className="text-[10.5px] text-ink-faint truncate">{s.responsible_name}</p>
+                              <p className="text-[13px] text-ink-faint truncate">{s.responsible_name}</p>
                             )}
                           </td>
                           <td className="px-4 py-2.5">
-                            <p className="text-[12px] text-ink-sub tabular-nums">{fmtDate(s.start_date)}</p>
+                            <p className="text-[13px] text-ink-sub tabular-nums">{fmtDate(s.start_date)}</p>
                           </td>
                           <td className="px-4 py-2.5">
-                            <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap"
-                              style={{ background: `${st.color}14`, color: st.color, border: `1px solid ${st.color}2E` }}>
+                            <span className="text-[13px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap"
+                              style={{ background: `${alfa(st.color, 8)}`, color: st.color, border: `1px solid ${alfa(st.color, 18)}` }}>
                               {st.label}
                             </span>
                           </td>
                           <td className="px-4 py-2.5">
-                            <span className="text-[11.5px] flex items-center gap-1.5 whitespace-nowrap" style={{ color: pay.color }}>
+                            <span className="text-[13px] flex items-center gap-1.5 whitespace-nowrap" style={{ color: pay.color }}>
                               <PayIcon className="w-3 h-3 shrink-0" /> {pay.label}
                             </span>
                             {s.lead?.paid_at && (
-                              <p className="text-[10px] text-ink-faint tabular-nums mt-0.5">
+                              <p className="text-[13px] text-ink-faint tabular-nums mt-0.5">
                                 {fmtDate(s.lead.paid_at)}
                               </p>
                             )}
                           </td>
                           <td className="px-4 py-2.5">
-                            <p className="text-[12px] text-ink-sub tabular-nums">
+                            <p className="text-[13px] text-ink-sub tabular-nums">
                               {s.monthly_fee != null ? `¥ ${s.monthly_fee.toLocaleString('ja-JP')}` : '—'}
                             </p>
                           </td>
                           <td className="px-4 py-2.5 text-right" style={{ width: 120 }}>
                             {s.status === 'rascunho' && (
                               <button onClick={() => setActivating(s)}
-                                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all"
-                                style={{ background: 'rgba(232,82,26,0.12)', color: ACCENT, border: '1px solid rgba(232,82,26,0.22)' }}>
+                                className="px-2.5 py-1 rounded-lg text-[13px] font-semibold whitespace-nowrap transition-all"
+                                style={{ background: 'color-mix(in srgb, var(--laranja-acao) 12%, transparent)', color: ACCENT, border: '1px solid color-mix(in srgb, var(--laranja-acao) 22%, transparent)' }}>
                                 Revisar e ativar
                               </button>
                             )}
@@ -387,8 +383,8 @@ function Stat({ label, value, color, hint }: {
   return (
     <div className="rounded-xl px-3.5 py-3" style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
       <p className="text-[19px] font-semibold tabular-nums" style={{ color }}>{value}</p>
-      <p className="text-[11px] text-ink-mute mt-0.5">{label}</p>
-      {hint && <p className="text-[10px] text-ink-faint mt-0.5 leading-snug">{hint}</p>}
+      <p className="text-[13px] text-ink-mute mt-0.5">{label}</p>
+      {hint && <p className="text-[13px] text-ink-faint mt-0.5 leading-snug">{hint}</p>}
     </div>
   )
 }
@@ -401,7 +397,7 @@ function GroupCount({ rows, capacity }: { rows: Student[]; capacity: number | nu
     return (
       <div className="flex items-center gap-1.5 shrink-0">
         <Users className="w-3.5 h-3.5 text-ink-faint" />
-        <p className="text-[12px] text-ink-sub tabular-nums">
+        <p className="text-[13px] text-ink-sub tabular-nums">
           {active} ativo{active !== 1 ? 's' : ''}
           {rows.length !== active && <span className="text-ink-faint"> · {rows.length} no total</span>}
         </p>
@@ -409,16 +405,16 @@ function GroupCount({ rows, capacity }: { rows: Student[]; capacity: number | nu
     )
   }
   const full = active >= capacity
-  const tone = full ? '#F87171' : active / capacity >= 0.8 ? '#FCD34D' : '#34D399'
+  const tone = full ? 'var(--erro)' : active / capacity >= 0.8 ? 'var(--atencao)' : 'var(--ok)'
   return (
     <div className="flex items-center gap-1.5 shrink-0">
       <Users className="w-3.5 h-3.5 text-ink-faint" />
-      <p className="text-[12px] font-medium tabular-nums" style={{ color: tone }}>
+      <p className="text-[13px] font-medium tabular-nums" style={{ color: tone }}>
         {active}<span className="text-ink-faint"> / {capacity} vagas</span>
       </p>
       {full && (
-        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded"
-          style={{ background: 'rgba(239,68,68,0.1)', color: '#F87171' }}>
+        <span className="text-[13px] font-semibold px-1.5 py-0.5 rounded"
+          style={{ background: 'color-mix(in srgb, var(--erro) 10%, transparent)', color: 'var(--erro)' }}>
           Lotada
         </span>
       )}

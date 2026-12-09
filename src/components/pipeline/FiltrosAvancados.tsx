@@ -58,8 +58,8 @@ function summarize(field: FilterField, value: unknown): string {
 }
 
 const toggleStyle = (on: boolean) => on
-  ? { background: 'rgba(232,82,26,0.15)', color: '#F0643A', border: `1px solid ${LARANJA_ACAO}` }
-  : { background: BG_INPUT, color: 'rgba(var(--tint), 0.7)', border: `1px solid ${BORDER}` }
+  ? { background: 'color-mix(in srgb, var(--laranja-acao) 15%, transparent)', color: 'var(--laranja-texto)', border: `1px solid ${LARANJA_ACAO}` }
+  : { background: BG_INPUT, color: 'var(--texto)', border: `1px solid ${BORDER}` }
 
 const TOGGLE = 'min-h-[42px] px-3 rounded-lg text-[13px] font-medium text-left transition-colors'
 
@@ -135,7 +135,7 @@ export default function FiltrosAvancados<T extends object>({ fields, value, onCh
           {count > 0 && (
             <span aria-label={`${count} ${count === 1 ? 'filtro ligado' : 'filtros ligados'}`}
               className="ml-1 min-w-[22px] h-[22px] px-1.5 rounded-full text-[13px] font-bold inline-flex items-center justify-center tabular-nums"
-              style={{ background: LARANJA_ACAO, color: '#fff' }}>
+              style={{ background: LARANJA_ACAO, color: 'var(--texto)' }}>
               {count}
             </span>
           )}

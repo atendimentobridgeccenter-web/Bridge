@@ -1,3 +1,6 @@
+import Botao from '@/components/ui/Botao'
+import Cabecalho from '@/components/ui/Cabecalho'
+import { alfa } from '@/lib/alfa'
 import { useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -7,7 +10,7 @@ import {
 import { toast } from 'sonner'
 import { cn } from '@/lib/cn'
 import { supabase } from '@/lib/supabase'
-import { BG_CARD, BG_CARD2, BG_PAGE, BORDER, INK_FAINT, INK_MUTE, INK_SUB } from '@/lib/theme'
+import { BG_CARD, BG_PAGE, BORDER, INK_FAINT, INK_MUTE, INK_SUB } from '@/lib/theme'
 import { TZ } from '@/lib/timezone'
 
 // ── Types ─────────────────────────────────────────────────────
@@ -97,13 +100,13 @@ function AccessRow({
 
   return (
     <div
-      className="flex items-center gap-4 px-5 py-3 group transition-all hover:bg-white/[0.018]"
+      className="flex items-center gap-4 px-5 py-3 group transition-all hover:bg-tint/[0.018]"
       style={{ borderBottom: '1px solid rgba(var(--tint), 0.03)' }}
     >
       {/* Product badge */}
       <div
-        className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-[11px] font-bold text-white"
-        style={{ background: 'rgba(232,82,26,0.3)' }}
+        className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-[13px] font-bold text-texto"
+        style={{ background: 'color-mix(in srgb, var(--laranja-acao) 30%, transparent)' }}
       >
         {(product?.name ?? '?')[0].toUpperCase()}
       </div>
@@ -111,24 +114,24 @@ function AccessRow({
       {/* User + product */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-0.5">
-          <span className="text-[12.5px] font-medium text-[#DADCE6] font-mono">{fmtUserId(access.user_id)}</span>
+          <span className="text-[13px] font-medium text-[var(--texto)] font-mono">{fmtUserId(access.user_id)}</span>
           {isStripe ? (
             <span
-              className="text-[9px] font-semibold px-1.5 py-0.5 rounded"
-              style={{ background: 'rgba(96,165,250,0.12)', color: '#60A5FA' }}
+              className="text-[13px] font-semibold px-1.5 py-0.5 rounded"
+              style={{ background: 'color-mix(in srgb, var(--info) 12%, transparent)', color: 'var(--info)' }}
             >
               Stripe
             </span>
           ) : (
             <span
-              className="text-[9px] font-semibold px-1.5 py-0.5 rounded"
-              style={{ background: 'rgba(109,74,255,0.12)', color: '#9474FF' }}
+              className="text-[13px] font-semibold px-1.5 py-0.5 rounded"
+              style={{ background: 'color-mix(in srgb, var(--cat-roxo) 12%, transparent)', color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))' }}
             >
               Manual
             </span>
           )}
         </div>
-        <p className="text-[11px] truncate" style={{ color: INK_MUTE }}>
+        <p className="text-[13px] truncate" style={{ color: INK_MUTE }}>
           {product?.name ?? 'Produto removido'}
           {access.stripe_session_id && (
             <span className="ml-2" style={{ color: INK_FAINT }}>· {access.stripe_session_id.slice(0, 12)}…</span>
@@ -138,10 +141,10 @@ function AccessRow({
 
       {/* Date */}
       <div className="text-right shrink-0 hidden sm:block">
-        <p className="text-[11.5px] tabular-nums" style={{ color: INK_SUB }}>
+        <p className="text-[13px] tabular-nums" style={{ color: INK_SUB }}>
           {fmtDate(access.purchased_at)}
         </p>
-        <p className="text-[10px]" style={{ color: INK_FAINT }}>
+        <p className="text-[13px]" style={{ color: INK_FAINT }}>
           {days === 0 ? 'hoje' : `${days}d atrás`}
         </p>
       </div>
@@ -149,8 +152,8 @@ function AccessRow({
       {/* Status */}
       <div className="shrink-0">
         <span
-          className="flex items-center gap-1 text-[9.5px] font-semibold px-2 py-0.5 rounded-full"
-          style={{ background: 'rgba(52,211,153,0.08)', color: '#34D399' }}
+          className="flex items-center gap-1 text-[13px] font-semibold px-2 py-0.5 rounded-full"
+          style={{ background: 'color-mix(in srgb, var(--ok) 8%, transparent)', color: 'var(--ok)' }}
         >
           <CheckCircle2 className="w-2.5 h-2.5" />
           Ativo
@@ -168,9 +171,9 @@ function AccessRow({
           'transition-all duration-150 shrink-0 cursor-pointer',
         )}
         style={{
-          background: 'rgba(239,68,68,0.08)',
-          border: '1px solid rgba(239,68,68,0.15)',
-          color: '#F87171',
+          background: 'color-mix(in srgb, var(--erro) 8%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--erro) 15%, transparent)',
+          color: 'var(--erro)',
         }}
         title="Revogar acesso"
       >
@@ -185,11 +188,11 @@ function AccessRow({
 function EmptyState({ query }: { query: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 gap-3">
-      <KeyRound className="w-10 h-10 text-ink-ghost" />
+      <KeyRound className="w-10 h-10 text-ink-mute" />
       <p className="text-[13px]" style={{ color: INK_FAINT }}>
         {query ? `Nenhum acesso encontrado para "${query}"` : 'Nenhum acesso registrado'}
       </p>
-      <p className="text-[11px]" style={{ color: BG_CARD2 }}>
+      <p className="text-[13px]" style={{ color: INK_FAINT }}>
         Os acessos são criados automaticamente via Stripe ou manualmente aqui
       </p>
     </div>
@@ -242,30 +245,26 @@ export default function AcessosPage() {
       <div className="max-w-5xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
 
         {/* ── Header ── */}
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-[18px] font-bold text-[#DADCE6] tracking-tight">Acessos</h1>
-            <p className="text-[12px] mt-0.5" style={{ color: INK_MUTE }}>
-              Quem tem acesso a cada produto da área de membros
-            </p>
-          </div>
-          <button
-            onClick={() => refetch()}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all cursor-pointer"
-            style={{ background: BG_CARD, border: `1px solid ${BORDER}`, color: INK_SUB }}
-          >
-            <RefreshCw className={cn('w-3 h-3', isLoading && 'animate-spin')} />
+        <Cabecalho
+          titulo="Acessos"
+          descricao={<>
+            Quem tem acesso a cada produto da área de membros
+          </>}
+          acoes={<>
+          <Botao onClick={() => refetch()}>
+            <RefreshCw className={cn('w-4 h-4', isLoading && 'animate-spin')} />
             Atualizar
-          </button>
-        </div>
+          </Botao>
+          </>}
+        />
 
         {/* ── KPI row ── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { label: 'Total de Acessos',  value: accesses.length, color: '#9474FF', icon: KeyRound  },
-            { label: 'Via Stripe',        value: stripeCount,     color: '#60A5FA', icon: Shield    },
-            { label: 'Manuais',           value: manualCount,     color: '#FCD34D', icon: Users     },
-            { label: 'Produtos',          value: products.filter(p => p.status === 'published').length, color: '#FB923C', icon: Package },
+            { label: 'Total de Acessos',  value: accesses.length, color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))', icon: KeyRound  },
+            { label: 'Via Stripe',        value: stripeCount,     color: 'var(--info)', icon: Shield    },
+            { label: 'Manuais',           value: manualCount,     color: 'var(--atencao)', icon: Users     },
+            { label: 'Produtos',          value: products.filter(p => p.status === 'published').length, color: 'var(--atencao)', icon: Package },
           ].map(item => (
             <div
               key={item.label}
@@ -273,14 +272,14 @@ export default function AcessosPage() {
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}
             >
               <div className="flex items-center justify-between">
-                <span className="text-[11px]" style={{ color: INK_MUTE }}>{item.label}</span>
+                <span className="text-[13px]" style={{ color: INK_MUTE }}>{item.label}</span>
                 <div className="w-6 h-6 rounded-md flex items-center justify-center"
-                  style={{ background: `${item.color}16` }}>
+                  style={{ background: `${alfa(item.color, 9)}` }}>
                   <item.icon className="w-3 h-3" style={{ color: item.color }} />
                 </div>
               </div>
               <p className="text-[24px] font-bold tabular-nums leading-none"
-                style={{ color: isLoading ? '#ffffff15' : item.color }}>
+                style={{ color: isLoading ? 'var(--linha)' : item.color }}>
                 {isLoading ? '—' : item.value}
               </p>
             </div>
@@ -293,7 +292,7 @@ export default function AcessosPage() {
             className="rounded-xl p-5"
             style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}
           >
-            <p className="text-[12px] font-semibold text-[#DADCE6] mb-3">Por Produto</p>
+            <p className="text-[13px] font-semibold text-[var(--texto)] mb-3">Por Produto</p>
             <div className="flex flex-col gap-2">
               {products.map(p => {
                 const count = productCounts.get(p.id) ?? 0
@@ -305,8 +304,8 @@ export default function AcessosPage() {
                     className="flex items-center gap-3 group cursor-pointer"
                   >
                     <span
-                      className="text-[11px] w-36 text-right shrink-0 truncate"
-                      style={{ color: productFilter === p.id ? '#DADCE6' : INK_SUB }}
+                      className="text-[13px] w-36 text-right shrink-0 truncate"
+                      style={{ color: productFilter === p.id ? 'var(--texto)' : INK_SUB }}
                     >
                       {p.name}
                     </span>
@@ -317,18 +316,18 @@ export default function AcessosPage() {
                         style={{
                           width: count > 0 ? `${Math.max((count / max) * 100, 4)}%` : '0%',
                           background: productFilter === p.id
-                            ? 'rgba(148,116,255,0.6)'
-                            : 'rgba(148,116,255,0.2)',
+                            ? 'color-mix(in srgb, var(--cat-roxo) 60%, transparent)'
+                            : 'color-mix(in srgb, var(--cat-roxo) 20%, transparent)',
                         }}
                       />
                       {count > 0 && (
-                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[9.5px] font-bold"
-                          style={{ color: '#9474FF' }}>
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[13px] font-bold"
+                          style={{ color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))' }}>
                           {count}
                         </span>
                       )}
                     </div>
-                    <span className="text-[10px] shrink-0 w-6 text-right tabular-nums"
+                    <span className="text-[13px] shrink-0 w-6 text-right tabular-nums"
                       style={{ color: INK_MUTE }}>
                       {count}
                     </span>
@@ -353,11 +352,11 @@ export default function AcessosPage() {
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Buscar por user ID, produto ou sessão Stripe…"
-                className="w-full pl-8 pr-8 py-1.5 rounded-lg text-[12.5px] outline-none"
+                className="w-full pl-8 pr-8 py-1.5 rounded-lg text-[13px] outline-none"
                 style={{
                   background: BG_PAGE,
                   border: '1px solid rgba(var(--tint), 0.06)',
-                  color: '#DADCE6',
+                  color: 'var(--texto)',
                 }}
               />
               {query && (
@@ -370,8 +369,8 @@ export default function AcessosPage() {
             {productFilter !== 'all' && (
               <button
                 onClick={() => setProductFilter('all')}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer"
-                style={{ background: 'rgba(148,116,255,0.12)', color: '#9474FF' }}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[13px] font-medium transition-all cursor-pointer"
+                style={{ background: 'color-mix(in srgb, var(--cat-roxo) 12%, transparent)', color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))' }}
               >
                 <X className="w-2.5 h-2.5" />
                 {products.find(p => p.id === productFilter)?.name ?? 'Produto'}
@@ -383,7 +382,7 @@ export default function AcessosPage() {
           {!isLoading && (
             <div className="px-5 py-2.5 flex items-center justify-between"
               style={{ borderBottom: '1px solid rgba(var(--tint), 0.03)' }}>
-              <span className="text-[10.5px]" style={{ color: INK_FAINT }}>
+              <span className="text-[13px]" style={{ color: INK_FAINT }}>
                 {filtered.length} acesso{filtered.length !== 1 ? 's' : ''}
               </span>
             </div>
@@ -422,15 +421,15 @@ export default function AcessosPage() {
         {/* ── Info card ── */}
         <div
           className="rounded-xl p-4 flex items-start gap-3"
-          style={{ background: 'rgba(96,165,250,0.04)', border: '1px solid rgba(96,165,250,0.1)' }}
+          style={{ background: 'color-mix(in srgb, var(--info) 4%, transparent)', border: '1px solid color-mix(in srgb, var(--info) 10%, transparent)' }}
         >
-          <Shield className="w-4 h-4 mt-0.5 shrink-0" style={{ color: '#60A5FA' }} />
+          <Shield className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--info)' }} />
           <div>
-            <p className="text-[12px] font-semibold" style={{ color: '#60A5FA' }}>Sobre acessos manuais</p>
-            <p className="text-[11.5px] mt-1 leading-relaxed" style={{ color: INK_MUTE }}>
+            <p className="text-[13px] font-semibold" style={{ color: 'var(--info)' }}>Sobre acessos manuais</p>
+            <p className="text-[13px] mt-1 leading-relaxed" style={{ color: INK_MUTE }}>
               Para conceder acesso manual (cortesia, bonificação), adicione um registro diretamente via Supabase
-              na tabela <code className="text-[10.5px] px-1 py-0.5 rounded" style={{ background: 'rgba(var(--tint), 0.05)', color: '#9474FF' }}>user_access</code>{' '}
-              com o <code className="text-[10.5px] px-1 py-0.5 rounded" style={{ background: 'rgba(var(--tint), 0.05)', color: '#9474FF' }}>user_id</code> e <code className="text-[10.5px] px-1 py-0.5 rounded" style={{ background: 'rgba(var(--tint), 0.05)', color: '#9474FF' }}>product_id</code> correspondentes.
+              na tabela <code className="text-[13px] px-1 py-0.5 rounded" style={{ background: 'rgba(var(--tint), 0.05)', color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))' }}>user_access</code>{' '}
+              com o <code className="text-[13px] px-1 py-0.5 rounded" style={{ background: 'rgba(var(--tint), 0.05)', color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))' }}>user_id</code> e <code className="text-[13px] px-1 py-0.5 rounded" style={{ background: 'rgba(var(--tint), 0.05)', color: 'color-mix(in srgb, var(--cat-roxo) 70%, var(--texto))' }}>product_id</code> correspondentes.
               O acesso é refletido imediatamente na área de membros.
             </p>
           </div>

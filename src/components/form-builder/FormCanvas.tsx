@@ -1,3 +1,4 @@
+import { alfa } from '@/lib/alfa'
 import { useMemo, useCallback, useEffect, useRef, memo } from 'react'
 import {
   ReactFlow, Background, BackgroundVariant,
@@ -103,11 +104,11 @@ function buildRFEdges(nodes: FormNode[]): Edge[] {
         sourceHandle: 'seq',
         target:       nextId,
         type:         'smoothstep',
-        style:        { stroke: 'rgba(255,255,255,0.18)', strokeWidth: 1.5 },
-        markerEnd:    { type: MarkerType.ArrowClosed, color: 'rgba(255,255,255,0.25)', width: 14, height: 14 },
+        style:        { stroke: 'rgba(var(--tint), 0.18)', strokeWidth: 1.5 },
+        markerEnd:    { type: MarkerType.ArrowClosed, color: 'var(--texto-mute)', width: 14, height: 14 },
         label:        jumpDests.size > 0 ? 'padrão' : undefined,
-        labelStyle:   { fill: 'rgba(255,255,255,0.28)', fontSize: 10 },
-        labelBgStyle: { fill: '#0D0E12', fillOpacity: 0.9 },
+        labelStyle:   { fill: 'rgba(var(--tint), 0.28)', fontSize: 13 },
+        labelBgStyle: { fill: 'var(--campo)', fillOpacity: 0.9 },
         labelBgPadding:      [4, 6] as [number, number],
         labelBgBorderRadius: 4,
         // Sequential edges are not selectable/deletable
@@ -124,7 +125,7 @@ function buildRFEdges(nodes: FormNode[]): Edge[] {
       const exists = isEnd || isDisq || nodeIds.has(jump.jumpToNodeId)
       if (!exists) return
 
-      const color       = isDisq ? '#EF4444' : '#E8521A'
+      const color       = isDisq ? 'var(--erro)' : 'var(--laranja-texto)'
       const srcHandle   = (hasOptions && jump.ifOption)
         ? `opt::${jump.ifOption}`
         : 'jump'
@@ -138,8 +139,8 @@ function buildRFEdges(nodes: FormNode[]): Edge[] {
         style:        { stroke: color, strokeWidth: 1.5 },
         markerEnd:    { type: MarkerType.ArrowClosed, color, width: 14, height: 14 },
         label:        jump.ifOption || (isEnd ? 'Encerrar' : isDisq ? 'Desqualificar' : undefined),
-        labelStyle:   { fill: '#EDEDED', fontSize: 10, fontWeight: 500 },
-        labelBgStyle: { fill: '#16181F', fillOpacity: 0.95 },
+        labelStyle:   { fill: 'var(--texto)', fontSize: 13, fontWeight: 500 },
+        labelBgStyle: { fill: 'var(--superficie)', fillOpacity: 0.95 },
         labelBgPadding:      [4, 8] as [number, number],
         labelBgBorderRadius: 4,
         // Store ids in data so we can parse on delete
@@ -156,30 +157,30 @@ function buildRFEdges(nodes: FormNode[]): Edge[] {
 // ── Handle styles ─────────────────────────────────────────────
 
 const targetHandleStyle: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.2)',
-  border:     '2px solid #16181F',
+  background: 'rgba(var(--tint), 0.2)',
+  border:     '2px solid var(--linha)',
   width:      10,
   height:     10,
 }
 
 const seqHandleStyle: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.2)',
-  border:     '2px solid #16181F',
+  background: 'rgba(var(--tint), 0.2)',
+  border:     '2px solid var(--linha)',
   width:      10,
   height:     10,
 }
 
 const jumpHandleStyle: React.CSSProperties = {
-  background: '#E8521A',
-  border:     '2px solid #16181F',
+  background: 'var(--laranja-acao)',
+  border:     '2px solid var(--linha)',
   width:      9,
   height:     9,
 }
 
 function optHandleStyle(i: number): React.CSSProperties {
   return {
-    background: '#E8521A',
-    border:     '2px solid #16181F',
+    background: 'var(--laranja-acao)',
+    border:     '2px solid var(--linha)',
     width:      8,
     height:     8,
     top:        optHandleTop(i),
@@ -202,11 +203,11 @@ const FormFlowNode = memo(function FormFlowNode({ data, selected }: NodeProps) {
   return (
     <div style={{
       width:        NODE_W,
-      background:   '#16181F',
-      border:       `1px solid ${selected ? '#E8521A' : 'rgba(255,255,255,0.09)'}`,
+      background:   'var(--superficie)',
+      border:       `1px solid ${selected ? 'var(--laranja-acao)' : 'rgba(var(--tint), 0.09)'}`,
       borderRadius: 12,
       boxShadow:    selected
-        ? '0 0 0 3px rgba(232,82,26,0.18), 0 8px 24px rgba(0,0,0,0.5)'
+        ? '0 0 0 3px color-mix(in srgb, var(--laranja-acao) 18%, transparent), 0 8px 24px rgba(0,0,0,0.5)'
         : '0 4px 16px rgba(0,0,0,0.4)',
       overflow:     'hidden',
       transition:   'border-color 0.15s, box-shadow 0.15s',
@@ -222,12 +223,12 @@ const FormFlowNode = memo(function FormFlowNode({ data, selected }: NodeProps) {
         alignItems:   'center',
         gap:          6,
         padding:      '8px 10px',
-        borderBottom: '1px solid rgba(255,255,255,0.06)',
-        background:   `${meta.color}0C`,
+        borderBottom: '1px solid rgba(var(--tint), 0.06)',
+        background:   `${alfa(meta.color, 5)}`,
         height:       HEADER_H,
         boxSizing:    'border-box',
       }}>
-        <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.28)', fontWeight: 700, minWidth: 22 }}>
+        <span style={{ fontSize: 13, color: 'var(--texto-mute)', fontWeight: 700, minWidth: 22 }}>
           {String(index + 1).padStart(2, '0')}
         </span>
         <div style={{
@@ -236,16 +237,16 @@ const FormFlowNode = memo(function FormFlowNode({ data, selected }: NodeProps) {
           gap:        4,
           padding:    '2px 7px',
           borderRadius: 999,
-          background: `${meta.color}16`,
-          border:     `1px solid ${meta.color}30`,
+          background: `${alfa(meta.color, 9)}`,
+          border:     `1px solid ${alfa(meta.color, 19)}`,
         }}>
           <Icon size={9} style={{ color: meta.color }} />
-          <span style={{ fontSize: 9, fontWeight: 700, color: meta.color, letterSpacing: '0.04em' }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: meta.color, letterSpacing: '0.04em' }}>
             {meta.label}
           </span>
         </div>
         {hasJumps && (
-          <GitBranch size={10} style={{ color: '#E8521A', marginLeft: 'auto' }} />
+          <GitBranch size={10} style={{ color: 'var(--laranja-texto)', marginLeft: 'auto' }} />
         )}
       </div>
 
@@ -253,7 +254,7 @@ const FormFlowNode = memo(function FormFlowNode({ data, selected }: NodeProps) {
       <div style={{ padding: `${BODY_PAD_T}px 10px 10px`, paddingRight: hasOptions ? 24 : 10 }}>
         <p style={{
           fontSize:            13,
-          color:               node.title ? '#EDEDED' : 'rgba(255,255,255,0.25)',
+          color:               node.title ? 'var(--texto)' : 'var(--texto-mute)',
           fontWeight:          500,
           lineHeight:          1.35,
           display:             '-webkit-box',
@@ -275,12 +276,12 @@ const FormFlowNode = memo(function FormFlowNode({ data, selected }: NodeProps) {
                 alignItems:  'center',
               }}>
                 <span style={{
-                  fontSize:     9,
+                  fontSize:     13,
                   padding:      '2px 6px',
                   borderRadius: 4,
-                  background:   'rgba(255,255,255,0.05)',
-                  color:        'rgba(255,255,255,0.45)',
-                  border:       '1px solid rgba(255,255,255,0.07)',
+                  background:   'rgba(var(--tint), 0.05)',
+                  color:        'var(--texto-sub)',
+                  border:       '1px solid rgba(var(--tint), 0.07)',
                   maxWidth:     180,
                   overflow:     'hidden',
                   textOverflow: 'ellipsis',
@@ -289,7 +290,7 @@ const FormFlowNode = memo(function FormFlowNode({ data, selected }: NodeProps) {
               </div>
             ))}
             {node.options.length > 5 && (
-              <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.3)', height: OPT_ROW_H, lineHeight: `${OPT_ROW_H}px` }}>
+              <span style={{ fontSize: 13, color: 'var(--texto-mute)', height: OPT_ROW_H, lineHeight: `${OPT_ROW_H}px` }}>
                 +{node.options.length - 5} mais
               </span>
             )}
@@ -298,12 +299,12 @@ const FormFlowNode = memo(function FormFlowNode({ data, selected }: NodeProps) {
 
         {/* PDF indicator */}
         {node.pdfUrl && (
-          <p style={{ fontSize: 9, color: '#E8521A', marginTop: 5 }}>PDF de termos anexado</p>
+          <p style={{ fontSize: 13, color: 'var(--laranja-texto)', marginTop: 5 }}>PDF de termos anexado</p>
         )}
 
         {/* Screen badge */}
         {isScreen && (
-          <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.25)', marginTop: 4 }}>
+          <p style={{ fontSize: 13, color: 'var(--texto-mute)', marginTop: 4 }}>
             Tela de {node.type === 'welcome' ? 'boas-vindas' : 'encerramento / pagamento'}
           </p>
         )}
@@ -347,7 +348,7 @@ const FormFlowNode = memo(function FormFlowNode({ data, selected }: NodeProps) {
 
 const TerminalNode = memo(function TerminalNode({ data }: NodeProps) {
   const isEnd  = (data as { type: string }).type === 'end'
-  const color  = isEnd ? '#34D399' : '#EF4444'
+  const color  = isEnd ? 'var(--ok)' : 'var(--erro)'
   const Icon   = isEnd ? CheckCircle : XCircle
   const label  = isEnd ? 'Encerrar' : 'Desqualificar'
 
@@ -357,8 +358,8 @@ const TerminalNode = memo(function TerminalNode({ data }: NodeProps) {
       alignItems:  'center',
       gap:         8,
       padding:     '8px 14px',
-      background:  `${color}0E`,
-      border:      `1px solid ${color}30`,
+      background:  `${alfa(color, 5)}`,
+      border:      `1px solid ${alfa(color, 19)}`,
       borderRadius: 999,
       boxShadow:   '0 4px 16px rgba(0,0,0,0.4)',
       cursor:      'default',
@@ -366,10 +367,10 @@ const TerminalNode = memo(function TerminalNode({ data }: NodeProps) {
       <Handle
         type="target"
         position={Position.Left}
-        style={{ background: color, border: '2px solid #16181F', width: 10, height: 10 }}
+        style={{ background: color, border: '2px solid var(--linha)', width: 10, height: 10 }}
       />
       <Icon size={13} style={{ color }} />
-      <span style={{ fontSize: 12, fontWeight: 600, color }}>{label}</span>
+      <span style={{ fontSize: 13, fontWeight: 600, color }}>{label}</span>
     </div>
   )
 })
@@ -521,11 +522,11 @@ export function FormCanvas({
       style={{
         padding:    '5px 10px',
         borderRadius: 6,
-        fontSize:   11,
+        fontSize:   13,
         fontWeight: 600,
-        color:      disabled ? 'rgba(255,255,255,0.2)' : color,
-        background: disabled ? 'rgba(255,255,255,0.03)' : `${color}12`,
-        border:     `1px solid ${disabled ? 'rgba(255,255,255,0.06)' : `${color}28`}`,
+        color:      disabled ? 'rgba(var(--tint), 0.2)' : color,
+        background: disabled ? 'rgba(var(--tint), 0.03)' : `${alfa(color, 7)}`,
+        border:     `1px solid ${disabled ? 'rgba(var(--tint), 0.06)' : `${alfa(color, 16)}`}`,
         cursor:     disabled ? 'not-allowed' : 'pointer',
         whiteSpace: 'nowrap',
         transition: 'all 0.15s',
@@ -535,7 +536,7 @@ export function FormCanvas({
   )
 
   return (
-    <div style={{ width: '100%', height: '100%', background: '#0D0E12' }}>
+    <div style={{ width: '100%', height: '100%', background: 'var(--campo)' }}>
       <style>{`
         .react-flow__attribution { display: none; }
         .react-flow__handle { opacity: 0; transition: opacity 0.15s; }
@@ -547,13 +548,13 @@ export function FormCanvas({
         .react-flow__edge.selected .react-flow__edge-path { stroke-width: 2.5 !important; }
         .react-flow__edge-path { cursor: pointer; }
         .react-flow__controls button {
-          background: #16181F;
-          border-color: rgba(255,255,255,0.09);
-          color: rgba(255,255,255,0.5);
+          background: var(--superficie);
+          border-color: rgba(var(--tint), 0.09);
+          color: rgba(var(--tint), 0.5);
         }
-        .react-flow__controls button:hover { background: #1E2028; }
-        .react-flow__controls button svg { fill: rgba(255,255,255,0.6); }
-        .react-flow__minimap { background: #16181F; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; }
+        .react-flow__controls button:hover { background: var(--superficie-2); }
+        .react-flow__controls button svg { fill: rgba(var(--tint), 0.6); }
+        .react-flow__minimap { background: var(--superficie); border: 1px solid rgba(var(--tint), 0.08); border-radius: 8px; }
         .react-flow__minimap-mask { fill: rgba(0,0,0,0.4); }
         .react-flow__edge-label { pointer-events: none; }
       `}</style>
@@ -574,16 +575,16 @@ export function FormCanvas({
         minZoom={0.25}
         maxZoom={2}
         proOptions={{ hideAttribution: true }}
-        style={{ background: '#0D0E12' }}
+        style={{ background: 'var(--campo)' }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="rgba(255,255,255,0.06)" />
+        <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="rgba(var(--tint), 0.06)" />
         <Controls style={{ bottom: 16, left: 16 }} showInteractive={false} />
         <MiniMap
           style={{ bottom: 16, right: 16 }}
           nodeColor={n => {
-            if (n.type === 'terminalNode') return (n.data as { type: string }).type === 'end' ? '#34D399' : '#EF4444'
+            if (n.type === 'terminalNode') return (n.data as { type: string }).type === 'end' ? 'var(--ok)' : 'var(--erro)'
             const nodeData = n.data as FlowNodeData
-            return TYPE_META[nodeData.node?.type]?.color ?? '#E8521A'
+            return TYPE_META[nodeData.node?.type]?.color ?? 'var(--laranja-texto)'
           }}
           maskColor="rgba(0,0,0,0.55)"
         />
@@ -595,23 +596,23 @@ export function FormCanvas({
             alignItems:     'center',
             gap:            6,
             padding:        '6px 10px',
-            background:     'rgba(22,24,31,0.96)',
-            border:         '1px solid rgba(255,255,255,0.09)',
+            background:     'var(--superficie)',
+            border:         '1px solid rgba(var(--tint), 0.09)',
             borderRadius:   10,
             boxShadow:      '0 4px 20px rgba(0,0,0,0.5)',
             backdropFilter: 'blur(8px)',
             flexWrap:       'wrap',
           }}>
-            {toolBtn(onAddNode,          '+ Pergunta',    '#E8521A')}
-            {toolBtn(onAddWelcome,       '+ Intro',       '#E8521A', hasWelcome)}
-            {toolBtn(onAddThankyou,      '+ Final',       '#34D399')}
-            <div style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.08)', margin: '0 2px' }} />
-            {toolBtn(onAddBankDeposit,   '+ Depósito',    '#3B82F6')}
-            {toolBtn(onAddReceiptUpload, '+ Comprovante', '#8B5CF6')}
-            {toolBtn(onAddPaymentDone,   '+ Dinheiro',    '#10B981')}
-            {toolBtn(onAddStripeCheckout,'+ Cartão',      '#A855F7')}
-            <div style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.08)', margin: '0 2px' }} />
-            {toolBtn(onAddAssessment,    '+ Avaliação',   '#14B8A6')}
+            {toolBtn(onAddNode,          '+ Pergunta',    'var(--laranja-acao)')}
+            {toolBtn(onAddWelcome,       '+ Intro',       'var(--laranja-acao)', hasWelcome)}
+            {toolBtn(onAddThankyou,      '+ Final',       'var(--ok)')}
+            <div style={{ width: 1, height: 18, background: 'rgba(var(--tint), 0.08)', margin: '0 2px' }} />
+            {toolBtn(onAddBankDeposit,   '+ Depósito',    'var(--info)')}
+            {toolBtn(onAddReceiptUpload, '+ Comprovante', 'var(--cat-roxo)')}
+            {toolBtn(onAddPaymentDone,   '+ Dinheiro',    'var(--ok)')}
+            {toolBtn(onAddStripeCheckout,'+ Cartão',      'var(--cat-roxo)')}
+            <div style={{ width: 1, height: 18, background: 'rgba(var(--tint), 0.08)', margin: '0 2px' }} />
+            {toolBtn(onAddAssessment,    '+ Avaliação',   'var(--ok)')}
           </div>
         </Panel>
 
@@ -619,21 +620,21 @@ export function FormCanvas({
         <Panel position="top-left">
           <div style={{
             padding:      '6px 10px',
-            background:   'rgba(22,24,31,0.92)',
-            border:       '1px solid rgba(255,255,255,0.07)',
+            background:   'var(--superficie)',
+            border:       '1px solid rgba(var(--tint), 0.07)',
             borderRadius: 8,
-            fontSize:     10,
-            color:        'rgba(255,255,255,0.3)',
+            fontSize:     13,
+            color:        'var(--texto-mute)',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 3 }}>
-              <svg width="20" height="8"><line x1="0" y1="4" x2="20" y2="4" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5"/></svg>
+              <svg width="20" height="8"><line x1="0" y1="4" x2="20" y2="4" stroke="rgba(var(--tint), 0.25)" strokeWidth="1.5"/></svg>
               Fluxo padrão
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 3 }}>
-              <svg width="20" height="8"><line x1="0" y1="4" x2="20" y2="4" stroke="#E8521A" strokeWidth="1.5"/></svg>
+              <svg width="20" height="8"><line x1="0" y1="4" x2="20" y2="4" stroke="var(--laranja-acao)" strokeWidth="1.5"/></svg>
               Lógica condicional
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'rgba(255,255,255,0.2)', fontSize: 9 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--texto-mute)', fontSize: 13 }}>
               Puxe ● para conectar · Selecione seta + Delete para apagar
             </div>
           </div>

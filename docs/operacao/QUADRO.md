@@ -18,11 +18,11 @@
 | [OS-007](os/OS-007.md) | Cupom do depósito bancário pela RPC | 🟠 Alta | NO AR — falta conferência do Everton | OP-01 |
 | [OS-009](os/OS-009.md) | Remover `FormRunner` e telas mortas de `bridge_leads` | 🟠 Alta | NO AR — falta conferência do Everton | OP-01 |
 | [OS-016](os/OS-016.md) | Biblioteca de componentes do design system | 🟠 Alta | NO AR — falta conferência do Everton | OP-01 |
-| [OS-018](os/OS-018.md) | Telas: Hoje, Alunos e ficha do aluno | 🟡 Média | ABERTA (depende da OS-017) | — |
-| [OS-019](os/OS-019.md) | Telas: Matrículas e Turmas | 🟡 Média | ABERTA (depende da OS-017) | — |
-| [OS-020](os/OS-020.md) | Telas: área Comercial | 🟡 Média | ABERTA (depende da OS-017 e da OS-013) | — |
-| [OS-021](os/OS-021.md) | Telas: Financeiro, Cursos, Acessos, Cupons, Configurações | 🟡 Média | ABERTA (depende da OS-017) | — |
-| [OS-022](os/OS-022.md) | Telas: portal do professor e construtor de formulário | 🟡 Média | ABERTA (depende da OS-017 e das OS-011/012/013) | — |
+| [OS-018](os/OS-018.md) | Telas: Hoje, Alunos e ficha do aluno | 🟡 Média | PARCIAL — cores, texto e cabeçalhos; faltam componentes (sem gates) | — |
+| [OS-019](os/OS-019.md) | Telas: Matrículas e Turmas | 🟡 Média | PARCIAL — cores, texto e cabeçalhos; faltam componentes (sem gates) | — |
+| [OS-020](os/OS-020.md) | Telas: área Comercial | 🟡 Média | PARCIAL — cores, texto e cabeçalhos; faltam componentes (sem gates) | — |
+| [OS-021](os/OS-021.md) | Telas: Financeiro, Cursos, Acessos, Cupons, Configurações | 🟡 Média | PARCIAL — cores, texto e cabeçalhos; faltam componentes (sem gates) | — |
+| [OS-022](os/OS-022.md) | Telas: portal do professor e construtor de formulário | 🟡 Média | PARCIAL — cores, texto e cabeçalhos; faltam componentes (sem gates) | — |
 | [OS-024](os/OS-024.md) | Faixas da avaliação por intervalo ("Até 5 · De 6 a 13 · De 14 a 21") | 🟡 Média | NO AR — falta conferência do Everton (`efbbf88` já está no `origin/main`) | OP-01 |
 | [OS-025](os/OS-025.md) | Instrução opcional em cada questão da avaliação | 🟡 Média | EM REVISÃO — feita pelo Cérebro, sem Gates; no `origin/main` (`02fd756`) | — |
 | [OS-026](os/OS-026.md) | Leads CRM só com quem não fechou; Central de Clientes só com quem fechou ou comprou | 🟠 Alta | EM REVISÃO — feita pelo Cérebro, sem Gates; no `origin/main` (`02fd756`) | — |

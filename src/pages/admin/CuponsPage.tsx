@@ -1,3 +1,5 @@
+import Botao from '@/components/ui/Botao'
+import Cabecalho from '@/components/ui/Cabecalho'
 import { useState, useEffect } from 'react'
 import {
   Plus, Trash2, X, Check, Loader2, Ticket,
@@ -62,7 +64,7 @@ export default function CuponsPage() {
 
   const inputCls = 'w-full rounded-xl px-4 py-2.5 text-[13px] text-ink placeholder:text-ink-faint outline-none transition-all'
   const inputSty = { background: BG_INPUT, border: `1px solid ${BORDER}` }
-  const labelCls = 'block text-[12px] font-semibold text-ink-mute mb-1.5 uppercase tracking-wider'
+  const labelCls = 'block text-[13px] font-semibold text-ink-mute mb-1.5'
 
   async function load() {
     setLoading(true)
@@ -120,41 +122,35 @@ export default function CuponsPage() {
       <div className="max-w-4xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
 
         {/* ── Header ── */}
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-[18px] font-bold text-[#DADCE6] tracking-tight">Cupons de Desconto</h1>
-            <p className="text-[12px] mt-0.5" style={{ color: INK_MUTE }}>
-              Códigos aplicados no formulário de pagamento
-            </p>
-          </div>
+        <Cabecalho
+          titulo="Cupons de Desconto"
+          descricao={<>
+            Códigos aplicados no formulário de pagamento
+          </>}
+          acoes={<>
           {!creating && (
-            <button
-              onClick={() => setCreating(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-semibold text-white transition-all cursor-pointer"
-              style={{ background: ACCENT, boxShadow: '0 4px 16px rgba(232,82,26,0.25)' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#C43E10' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = ACCENT }}
-            >
-              <Plus className="w-3.5 h-3.5" /> Novo Cupom
-            </button>
+            <Botao variante="primario" onClick={() => setCreating(true)}>
+              <Plus className="w-4 h-4" /> Novo Cupom
+            </Botao>
           )}
-        </div>
+          </>}
+        />
 
         {/* ── KPI row ── */}
         <div className="grid grid-cols-3 gap-3">
           {[
-            { label: 'Cupons Ativos',  value: activeCount,   color: '#34D399' },
+            { label: 'Cupons Ativos',  value: activeCount,   color: 'var(--ok)' },
             { label: 'Inativos',       value: inactiveCount, color: INK_SUB },
-            { label: 'Usos Totais',    value: totalUses,     color: '#FB923C' },
+            { label: 'Usos Totais',    value: totalUses,     color: 'var(--atencao)' },
           ].map(item => (
             <div
               key={item.label}
               className="p-4 rounded-xl flex flex-col gap-1.5"
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}
             >
-              <span className="text-[11px]" style={{ color: INK_MUTE }}>{item.label}</span>
+              <span className="text-[13px]" style={{ color: INK_MUTE }}>{item.label}</span>
               <p className="text-[26px] font-bold tabular-nums leading-none"
-                style={{ color: loading ? '#ffffff15' : item.color }}>
+                style={{ color: loading ? 'var(--linha)' : item.color }}>
                 {loading ? '—' : item.value}
               </p>
             </div>
@@ -166,10 +162,10 @@ export default function CuponsPage() {
           <form
             onSubmit={handleCreate}
             className="rounded-xl p-5 flex flex-col gap-4"
-            style={{ background: 'rgba(232,82,26,0.04)', border: '1px solid rgba(232,82,26,0.15)' }}
+            style={{ background: 'color-mix(in srgb, var(--laranja-acao) 4%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 15%, transparent)' }}
           >
             <div className="flex items-center justify-between">
-              <p className="text-[13.5px] font-bold text-[#DADCE6]">Novo Cupom</p>
+              <p className="text-[13.5px] font-bold text-[var(--texto)]">Novo Cupom</p>
               <button
                 type="button"
                 onClick={() => { setCreating(false); setForm(BLANK_FORM) }}
@@ -188,7 +184,7 @@ export default function CuponsPage() {
                   placeholder="Ex: BRIDGE10"
                   className={inputCls + ' font-mono'}
                   style={inputSty}
-                  onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'rgba(232,82,26,0.4)' }}
+                  onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 40%, transparent)' }}
                   onBlur={e  => { (e.target as HTMLInputElement).style.borderColor = BORDER }}
                 />
               </div>
@@ -200,7 +196,7 @@ export default function CuponsPage() {
                   placeholder="Ex: Desconto de boas-vindas"
                   className={inputCls}
                   style={inputSty}
-                  onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'rgba(232,82,26,0.4)' }}
+                  onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 40%, transparent)' }}
                   onBlur={e  => { (e.target as HTMLInputElement).style.borderColor = BORDER }}
                 />
               </div>
@@ -230,7 +226,7 @@ export default function CuponsPage() {
                   placeholder={form.discount_type === 'percentage' ? '10' : '50.00'}
                   className={inputCls}
                   style={inputSty}
-                  onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'rgba(232,82,26,0.4)' }}
+                  onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 40%, transparent)' }}
                   onBlur={e  => { (e.target as HTMLInputElement).style.borderColor = BORDER }}
                 />
               </div>
@@ -260,7 +256,7 @@ export default function CuponsPage() {
                   placeholder="Ilimitado"
                   className={inputCls}
                   style={inputSty}
-                  onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'rgba(232,82,26,0.4)' }}
+                  onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 40%, transparent)' }}
                   onBlur={e  => { (e.target as HTMLInputElement).style.borderColor = BORDER }}
                 />
               </div>
@@ -272,7 +268,7 @@ export default function CuponsPage() {
                   onChange={e => setForm(f => ({ ...f, expires_at: e.target.value }))}
                   className={inputCls + ' cursor-pointer'}
                   style={{ ...inputSty, colorScheme: 'dark' }}
-                  onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'rgba(232,82,26,0.4)' }}
+                  onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 40%, transparent)' }}
                   onBlur={e  => { (e.target as HTMLInputElement).style.borderColor = BORDER }}
                 />
               </div>
@@ -289,9 +285,9 @@ export default function CuponsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex items-center gap-2 px-5 py-2 rounded-xl text-[13px] font-semibold text-white transition-all disabled:opacity-50 cursor-pointer"
+                className="flex items-center gap-2 px-5 py-2 rounded-xl text-[13px] font-semibold text-on-laranja transition-all disabled:opacity-50 cursor-pointer"
                 style={{ background: ACCENT }}
-                onMouseEnter={e => { if (!saving) (e.currentTarget as HTMLButtonElement).style.background = '#C43E10' }}
+                onMouseEnter={e => { if (!saving) (e.currentTarget as HTMLButtonElement).style.background = 'var(--laranja-acao)' }}
                 onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = ACCENT }}
               >
                 {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
@@ -310,12 +306,12 @@ export default function CuponsPage() {
           <div className="flex flex-col items-center justify-center py-20 gap-3">
             <div
               className="w-12 h-12 rounded-xl flex items-center justify-center"
-              style={{ background: 'rgba(232,82,26,0.08)', border: '1px solid rgba(232,82,26,0.15)' }}
+              style={{ background: 'color-mix(in srgb, var(--laranja-acao) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 15%, transparent)' }}
             >
-              <Ticket className="w-5 h-5 text-[#E8521A]" />
+              <Ticket className="w-5 h-5 text-[var(--laranja-texto)]" />
             </div>
             <p className="text-[13px]" style={{ color: INK_FAINT }}>Nenhum cupom criado ainda.</p>
-            <p className="text-[11px]" style={{ color: BG_CARD2 }}>Clique em "Novo Cupom" para começar.</p>
+            <p className="text-[13px]" style={{ color: BG_CARD2 }}>Clique em "Novo Cupom" para começar.</p>
           </div>
         ) : (
           <div
@@ -324,7 +320,7 @@ export default function CuponsPage() {
           >
             {/* Header */}
             <div
-              className="grid px-5 py-3 text-[10px] font-semibold uppercase tracking-wider"
+              className="grid px-5 py-3 text-[13px] font-semibold"
               style={{
                 gridTemplateColumns: '1fr 1fr 80px 100px 80px 44px',
                 color: INK_FAINT,
@@ -346,7 +342,7 @@ export default function CuponsPage() {
               return (
                 <div
                   key={c.id}
-                  className="group grid items-center px-5 py-3 transition-all hover:bg-white/[0.02]"
+                  className="group grid items-center px-5 py-3 transition-all hover:bg-tint/[0.02]"
                   style={{
                     gridTemplateColumns: '1fr 1fr 80px 100px 80px 44px',
                     borderBottom: idx < coupons.length - 1 ? '1px solid rgba(var(--tint), 0.03)' : 'none',
@@ -356,39 +352,39 @@ export default function CuponsPage() {
                   {/* Code */}
                   <div>
                     <span
-                      className="font-mono font-bold text-[12.5px] px-2 py-0.5 rounded-md"
+                      className="font-mono font-bold text-[13px] px-2 py-0.5 rounded-md"
                       style={{
-                        background: c.active ? 'rgba(232,82,26,0.1)' : 'rgba(var(--tint), 0.04)',
-                        color:      c.active ? '#E8521A'              : INK_SUB,
-                        border:     `1px solid ${c.active ? 'rgba(232,82,26,0.2)' : 'rgba(var(--tint), 0.07)'}`,
+                        background: c.active ? 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)' : 'rgba(var(--tint), 0.04)',
+                        color:      c.active ? 'var(--laranja-texto)'              : INK_SUB,
+                        border:     `1px solid ${c.active ? 'color-mix(in srgb, var(--laranja-acao) 20%, transparent)' : 'rgba(var(--tint), 0.07)'}`,
                       }}
                     >
                       {c.code}
                     </span>
                     {c.description && (
-                      <p className="text-[10.5px] mt-0.5 truncate" style={{ color: INK_FAINT }}>{c.description}</p>
+                      <p className="text-[13px] mt-0.5 truncate" style={{ color: INK_FAINT }}>{c.description}</p>
                     )}
                   </div>
 
                   {/* Discount */}
                   <div>
-                    <p className="text-[13px] font-semibold text-[#DADCE6]">{discountLabel(c)}</p>
+                    <p className="text-[13px] font-semibold text-[var(--texto)]">{discountLabel(c)}</p>
                     {c.expires_at && (
-                      <p className="text-[10px]" style={{ color: expired ? '#EF4444' : INK_FAINT }}>
+                      <p className="text-[13px]" style={{ color: expired ? 'var(--erro)' : INK_FAINT }}>
                         {expired ? 'Expirado' : `Expira ${fmtDate(c.expires_at)}`}
                       </p>
                     )}
                   </div>
 
                   {/* Uses */}
-                  <p className="text-[12.5px] tabular-nums" style={{ color: INK_SUB }}>
+                  <p className="text-[13px] tabular-nums" style={{ color: INK_SUB }}>
                     {c.uses_count}{c.max_uses !== null ? `/${c.max_uses}` : ''}
                   </p>
 
                   {/* Applies to */}
                   <span
-                    className="text-[10px] font-medium px-1.5 py-0.5 rounded self-center"
-                    style={{ background: 'rgba(var(--tint), 0.05)', color: '#7B7E92' }}
+                    className="text-[13px] font-medium px-1.5 py-0.5 rounded self-center"
+                    style={{ background: 'rgba(var(--tint), 0.05)', color: 'var(--texto-mute)' }}
                   >
                     {appliesToLabel(c.applies_to)}
                   </span>
@@ -401,7 +397,7 @@ export default function CuponsPage() {
                     style={{ width: 36, height: 20, background: c.active ? ACCENT : 'rgba(var(--tint), 0.1)' }}
                   >
                     <span
-                      className="absolute top-0.5 left-0.5 rounded-full bg-white transition-transform duration-200"
+                      className="absolute top-0.5 left-0.5 rounded-full bg-superficie transition-transform duration-200"
                       style={{ width: 16, height: 16, transform: c.active ? 'translateX(16px)' : 'none' }}
                     />
                   </button>
@@ -411,9 +407,9 @@ export default function CuponsPage() {
                     onClick={() => handleDelete(c.id)}
                     className="opacity-0 group-hover:opacity-100 flex items-center justify-center w-7 h-7 rounded-lg transition-all cursor-pointer"
                     style={{
-                      background: 'rgba(239,68,68,0.07)',
-                      border: '1px solid rgba(239,68,68,0.12)',
-                      color: '#F87171',
+                      background: 'color-mix(in srgb, var(--erro) 7%, transparent)',
+                      border: '1px solid color-mix(in srgb, var(--erro) 12%, transparent)',
+                      color: 'var(--erro)',
                     }}
                     title="Excluir cupom"
                   >

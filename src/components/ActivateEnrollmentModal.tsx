@@ -13,14 +13,14 @@ const inputStyle = { background: BG_INPUT, border: `1px solid ${BORDER}` }
 const selectCls = inputCls + ' appearance-none cursor-pointer'
 
 function focusBorder(e: React.FocusEvent<HTMLElement>) {
-  e.target.style.borderColor = 'rgba(232,82,26,0.45)'
+  e.target.style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 45%, transparent)'
 }
 function blurBorder(e: React.FocusEvent<HTMLElement>) {
   e.target.style.borderColor = BORDER
 }
 
 function Lbl({ children }: { children: React.ReactNode }) {
-  return <label className="text-[10.5px] font-medium text-ink-mute">{children}</label>
+  return <label className="text-[13px] font-medium text-ink-mute">{children}</label>
 }
 
 export default function ActivateEnrollmentModal({ student, onClose }: {
@@ -92,7 +92,7 @@ export default function ActivateEnrollmentModal({ student, onClose }: {
               <UserCheck className="w-4 h-4 shrink-0" style={{ color: ACCENT }} />
               Ativar matrícula
             </p>
-            <p className="text-[11.5px] text-ink-mute mt-1 truncate">{student.student_name}</p>
+            <p className="text-[13px] text-ink-mute mt-1 truncate">{student.student_name}</p>
           </div>
           <button onClick={onClose}
             className="p-1.5 rounded-lg text-ink-mute hover:text-ink hover:bg-tint/6 transition-all shrink-0">
@@ -105,17 +105,17 @@ export default function ActivateEnrollmentModal({ student, onClose }: {
           {/* Recomendação da avaliação */}
           {recClass && (
             <div className="rounded-xl px-3.5 py-3 flex flex-col gap-1.5"
-              style={{ background: 'rgba(94,234,212,0.06)', border: '1px solid rgba(94,234,212,0.2)' }}>
-              <p className="text-[11.5px] font-medium flex items-center gap-1.5" style={{ color: '#5EEAD4' }}>
+              style={{ background: 'color-mix(in srgb, var(--ok) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--ok) 20%, transparent)' }}>
+              <p className="text-[13px] font-medium flex items-center gap-1.5" style={{ color: 'var(--ok)' }}>
                 <Sparkles className="w-3 h-3 shrink-0" />
                 A avaliação indicou {recClass.name}
               </p>
-              <p className="text-[11px] text-ink-mute tabular-nums">
+              <p className="text-[13px] text-ink-mute tabular-nums">
                 {formatSchedule(recClass.sessions)}
                 {recommended.data?.recommended_level && ` · nível ${recommended.data.recommended_level}`}
               </p>
               {recommended.data?.outcome_note && (
-                <p className="text-[11px] text-ink-mute whitespace-pre-wrap">
+                <p className="text-[13px] text-ink-mute whitespace-pre-wrap">
                   {recommended.data.outcome_note}
                 </p>
               )}
@@ -142,12 +142,12 @@ export default function ActivateEnrollmentModal({ student, onClose }: {
               })}
             </select>
             {options.length === 0 && (
-              <p className="text-[11px] text-ink-mute">
+              <p className="text-[13px] text-ink-mute">
                 Nenhuma aula ativa cadastrada — crie em Aulas antes de ativar.
               </p>
             )}
             {chosenFull && (
-              <p className="text-[11px] flex items-start gap-1.5" style={{ color: '#FCD34D' }}>
+              <p className="text-[13px] flex items-start gap-1.5" style={{ color: 'var(--atencao)' }}>
                 <AlertCircle className="w-3 h-3 shrink-0 mt-0.5" />
                 Esta aula já está na capacidade ({chosenOccupied}/{chosen?.capacity}).
                 Dá para ativar de todo jeito, mas vale conferir.
@@ -173,7 +173,7 @@ export default function ActivateEnrollmentModal({ student, onClose }: {
             </div>
           </div>
 
-          <p className="text-[11px] text-ink-faint leading-relaxed flex items-start gap-1.5">
+          <p className="text-[13px] text-ink-faint leading-relaxed flex items-start gap-1.5">
             <Users className="w-3 h-3 shrink-0 mt-0.5" />
             Ao ativar, o aluno passa a ocupar vaga na aula e aparece no portal do
             professor responsável.
@@ -182,17 +182,17 @@ export default function ActivateEnrollmentModal({ student, onClose }: {
 
         <div className="px-5 py-4 flex items-center gap-2 flex-wrap" style={{ borderTop: `1px solid ${BORDER2}` }}>
           {error && (
-            <p className="text-[11px] flex items-start gap-1.5 w-full" style={{ color: '#F87171' }}>
+            <p className="text-[13px] flex items-start gap-1.5 w-full" style={{ color: 'var(--erro)' }}>
               <AlertCircle className="w-3 h-3 shrink-0 mt-0.5" /> {error}
             </p>
           )}
           <button onClick={onClose}
-            className="px-4 py-2 rounded-xl text-[12.5px] font-medium text-ink-sub hover:text-ink hover:bg-tint/5 transition-all ml-auto">
+            className="px-4 py-2 rounded-xl text-[13px] font-medium text-ink-sub hover:text-ink hover:bg-tint/5 transition-all ml-auto">
             Cancelar
           </button>
           <button onClick={submit} disabled={activate.isPending}
-            className="px-4 py-2 rounded-xl text-[12.5px] font-semibold flex items-center gap-2 transition-all disabled:opacity-40"
-            style={{ background: ACCENT, color: '#fff' }}>
+            className="px-4 py-2 rounded-xl text-[13px] font-semibold flex items-center gap-2 transition-all disabled:opacity-40"
+            style={{ background: ACCENT, color: 'var(--on-laranja)' }}>
             {activate.isPending
               ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
               : <Save className="w-3.5 h-3.5" />}

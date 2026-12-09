@@ -1,3 +1,6 @@
+import Botao from '@/components/ui/Botao'
+import Cabecalho from '@/components/ui/Cabecalho'
+import { alfa } from '@/lib/alfa'
 import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -22,10 +25,10 @@ import { TZ } from '@/lib/timezone'
 // ── Config ────────────────────────────────────────────────────
 
 const STATUS_CONFIG = {
-  rascunho:  { label: 'Rascunho',  color: '#FDBA74', bg: 'rgba(253,186,116,0.08)', border: 'rgba(253,186,116,0.2)',  icon: UserPlus     },
-  ativo:     { label: 'Ativo',     color: '#34D399', bg: 'rgba(52,211,153,0.08)',  border: 'rgba(52,211,153,0.18)',  icon: CheckCircle2 },
-  trancado:  { label: 'Trancado',  color: '#FCD34D', bg: 'rgba(251,191,36,0.08)',  border: 'rgba(251,191,36,0.2)',   icon: PauseCircle  },
-  cancelado: { label: 'Cancelado', color: '#F87171', bg: 'rgba(239,68,68,0.07)',   border: 'rgba(239,68,68,0.18)',   icon: XCircle      },
+  rascunho:  { label: 'Rascunho',  color: 'var(--atencao)', bg: 'color-mix(in srgb, var(--atencao) 8%, transparent)', border: 'color-mix(in srgb, var(--atencao) 20%, transparent)',  icon: UserPlus     },
+  ativo:     { label: 'Ativo',     color: 'var(--ok)', bg: 'color-mix(in srgb, var(--ok) 8%, transparent)',  border: 'color-mix(in srgb, var(--ok) 18%, transparent)',  icon: CheckCircle2 },
+  trancado:  { label: 'Trancado',  color: 'var(--atencao)', bg: 'color-mix(in srgb, var(--atencao) 8%, transparent)',  border: 'color-mix(in srgb, var(--atencao) 20%, transparent)',   icon: PauseCircle  },
+  cancelado: { label: 'Cancelado', color: 'var(--erro)', bg: 'color-mix(in srgb, var(--erro) 7%, transparent)',   border: 'color-mix(in srgb, var(--erro) 18%, transparent)',   icon: XCircle      },
 }
 
 const SUBJECT_LABEL: Record<StudentSubject, string> = {
@@ -53,12 +56,12 @@ const CANCEL_REASON_LABEL: Record<CancelReason, string> = {
 }
 
 const CANCEL_COLORS: Record<CancelReason, string> = {
-  financeiro:       '#F87171',
-  horario:          '#FCD34D',
-  mudanca:          '#93C5FD',
-  desistencia:      '#F9A8D4',
-  nao_identificado: '#6B7280',
-  outro:            '#C4B5FD',
+  financeiro:       'var(--erro)',
+  horario:          'var(--atencao)',
+  mudanca:          'var(--info)',
+  desistencia:      'var(--cat-rosa)',
+  nao_identificado: 'var(--texto-mute)',
+  outro:            'var(--cat-roxo)',
 }
 
 // ── Helpers ───────────────────────────────────────────────────
@@ -112,16 +115,16 @@ function DonutChart({ data }: { data: { label: string; count: number; color: str
             style={{ transform: 'rotate(-90deg)', transformOrigin: `${cx}px ${cy}px` }}
           />
         ))}
-        <text x={cx} y={cy - 6} textAnchor="middle" fill="#EDEDED" fontSize={22} fontWeight="700">{total}</text>
-        <text x={cx} y={cy + 12} textAnchor="middle" fill="rgba(var(--tint), 0.3)" fontSize={10}>cancelamentos</text>
+        <text x={cx} y={cy - 6} textAnchor="middle" fill="var(--texto)" fontSize={22} fontWeight="700">{total}</text>
+        <text x={cx} y={cy + 12} textAnchor="middle" fill="var(--texto-mute)" fontSize={10}>cancelamentos</text>
       </svg>
 
       <div className="flex flex-col gap-2">
         {slices.map((s, i) => (
           <div key={i} className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: s.color }} />
-            <span className="text-[12px] text-ink-sub">{s.label}</span>
-            <span className="text-[12px] font-semibold text-ink ml-auto pl-4">{s.count}</span>
+            <span className="text-[13px] text-ink-sub">{s.label}</span>
+            <span className="text-[13px] font-semibold text-ink ml-auto pl-4">{s.count}</span>
           </div>
         ))}
       </div>
@@ -134,7 +137,7 @@ function DonutChart({ data }: { data: { label: string; count: number; color: str
 function DrawerSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-ink-faint border-b pb-2"
+      <p className="text-[13px] font-semibold text-ink-faint border-b pb-2"
         style={{ borderColor: BORDER2 }}>
         {title}
       </p>
@@ -153,11 +156,11 @@ function InheritedRow({ icon: Icon, value, href }: {
       <Icon className="w-3 h-3 text-ink-faint shrink-0" />
       {href ? (
         <a href={href} target="_blank" rel="noreferrer"
-          className="text-[12px] text-ink-sub hover:text-ink transition-colors truncate">
+          className="text-[13px] text-ink-sub hover:text-ink transition-colors truncate">
           {value}
         </a>
       ) : (
-        <p className="text-[12px] text-ink-sub truncate">{value}</p>
+        <p className="text-[13px] text-ink-sub truncate">{value}</p>
       )}
     </div>
   )
@@ -166,7 +169,7 @@ function InheritedRow({ icon: Icon, value, href }: {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-[10px] font-semibold uppercase tracking-wider text-ink-mute">{label}</label>
+      <label className="text-[13px] font-semibold text-ink-mute">{label}</label>
       {children}
     </div>
   )
@@ -177,7 +180,7 @@ const inputStyle = { background: BG_INPUT, border: `1px solid ${BORDER}` }
 const selectCls = inputCls + ' appearance-none cursor-pointer'
 
 function focusBorder(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
-  (e.target as HTMLElement).style.borderColor = 'rgba(232,82,26,0.45)'
+  (e.target as HTMLElement).style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 45%, transparent)'
 }
 function blurBorder(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
   (e.target as HTMLElement).style.borderColor = BORDER
@@ -304,7 +307,7 @@ function StudentDrawer({ student, onClose }: { student: Student | null; onClose:
               {isEdit ? 'Editar Aluno' : 'Novo Aluno'}
             </p>
             {isEdit && (
-              <p className="text-[12px] text-ink-mute mt-0.5">{student?.student_name}</p>
+              <p className="text-[13px] text-ink-mute mt-0.5">{student?.student_name}</p>
             )}
           </div>
           <button onClick={onClose}
@@ -406,10 +409,10 @@ function StudentDrawer({ student, onClose }: { student: Student | null; onClose:
                 <div className="flex gap-2">
                   {JLPT_LEVELS.map(lv => (
                     <button key={lv} onClick={() => set('jlpt_level', lv === form.jlpt_level ? null : lv)}
-                      className="flex-1 py-2 rounded-xl text-[12px] font-semibold transition-all"
+                      className="flex-1 py-2 rounded-xl text-[13px] font-semibold transition-all"
                       style={form.jlpt_level === lv
-                        ? { background: 'rgba(232,82,26,0.2)', color: '#F0643A', border: '1px solid rgba(232,82,26,0.4)' }
-                        : { background: BG_INPUT, color: 'rgba(var(--tint), 0.35)', border: `1px solid ${BORDER}` }}>
+                        ? { background: 'color-mix(in srgb, var(--laranja-acao) 20%, transparent)', color: 'var(--laranja-texto)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 40%, transparent)' }
+                        : { background: BG_INPUT, color: 'var(--texto-mute)', border: `1px solid ${BORDER}` }}>
                       {lv}
                     </button>
                   ))}
@@ -453,7 +456,7 @@ function StudentDrawer({ student, onClose }: { student: Student | null; onClose:
                 ))}
               </select>
               {classOptions.length === 0 && (
-                <p className="text-[11px] text-ink-mute">
+                <p className="text-[13px] text-ink-mute">
                   Nenhuma aula ativa cadastrada — crie em Aulas.
                 </p>
               )}
@@ -462,7 +465,7 @@ function StudentDrawer({ student, onClose }: { student: Student | null; onClose:
             {selectedClass && (
               <div className="rounded-xl px-3.5 py-3 flex flex-col gap-2"
                 style={{ background: BG_INPUT, border: `1px solid ${BORDER}` }}>
-                <p className="text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint">
+                <p className="text-[13px] font-semibold text-ink-faint">
                   Herdado da aula
                 </p>
                 <div className="flex flex-col gap-1.5">
@@ -482,7 +485,7 @@ function StudentDrawer({ student, onClose }: { student: Student | null; onClose:
                     <InheritedRow icon={BookOpen} value={selectedClass.classroom_link} href={selectedClass.classroom_link} />
                   )}
                 </div>
-                <p className="text-[11px] text-ink-faint leading-relaxed">
+                <p className="text-[13px] text-ink-faint leading-relaxed">
                   Para mudar horário, professor ou links, edite a aula — a alteração
                   vale para todos os alunos dela.
                 </p>
@@ -544,10 +547,10 @@ function StudentDrawer({ student, onClose }: { student: Student | null; onClose:
                 const Icon = cfg.icon
                 return (
                   <button key={s} onClick={() => set('status', s)}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[12px] font-semibold transition-all"
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[13px] font-semibold transition-all"
                     style={form.status === s
                       ? { background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}` }
-                      : { background: BG_INPUT, color: 'rgba(var(--tint), 0.35)', border: `1px solid ${BORDER}` }}>
+                      : { background: BG_INPUT, color: 'var(--texto-mute)', border: `1px solid ${BORDER}` }}>
                     <Icon className="w-3.5 h-3.5" /> {cfg.label}
                   </button>
                 )
@@ -609,7 +612,7 @@ function StudentDrawer({ student, onClose }: { student: Student | null; onClose:
         {/* Footer */}
         <div className="px-6 py-4 flex flex-col gap-3 shrink-0" style={{ borderTop: `1px solid ${BORDER}` }}>
           {error && (
-            <p className="text-[12px] flex items-start gap-1.5" style={{ color: DANGER }}>
+            <p className="text-[13px] flex items-start gap-1.5" style={{ color: DANGER }}>
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> {error}
             </p>
           )}
@@ -620,8 +623,8 @@ function StudentDrawer({ student, onClose }: { student: Student | null; onClose:
             Cancelar
           </button>
           <button onClick={save} disabled={isPending || !form.student_name.trim()}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-white transition-all disabled:opacity-50"
-            style={{ background: '#E8521A' }}>
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-on-laranja transition-all disabled:opacity-50"
+            style={{ background: 'var(--laranja-acao)' }}>
             {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             {isEdit ? 'Salvar alterações' : 'Cadastrar aluno'}
           </button>
@@ -648,12 +651,12 @@ function DeleteConfirm({ student, onClose }: { student: Student; onClose: () => 
         style={{ background: BG_CARD2, border: `1px solid ${BORDER}` }}>
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center"
-            style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)' }}>
-            <AlertTriangle className="w-5 h-5 text-red-400" />
+            style={{ background: 'color-mix(in srgb, var(--erro) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--erro) 20%, transparent)' }}>
+            <AlertTriangle className="w-5 h-5 text-[var(--erro)]" />
           </div>
           <div>
             <p className="text-[14px] font-bold text-ink">Excluir aluno?</p>
-            <p className="text-[12px] text-ink-mute mt-0.5">Esta ação não pode ser desfeita.</p>
+            <p className="text-[13px] text-ink-mute mt-0.5">Esta ação não pode ser desfeita.</p>
           </div>
         </div>
         <p className="text-[13px] text-ink-sub">
@@ -666,8 +669,8 @@ function DeleteConfirm({ student, onClose }: { student: Student; onClose: () => 
             Cancelar
           </button>
           <button onClick={confirm} disabled={deleteMutation.isPending}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-white"
-            style={{ background: '#DC2626' }}>
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-semibold text-texto"
+            style={{ background: 'var(--erro)' }}>
             {deleteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
             Excluir
           </button>
@@ -701,8 +704,8 @@ function StudentRow({ student, onOpen, onEdit, onDelete }: {
       {/* Aluno / Responsável */}
       <td className="px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0"
-            style={{ background: 'rgba(232,82,26,0.1)', color: '#E8521A' }}>
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center text-[13px] font-bold shrink-0"
+            style={{ background: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)', color: 'var(--laranja-texto)' }}>
             {initials(student.student_name)}
           </div>
           <div className="min-w-0">
@@ -711,12 +714,12 @@ function StudentRow({ student, onOpen, onEdit, onDelete }: {
               {student.student_name}
             </button>
             {student.responsible_name && (
-              <p className="text-[11px] text-ink-mute truncate mt-0.5 flex items-center gap-1">
+              <p className="text-[13px] text-ink-mute truncate mt-0.5 flex items-center gap-1">
                 <User className="w-2.5 h-2.5 shrink-0" /> {student.responsible_name}
               </p>
             )}
             {(student.phone_responsible ?? student.phone_student) && (
-              <p className="text-[11px] text-ink-mute truncate mt-0.5 flex items-center gap-1 tabular-nums">
+              <p className="text-[13px] text-ink-mute truncate mt-0.5 flex items-center gap-1 tabular-nums">
                 <Phone className="w-2.5 h-2.5 shrink-0" />
                 {student.phone_responsible ?? student.phone_student}
               </p>
@@ -729,26 +732,26 @@ function StudentRow({ student, onOpen, onEdit, onDelete }: {
       <td className="px-5 py-3.5">
         {subjectLabel ? (
           <div>
-            <p className="text-[12px] font-medium text-ink">{subjectLabel}</p>
-            {levelLabel && <p className="text-[10px] text-ink-mute mt-0.5">{levelLabel}</p>}
+            <p className="text-[13px] font-medium text-ink">{subjectLabel}</p>
+            {levelLabel && <p className="text-[13px] text-ink-mute mt-0.5">{levelLabel}</p>}
           </div>
-        ) : <span className="text-[12px] text-ink-faint">—</span>}
+        ) : <span className="text-[13px] text-ink-faint">—</span>}
       </td>
 
       {/* Professor */}
       <td className="px-5 py-3.5">
-        <p className="text-[12px] text-ink-sub truncate max-w-[130px]">
+        <p className="text-[13px] text-ink-sub truncate max-w-[130px]">
           {student.class?.teacher?.name ?? '—'}
         </p>
       </td>
 
       {/* Horário */}
       <td className="px-5 py-3.5">
-        <p className="text-[12px] text-ink-sub tabular-nums">
+        <p className="text-[13px] text-ink-sub tabular-nums">
           {student.class ? formatSchedule(student.class.sessions) : '—'}
         </p>
         {student.class && (
-          <p className="text-[10px] text-ink-faint truncate max-w-[130px] mt-0.5">
+          <p className="text-[13px] text-ink-faint truncate max-w-[130px] mt-0.5">
             {student.class.name}
           </p>
         )}
@@ -756,15 +759,15 @@ function StudentRow({ student, onOpen, onEdit, onDelete }: {
 
       {/* Mensalidade */}
       <td className="px-5 py-3.5">
-        <p className="text-[12px] font-semibold text-ink tabular-nums">{fmtCurrency(student.monthly_fee)}</p>
+        <p className="text-[13px] font-semibold text-ink tabular-nums">{fmtCurrency(student.monthly_fee)}</p>
         {student.payment_method && (
-          <p className="text-[10px] text-ink-faint mt-0.5 capitalize">
+          <p className="text-[13px] text-ink-faint mt-0.5 capitalize">
             {student.payment_method === 'deposito' ? 'Depósito' : student.payment_method === 'dinheiro' ? 'Dinheiro' : 'Stripe'}
           </p>
         )}
         {student.lead && student.lead.payment_status !== 'none' && (
-          <p className="text-[10px] font-semibold mt-0.5"
-            style={{ color: student.lead.payment_status === 'confirmed' ? '#34D399' : '#FCD34D' }}>
+          <p className="text-[13px] font-semibold mt-0.5"
+            style={{ color: student.lead.payment_status === 'confirmed' ? 'var(--ok)' : 'var(--atencao)' }}>
             {student.lead.payment_status === 'confirmed' ? 'Pago' : 'Em aberto'}
           </p>
         )}
@@ -772,22 +775,22 @@ function StudentRow({ student, onOpen, onEdit, onDelete }: {
 
       {/* Início */}
       <td className="px-5 py-3.5">
-        <p className="text-[12px] text-ink-mute">{fmtDate(student.start_date)}</p>
+        <p className="text-[13px] text-ink-mute">{fmtDate(student.start_date)}</p>
       </td>
 
       {/* Status */}
       <td className="px-5 py-3.5">
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold"
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[13px] font-semibold"
           style={{ background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}` }}>
           <Icon className="w-3 h-3" /> {cfg.label}
         </span>
         {student.status === 'cancelado' && student.cancel_reason && (
-          <p className="text-[10px] text-ink-faint mt-1">
+          <p className="text-[13px] text-ink-faint mt-1">
             {CANCEL_REASON_LABEL[student.cancel_reason]}
           </p>
         )}
         {student.status === 'trancado' && student.lock_end && (
-          <p className="text-[10px] text-ink-faint mt-1">até {fmtDate(student.lock_end)}</p>
+          <p className="text-[13px] text-ink-faint mt-1">até {fmtDate(student.lock_end)}</p>
         )}
       </td>
 
@@ -795,24 +798,24 @@ function StudentRow({ student, onOpen, onEdit, onDelete }: {
       <td className="px-4 py-3.5" style={{ width: 88 }}>
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all justify-end">
           <button onClick={onOpen}
-            className="p-1.5 rounded-lg text-ink-mute hover:text-[#E8521A] hover:bg-orange-500/10 transition-colors"
+            className="p-1.5 rounded-lg text-ink-mute hover:text-[var(--laranja-texto)] hover:bg-[color-mix(in_srgb,var(--atencao)_10%,transparent)] transition-colors"
             title="Ver histórico">
             <Eye className="w-3.5 h-3.5" />
           </button>
           <button onClick={onEdit}
-            className="p-1.5 rounded-lg text-ink-mute hover:text-[#93C5FD] hover:bg-blue-500/10 transition-colors"
+            className="p-1.5 rounded-lg text-ink-mute hover:text-[var(--info)] hover:bg-[color-mix(in_srgb,var(--info)_10%,transparent)] transition-colors"
             title="Editar">
             <Edit2 className="w-3.5 h-3.5" />
           </button>
           {student.termo_url && (
             <a href={student.termo_url} target="_blank" rel="noopener noreferrer"
-              className="p-1.5 rounded-lg text-ink-mute hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
+              className="p-1.5 rounded-lg text-ink-mute hover:text-[var(--ok)] hover:bg-[color-mix(in_srgb,var(--ok)_10%,transparent)] transition-colors"
               title="Termo de Adesão">
               <FileText className="w-3.5 h-3.5" />
             </a>
           )}
           <button onClick={onDelete}
-            className="p-1.5 rounded-lg text-ink-mute hover:text-red-400 hover:bg-red-500/10 transition-colors"
+            className="p-1.5 rounded-lg text-ink-mute hover:text-[var(--erro)] hover:bg-[color-mix(in_srgb,var(--erro)_10%,transparent)] transition-colors"
             title="Excluir">
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -868,7 +871,7 @@ function TurmasView({
 
   if (groups.length === 0) return (
     <div className="flex flex-col items-center justify-center py-20 gap-3">
-      <GraduationCap className="w-10 h-10 text-ink-ghost" />
+      <GraduationCap className="w-10 h-10 text-ink-mute" />
       <p className="text-[13px]" style={{ color: INK_FAINT }}>Nenhuma aula encontrada</p>
     </div>
   )
@@ -888,7 +891,7 @@ function TurmasView({
                 <p className="text-[13px] font-semibold text-ink truncate">
                   {group.name}
                 </p>
-                <p className="text-[11px] mt-0.5 truncate tabular-nums" style={{ color: INK_MUTE }}>
+                <p className="text-[13px] mt-0.5 truncate tabular-nums" style={{ color: INK_MUTE }}>
                   {group.schedule} · {group.teacher}
                 </p>
               </div>
@@ -896,8 +899,8 @@ function TurmasView({
                 className="flex items-center justify-center min-w-8 h-8 px-2 rounded-xl shrink-0 text-[13px] font-bold tabular-nums"
                 style={
                   group.capacity != null && group.students.length >= group.capacity
-                    ? { background: 'rgba(239,68,68,0.1)',  color: '#F87171' }
-                    : { background: 'rgba(52,211,153,0.1)', color: '#34D399' }
+                    ? { background: 'color-mix(in srgb, var(--erro) 10%, transparent)',  color: 'var(--erro)' }
+                    : { background: 'color-mix(in srgb, var(--ok) 10%, transparent)', color: 'var(--ok)' }
                 }
               >
                 {group.students.length}
@@ -915,24 +918,24 @@ function TurmasView({
               return (
                 <div
                   key={s.id}
-                  className="group flex items-center gap-3 px-4 py-2.5 transition-all hover:bg-white/[0.02] cursor-pointer"
+                  className="group flex items-center gap-3 px-4 py-2.5 transition-all hover:bg-tint/[0.02] cursor-pointer"
                   style={{ borderBottom: i < group.students.length - 1 ? `1px solid ${BORDER2}` : 'none' }}
                   onClick={() => onOpen(s)}
                 >
                   <div
-                    className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold"
-                    style={{ background: `${cfg.color}18`, color: cfg.color }}
+                    className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-[13px] font-bold"
+                    style={{ background: `${alfa(cfg.color, 9)}`, color: cfg.color }}
                   >
                     {initials(s.student_name)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12.5px] font-medium text-[#DADCE6] truncate">{s.student_name}</p>
+                    <p className="text-[13px] font-medium text-[var(--texto)] truncate">{s.student_name}</p>
                     {s.jlpt_level && (
-                      <p className="text-[10.5px]" style={{ color: INK_MUTE }}>{s.jlpt_level}</p>
+                      <p className="text-[13px]" style={{ color: INK_MUTE }}>{s.jlpt_level}</p>
                     )}
                   </div>
                   {s.monthly_fee != null && (
-                    <p className="text-[11px] tabular-nums shrink-0" style={{ color: INK_SUB }}>
+                    <p className="text-[13px] tabular-nums shrink-0" style={{ color: INK_SUB }}>
                       {new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY' }).format(s.monthly_fee)}
                     </p>
                   )}
@@ -1038,11 +1041,12 @@ export default function StudentsPage() {
         <div className="max-w-7xl w-full mx-auto px-8 py-8 flex flex-col gap-6">
 
           {/* Header */}
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h1 className="text-[20px] font-bold text-ink tracking-tight">Alunos</h1>
-              <p className="text-[13px] text-ink-mute mt-0.5">Cadastro e controle de alunos</p>
-            </div>
+          <Cabecalho
+            titulo="Alunos"
+            descricao={<>
+              Cadastro e controle de alunos
+            </>}
+            acoes={<>
             <div className="flex items-center gap-2">
               {/* View toggle */}
               <div className="flex items-center rounded-xl overflow-hidden"
@@ -1052,8 +1056,8 @@ export default function StudentsPage() {
                   title="Vista em lista"
                   className="flex items-center justify-center px-2.5 py-2 transition-all cursor-pointer"
                   style={view === 'lista'
-                    ? { background: 'rgba(var(--tint), 0.07)', color: '#EDEDED' }
-                    : { color: 'rgba(var(--tint), 0.3)' }}>
+                    ? { background: 'rgba(var(--tint), 0.07)', color: 'var(--texto)' }
+                    : { color: 'var(--texto-mute)' }}>
                   <List className="w-3.5 h-3.5" />
                 </button>
                 <button
@@ -1061,24 +1065,20 @@ export default function StudentsPage() {
                   title="Vista por aulas"
                   className="flex items-center justify-center px-2.5 py-2 transition-all cursor-pointer"
                   style={view === 'turmas'
-                    ? { background: 'rgba(var(--tint), 0.07)', color: '#34D399' }
-                    : { color: 'rgba(var(--tint), 0.3)' }}>
+                    ? { background: 'rgba(var(--tint), 0.07)', color: 'var(--ok)' }
+                    : { color: 'var(--texto-mute)' }}>
                   <LayoutGrid className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <button onClick={exportCSV}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-[12px] font-medium transition-all cursor-pointer"
-                style={{ background: BG_CARD, border: `1px solid ${BORDER}`, color: 'rgba(var(--tint), 0.45)' }}>
-                <Download className="w-3.5 h-3.5" /> Exportar CSV
-              </button>
-              <button
-                onClick={() => { setEditStudent(null); setShowDrawer(true) }}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-semibold text-white transition-all cursor-pointer"
-                style={{ background: '#E8521A' }}>
+              <Botao onClick={exportCSV}>
+                <Download className="w-4 h-4" /> Exportar CSV
+              </Botao>
+              <Botao variante="primario" onClick={() => { setEditStudent(null); setShowDrawer(true) }}>
                 <Plus className="w-4 h-4" /> Novo Aluno
-              </button>
+              </Botao>
             </div>
-          </div>
+            </>}
+          />
 
           {/* Status tabs */}
           <div className="flex items-center gap-2 flex-wrap">
@@ -1093,14 +1093,14 @@ export default function StudentsPage() {
                   className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-[13px] font-medium transition-all"
                   style={active
                     ? { background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}` }
-                    : { background: BG_CARD, border: `1px solid ${BORDER}`, color: 'rgba(var(--tint), 0.4)' }}>
+                    : { background: BG_CARD, border: `1px solid ${BORDER}`, color: 'var(--texto-mute)' }}>
                   <Icon className="w-3.5 h-3.5" />
                   {cfg.label}
                   <span className={cn(
-                    'ml-1 px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums',
+                    'ml-1 px-1.5 py-0.5 rounded-md text-[13px] font-bold tabular-nums',
                     active ? '' : 'text-ink-mute'
                   )}
-                    style={active ? { background: 'rgba(0,0,0,0.2)', color: cfg.color } : { background: 'rgba(var(--tint), 0.06)', color: 'rgba(var(--tint), 0.3)' }}>
+                    style={active ? { background: 'rgba(0,0,0,0.2)', color: cfg.color } : { background: 'rgba(var(--tint), 0.06)', color: 'var(--texto-mute)' }}>
                     {counts[s]}
                   </span>
                 </button>
@@ -1119,7 +1119,7 @@ export default function StudentsPage() {
           {statusTab === 'cancelado' && cancelChart.length > 0 && (
             <div className="rounded-2xl p-6 flex flex-col gap-4"
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-faint">
+              <p className="text-[13px] font-semibold text-ink-faint">
                 Motivos de Cancelamento
               </p>
               <DonutChart data={cancelChart} />
@@ -1149,18 +1149,18 @@ export default function StudentsPage() {
               style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
               <button
                 onClick={() => setSortBy('nome')}
-                className="flex items-center gap-1.5 px-3 py-2 text-[12px] font-medium transition-all"
+                className="flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium transition-all"
                 style={sortBy === 'nome'
-                  ? { background: 'rgba(var(--tint), 0.07)', color: '#EDEDED' }
-                  : { color: 'rgba(var(--tint), 0.35)' }}>
+                  ? { background: 'rgba(var(--tint), 0.07)', color: 'var(--texto)' }
+                  : { color: 'var(--texto-mute)' }}>
                 <ArrowUpDown className="w-3 h-3" /> Nome
               </button>
               <button
                 onClick={() => setSortBy('inicio')}
-                className="flex items-center gap-1.5 px-3 py-2 text-[12px] font-medium transition-all"
+                className="flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium transition-all"
                 style={sortBy === 'inicio'
-                  ? { background: 'rgba(var(--tint), 0.07)', color: '#EDEDED' }
-                  : { color: 'rgba(var(--tint), 0.35)' }}>
+                  ? { background: 'rgba(var(--tint), 0.07)', color: 'var(--texto)' }
+                  : { color: 'var(--texto-mute)' }}>
                 <Calendar className="w-3 h-3" /> Data de Início
               </button>
             </div>
@@ -1179,7 +1179,7 @@ export default function StudentsPage() {
           <div className="rounded-2xl overflow-hidden" style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
             {isLoading ? (
               <div className="flex items-center justify-center py-20">
-                <div className="w-5 h-5 rounded-full border-2 border-[#E8521A] border-t-transparent animate-spin" />
+                <div className="w-5 h-5 rounded-full border-2 border-[var(--laranja-acao)] border-t-transparent animate-spin" />
               </div>
             ) : filtered.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 gap-4">
@@ -1194,7 +1194,7 @@ export default function StudentsPage() {
                   {!search && statusTab === 'ativo' && (
                     <button
                       onClick={() => { setEditStudent(null); setShowDrawer(true) }}
-                      className="text-[12px] text-[#E8521A] hover:underline mt-2">
+                      className="text-[13px] text-[var(--laranja-texto)] hover:underline mt-2">
                       Cadastrar primeiro aluno
                     </button>
                   )}
@@ -1206,8 +1206,8 @@ export default function StudentsPage() {
                   <thead>
                     <tr style={{ borderBottom: '1px solid rgba(var(--tint), 0.05)' }}>
                       {['Aluno / Responsável', 'Matéria', 'Professor', 'Horário', 'Mensalidade', 'Início', 'Status', ''].map((h, i) => (
-                        <th key={i} className="text-left px-5 py-3.5 text-[10px] font-semibold uppercase tracking-wider"
-                          style={{ color: 'rgba(var(--tint), 0.25)' }}>{h}</th>
+                        <th key={i} className="text-left px-5 py-3.5 text-[13px] font-semibold"
+                          style={{ color: 'var(--texto-mute)' }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -1226,10 +1226,10 @@ export default function StudentsPage() {
 
                 <div className="px-5 py-3 flex items-center justify-between"
                   style={{ borderTop: '1px solid rgba(var(--tint), 0.05)' }}>
-                  <p className="text-[11px] text-ink-faint">
+                  <p className="text-[13px] text-ink-faint">
                     {filtered.length} aluno{filtered.length !== 1 ? 's' : ''} {STATUS_CONFIG[statusTab].label.toLowerCase()}{search ? ` · filtro: "${search}"` : ''}
                   </p>
-                  <p className="text-[10px] text-ink-ghost">
+                  <p className="text-[13px] text-ink-mute">
                     {isFetching ? 'Atualizando…' : 'Dados em tempo real'}
                   </p>
                 </div>

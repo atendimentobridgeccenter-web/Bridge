@@ -1,3 +1,4 @@
+import { alfa } from '@/lib/alfa'
 import { useState } from 'react'
 import { useCreateTeacher, useUpdateTeacher } from '@/hooks/useTeachers'
 import type { Teacher, TeacherPatch } from '@/hooks/useTeachers'
@@ -61,7 +62,7 @@ export default function TeacherDrawer({ row, onClose }: { row: Teacher | null; o
       onClose={onClose}
       footer={
         <>
-          {error && <p className="text-[11.5px] mr-auto" style={{ color: '#F87171' }}>{error}</p>}
+          {error && <p className="text-[13px] mr-auto" style={{ color: 'var(--erro)' }}>{error}</p>}
           <GhostBtn onClick={onClose}>Cancelar</GhostBtn>
           <PrimaryBtn onClick={save} loading={saving}>
             {isEdit ? 'Salvar' : 'Criar professor'}
@@ -108,16 +109,16 @@ export default function TeacherDrawer({ row, onClose }: { row: Teacher | null; o
 
       <DrawerSection title="Situação">
         <div className="flex gap-2">
-          {([['ativo', 'Ativo', '#34D399'], ['inativo', 'Inativo', '#6B7280']] as const).map(
+          {([['ativo', 'Ativo', 'var(--ok)'], ['inativo', 'Inativo', 'var(--texto-sub)']] as const).map(
             ([value, label, color]) => {
               const active = form.status === value
               return (
                 <button key={value} onClick={() => set('status', value)}
-                  className="flex-1 px-3 py-2 rounded-xl text-[12px] font-medium transition-all"
+                  className="flex-1 px-3 py-2 rounded-xl text-[13px] font-medium transition-all"
                   style={{
-                    background: active ? `${color}14` : 'transparent',
-                    border: `1px solid ${active ? `${color}33` : BORDER}`,
-                    color: active ? color : 'rgba(var(--tint), 0.35)',
+                    background: active ? alfa(color, 8) : 'transparent',
+                    border: `1px solid ${active ? alfa(color, 20) : BORDER}`,
+                    color: active ? color : 'var(--texto-sub)',
                   }}>
                   {label}
                 </button>

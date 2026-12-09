@@ -33,8 +33,8 @@ const TABS: { id: TabId; icon: React.ElementType; label: string }[] = [
 // ── Status badge ──────────────────────────────────────────────
 
 const STATUS_STYLE: Record<ProductStatus, { label: string; cls: string }> = {
-  published: { label: 'Publicado', cls: 'bg-emerald-500/12 text-emerald-400 border border-emerald-500/20' },
-  draft:     { label: 'Rascunho',  cls: 'bg-amber-500/12  text-amber-400  border border-amber-500/20'    },
+  published: { label: 'Publicado', cls: 'bg-[color-mix(in_srgb,var(--ok)_12%,transparent)] text-[var(--ok)] border border-[color-mix(in_srgb,var(--ok)_20%,transparent)]' },
+  draft:     { label: 'Rascunho',  cls: 'bg-[color-mix(in_srgb,var(--atencao)_12%,transparent)]  text-[var(--atencao)]  border border-[color-mix(in_srgb,var(--atencao)_20%,transparent)]'    },
   archived:  { label: 'Arquivado', cls: 'bg-tint/4        text-ink-mute   border border-tint/8'         },
 }
 
@@ -44,8 +44,8 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return (
     <div className="flex flex-col gap-2">
       <div>
-        <label className="text-[12px] font-semibold text-ink-sub">{label}</label>
-        {hint && <p className="text-[11px] text-ink-faint mt-0.5">{hint}</p>}
+        <label className="text-[13px] font-semibold text-ink-sub">{label}</label>
+        {hint && <p className="text-[13px] text-ink-faint mt-0.5">{hint}</p>}
       </div>
       {children}
     </div>
@@ -67,7 +67,7 @@ function Input({ value, onChange, placeholder, type = 'text', mono }: {
         mono && 'font-mono',
       )}
       style={{ background: BG_INPUT, border: '1px solid rgba(var(--tint), 0.07)' }}
-      onFocus={e  => { e.currentTarget.style.borderColor = 'rgba(232,82,26,0.45)' }}
+      onFocus={e  => { e.currentTarget.style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 45%, transparent)' }}
       onBlur={e   => { e.currentTarget.style.borderColor = 'rgba(var(--tint), 0.07)' }}
     />
   )
@@ -85,7 +85,7 @@ function Textarea({ value, onChange, placeholder, rows = 4 }: {
       className="w-full px-3.5 py-2.5 rounded-lg text-[13px] text-ink
                  placeholder:text-ink-faint outline-none resize-none transition-all"
       style={{ background: BG_INPUT, border: '1px solid rgba(var(--tint), 0.07)' }}
-      onFocus={e  => { e.currentTarget.style.borderColor = 'rgba(232,82,26,0.45)' }}
+      onFocus={e  => { e.currentTarget.style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 45%, transparent)' }}
       onBlur={e   => { e.currentTarget.style.borderColor = 'rgba(var(--tint), 0.07)' }}
     />
   )
@@ -99,7 +99,7 @@ function Section({ title, description, children }: {
       style={{ background: BG_CARD, border: '1px solid rgba(var(--tint), 0.06)' }}>
       <div>
         <p className="text-[13px] font-semibold text-ink">{title}</p>
-        {description && <p className="text-[11px] text-ink-mute mt-0.5">{description}</p>}
+        {description && <p className="text-[13px] text-ink-mute mt-0.5">{description}</p>}
       </div>
       <div className="flex flex-col gap-4">{children}</div>
     </div>
@@ -131,7 +131,7 @@ function GeralPanel({
           <Field label="Slug da URL" hint="Gerado automaticamente. Você pode editar.">
             <div className="flex items-center rounded-lg overflow-hidden"
               style={{ background: BG_INPUT, border: '1px solid rgba(var(--tint), 0.07)' }}>
-              <span className="px-3 text-[12px] text-ink-faint select-none shrink-0"
+              <span className="px-3 text-[13px] text-ink-faint select-none shrink-0"
                 style={{ borderRight: '1px solid rgba(var(--tint), 0.07)' }}>
                 bridge.com/
               </span>
@@ -166,7 +166,7 @@ function GeralPanel({
             className="w-full aspect-video rounded-xl flex flex-col items-center justify-center gap-3
                        border-2 border-dashed transition-all relative overflow-hidden"
             style={{ borderColor: 'rgba(var(--tint), 0.07)', background: BG_INPUT }}
-            onMouseEnter={e => { if (!uploading) (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(232,82,26,0.4)' }}
+            onMouseEnter={e => { if (!uploading) (e.currentTarget as HTMLButtonElement).style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 40%, transparent)' }}
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(var(--tint), 0.07)' }}
           >
             {product.thumbnail_url && !uploading ? (
@@ -174,21 +174,21 @@ function GeralPanel({
                 <img src={product.thumbnail_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-black/50 opacity-0 hover:opacity-100 transition-opacity
                                 flex items-center justify-center gap-2">
-                  <Upload className="w-4 h-4 text-white" />
-                  <span className="text-[12px] text-white font-medium">Trocar imagem</span>
+                  <Upload className="w-4 h-4 text-texto" />
+                  <span className="text-[13px] text-texto font-medium">Trocar imagem</span>
                 </div>
               </>
             ) : uploading ? (
-              <Loader2 className="w-5 h-5 text-[#E8521A] animate-spin" />
+              <Loader2 className="w-5 h-5 text-[var(--laranja-texto)] animate-spin" />
             ) : (
               <>
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center"
-                  style={{ background: 'rgba(232,82,26,0.1)' }}>
-                  <ImageIcon className="w-5 h-5 text-[#E8521A]" />
+                  style={{ background: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)' }}>
+                  <ImageIcon className="w-5 h-5 text-[var(--laranja-texto)]" />
                 </div>
                 <div className="text-center px-4">
-                  <p className="text-[12px] font-medium text-ink-mute">Clique para enviar</p>
-                  <p className="text-[11px] text-ink-faint mt-0.5">PNG, JPG, WebP · Máx. 4MB</p>
+                  <p className="text-[13px] font-medium text-ink-mute">Clique para enviar</p>
+                  <p className="text-[13px] text-ink-faint mt-0.5">PNG, JPG, WebP · Máx. 4MB</p>
                 </div>
               </>
             )}
@@ -197,7 +197,7 @@ function GeralPanel({
             <button
               type="button"
               onClick={() => onUpdate({ thumbnail_url: null })}
-              className="text-[11px] text-ink-faint hover:text-red-400 transition-colors text-center w-full"
+              className="text-[13px] text-ink-faint hover:text-[var(--erro)] transition-colors text-center w-full"
             >
               Remover imagem
             </button>
@@ -216,14 +216,14 @@ function GeralPanel({
                   onClick={() => onUpdate({ status: s })}
                   className={cn(
                     'flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all w-full',
-                    active ? 'ring-1 ring-[#E8521A]/40' : '',
+                    active ? 'ring-1 ring-[color-mix(in_srgb,var(--laranja-acao)_40%,transparent)]' : '',
                   )}
-                  style={{ background: active ? 'rgba(232,82,26,0.06)' : BG_INPUT, border: '1px solid rgba(var(--tint), 0.07)' }}
+                  style={{ background: active ? 'color-mix(in srgb, var(--laranja-acao) 6%, transparent)' : BG_INPUT, border: '1px solid rgba(var(--tint), 0.07)' }}
                 >
-                  <span className={cn('text-[11px] font-semibold px-2 py-0.5 rounded-md', st.cls)}>
+                  <span className={cn('text-[13px] font-semibold px-2 py-0.5 rounded-md', st.cls)}>
                     {st.label}
                   </span>
-                  {active && <Check className="w-3.5 h-3.5 text-[#E8521A] ml-auto" />}
+                  {active && <Check className="w-3.5 h-3.5 text-[var(--laranja-texto)] ml-auto" />}
                 </button>
               )
             })}
@@ -242,10 +242,10 @@ function Toggle({ enabled, onToggle }: { enabled: boolean; onToggle: () => void 
       type="button"
       onClick={onToggle}
       className="relative shrink-0 w-11 h-6 rounded-full transition-all duration-200"
-      style={{ background: enabled ? '#E8521A' : 'rgba(var(--tint), 0.1)' }}
+      style={{ background: enabled ? 'var(--laranja-acao)' : 'rgba(var(--tint), 0.1)' }}
     >
       <span
-        className="absolute top-1 w-4 h-4 rounded-full bg-white transition-transform duration-200 shadow-sm"
+        className="absolute top-1 w-4 h-4 rounded-full bg-superficie transition-transform duration-200 shadow-sm"
         style={{ transform: enabled ? 'translateX(24px)' : 'translateX(4px)' }}
       />
     </button>
@@ -327,25 +327,25 @@ function PrecificacaoPanel({
       <div
         className="flex items-center gap-4 px-5 py-4 rounded-xl transition-all"
         style={checkoutEnabled
-          ? { background: 'rgba(232,82,26,0.06)', border: '1px solid rgba(232,82,26,0.18)' }
+          ? { background: 'color-mix(in srgb, var(--laranja-acao) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 18%, transparent)' }
           : { background: 'rgba(var(--tint), 0.03)', border: '1px solid rgba(var(--tint), 0.07)' }
         }
       >
         <div
           className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all"
           style={checkoutEnabled
-            ? { background: 'rgba(232,82,26,0.12)' }
+            ? { background: 'color-mix(in srgb, var(--laranja-acao) 12%, transparent)' }
             : { background: 'rgba(var(--tint), 0.05)' }
           }
         >
-          <CreditCard className={cn('w-4 h-4', checkoutEnabled ? 'text-[#E8521A]' : 'text-ink-faint')} />
+          <CreditCard className={cn('w-4 h-4', checkoutEnabled ? 'text-[var(--laranja-texto)]' : 'text-ink-faint')} />
         </div>
 
         <div className="flex-1 min-w-0">
           <p className={cn('text-[14px] font-bold tracking-tight', checkoutEnabled ? 'text-ink' : 'text-ink-mute')}>
             Checkout de Pagamento
           </p>
-          <p className="text-[11px] text-ink-mute mt-0.5">
+          <p className="text-[13px] text-ink-mute mt-0.5">
             {checkoutEnabled
               ? 'Ativo — o quizz vai redirecionar para o Stripe ao final.'
               : 'Desativado — o quizz funciona apenas como captação de lead.'}
@@ -370,18 +370,18 @@ function PrecificacaoPanel({
               </Field>
               {hasPrice && (
                 <div className="flex items-center gap-2 px-3 py-2 rounded-lg"
-                  style={{ background: 'rgba(52,211,153,0.06)', border: '1px solid rgba(52,211,153,0.15)' }}>
-                  <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span className="text-[11px] text-emerald-400 font-mono truncate flex-1">price_{rawId}</span>
+                  style={{ background: 'color-mix(in srgb, var(--ok) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--ok) 15%, transparent)' }}>
+                  <Check className="w-3.5 h-3.5 text-[var(--ok)] shrink-0" />
+                  <span className="text-[13px] text-[var(--ok)] font-mono truncate flex-1">price_{rawId}</span>
                   <a href={`https://dashboard.stripe.com/prices/${product.price_id_stripe}`}
                     target="_blank" rel="noreferrer"
-                    className="text-[10px] text-ink-faint hover:text-ink-sub flex items-center gap-1 shrink-0">
+                    className="text-[13px] text-ink-faint hover:text-ink-sub flex items-center gap-1 shrink-0">
                     <ExternalLink className="w-2.5 h-2.5" /> Stripe
                   </a>
                 </div>
               )}
               <a href="https://dashboard.stripe.com/products" target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-[11px] text-ink-faint hover:text-ink-sub transition-colors">
+                className="inline-flex items-center gap-1.5 text-[13px] text-ink-faint hover:text-ink-sub transition-colors">
                 <ExternalLink className="w-3 h-3" /> Abrir Stripe Dashboard
               </a>
             </Section>
@@ -391,7 +391,7 @@ function PrecificacaoPanel({
               {!showCreate ? (
                 <button onClick={() => setShowCreate(true)}
                   className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg text-[13px] font-semibold transition-all"
-                  style={{ background: 'rgba(232,82,26,0.08)', border: '1px dashed rgba(232,82,26,0.3)', color: '#E8521A' }}>
+                  style={{ background: 'color-mix(in srgb, var(--laranja-acao) 8%, transparent)', border: '1px dashed color-mix(in srgb, var(--laranja-acao) 30%, transparent)', color: 'var(--laranja-texto)' }}>
                   <Plus className="w-3.5 h-3.5" /> Criar e vincular preço
                 </button>
               ) : (
@@ -409,24 +409,24 @@ function PrecificacaoPanel({
                         className="flex-1 px-3 py-2.5 rounded-lg text-[13px] text-ink outline-none [appearance:textfield]"
                         style={{ background: BG_INPUT, border: '1px solid rgba(var(--tint), 0.07)' }} />
                     </div>
-                    <p className="text-[10px] text-ink-faint mt-1">
+                    <p className="text-[13px] text-ink-faint mt-1">
                       {createCurrency === 'brl' ? 'Valor em reais (297 = R$297,00)' : 'Valor em ienes (12000 = ¥12.000)'}
                     </p>
                   </Field>
                   {createError && (
-                    <p className="text-[11px] text-red-400 flex items-center gap-1.5">
+                    <p className="text-[13px] text-[var(--erro)] flex items-center gap-1.5">
                       <AlertTriangle className="w-3 h-3 shrink-0" /> {createError}
                     </p>
                   )}
                   <div className="flex gap-2">
                     <button onClick={handleCreatePrice} disabled={createLoading || !createAmount}
-                      className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-[13px] font-semibold text-white transition-all disabled:opacity-50"
-                      style={{ background: '#E8521A' }}>
+                      className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-[13px] font-semibold text-on-laranja transition-all disabled:opacity-50"
+                      style={{ background: 'var(--laranja-acao)' }}>
                       {createLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
                       {createLoading ? 'Criando…' : 'Criar no Stripe'}
                     </button>
                     <button onClick={() => { setShowCreate(false); setCreateError(null); setCreateAmount('') }}
-                      className="px-4 py-2.5 rounded-lg text-[12px] text-ink-mute hover:text-ink-sub transition-colors"
+                      className="px-4 py-2.5 rounded-lg text-[13px] text-ink-mute hover:text-ink-sub transition-colors"
                       style={{ background: 'rgba(var(--tint), 0.04)' }}>
                       Cancelar
                     </button>
@@ -452,10 +452,10 @@ function PrecificacaoPanel({
                     {extraIds.map((pid, i) => (
                       <div key={i} className="flex items-center gap-2 px-3 py-2 rounded-lg"
                         style={{ background: 'rgba(var(--tint), 0.03)', border: '1px solid rgba(var(--tint), 0.07)' }}>
-                        <span className="text-[11px] font-mono text-ink-sub flex-1 truncate">{pid}</span>
+                        <span className="text-[13px] font-mono text-ink-sub flex-1 truncate">{pid}</span>
                         <button
                           onClick={() => setExtraIds(extraIds.filter((_, j) => j !== i))}
-                          className="text-ink-faint hover:text-red-400 transition-colors shrink-0 text-[14px] leading-none"
+                          className="text-ink-faint hover:text-[var(--erro)] transition-colors shrink-0 text-[14px] leading-none"
                         >×</button>
                       </div>
                     ))}
@@ -469,7 +469,7 @@ function PrecificacaoPanel({
                   }}
                   placeholder="Selecionar e adicionar preço…"
                 />
-                <p className="text-[10px] text-ink-faint mt-1">
+                <p className="text-[13px] text-ink-faint mt-1">
                   Todos os preços acima serão cobrados juntos no checkout do cartão.
                 </p>
               </Section>
@@ -480,8 +480,8 @@ function PrecificacaoPanel({
           <Section title="Preços por Opção do Quizz" description="Price IDs definidos nas opções do Formulário.">
             {quizPrices.length === 0 ? (
               <div className="py-6 flex flex-col items-center gap-2 text-center">
-                <p className="text-[12px] text-ink-mute">Nenhum preço vinculado a opções do quizz.</p>
-                <p className="text-[11px] text-ink-faint leading-relaxed">
+                <p className="text-[13px] text-ink-mute">Nenhum preço vinculado a opções do quizz.</p>
+                <p className="text-[13px] text-ink-faint leading-relaxed">
                   Na aba <strong className="text-ink-mute">Formulário</strong>, selecione uma questão de múltipla escolha
                   e configure um Price ID por opção.
                 </p>
@@ -492,10 +492,10 @@ function PrecificacaoPanel({
                   <div key={i} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg"
                     style={{ background: 'rgba(var(--tint), 0.02)', border: '1px solid rgba(var(--tint), 0.06)' }}>
                     <div className="min-w-0">
-                      <p className="text-[12px] font-medium text-ink truncate">{p.option}</p>
-                      <p className="text-[10px] font-mono text-ink-faint truncate mt-0.5">{p.priceId}</p>
+                      <p className="text-[13px] font-medium text-ink truncate">{p.option}</p>
+                      <p className="text-[13px] font-mono text-ink-faint truncate mt-0.5">{p.priceId}</p>
                     </div>
-                    <span className="text-[13px] font-bold font-mono text-[#E8521A] shrink-0">
+                    <span className="text-[13px] font-bold font-mono text-[var(--laranja-texto)] shrink-0">
                       {p.currency.toUpperCase() === 'JPY'
                         ? `¥${p.amount.toLocaleString()}`
                         : `R$${(p.amount / 100).toFixed(2)}`}
@@ -516,13 +516,13 @@ function PrecificacaoPanel({
           </div>
           <div>
             <p className="text-[13px] font-semibold text-ink-mute">Modo Captação de Lead</p>
-            <p className="text-[11px] text-ink-faint mt-1 leading-relaxed max-w-xs">
+            <p className="text-[13px] text-ink-faint mt-1 leading-relaxed max-w-xs">
               O quizz coletará os dados do lead e exibirá uma tela de confirmação.<br />
               Nenhum redirecionamento para checkout será feito.
             </p>
           </div>
           <button onClick={toggleCheckout}
-            className="text-[11px] text-[#E8521A]/70 hover:text-[#E8521A] transition-colors">
+            className="text-[13px] text-[color-mix(in_srgb,var(--laranja-texto)_70%,transparent)] hover:text-[var(--laranja-texto)] transition-colors">
             Ativar checkout →
           </button>
         </div>
@@ -557,8 +557,8 @@ function RastreioPanel({
     })
   }
 
-  const labelCls = 'text-[12px] font-semibold text-ink-sub'
-  const hintCls  = 'text-[11px] text-ink-faint mt-0.5'
+  const labelCls = 'text-[13px] font-semibold text-ink-sub'
+  const hintCls  = 'text-[13px] text-ink-faint mt-0.5'
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -578,9 +578,9 @@ function RastreioPanel({
           </Field>
           {tracking.metaPixelId && (
             <div className="flex items-center gap-2 px-3 py-2 rounded-lg"
-              style={{ background: 'rgba(52,211,153,0.06)', border: '1px solid rgba(52,211,153,0.15)' }}>
-              <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span className="text-[11px] text-emerald-400">Pixel configurado — será injetado no carregamento do formulário</span>
+              style={{ background: 'color-mix(in srgb, var(--ok) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--ok) 15%, transparent)' }}>
+              <Check className="w-3.5 h-3.5 text-[var(--ok)] shrink-0" />
+              <span className="text-[13px] text-[var(--ok)]">Pixel configurado — será injetado no carregamento do formulário</span>
             </div>
           )}
         </Section>
@@ -662,23 +662,23 @@ function RastreioPanel({
 
         {/* Como funciona */}
         <div className="rounded-xl p-5 flex flex-col gap-3"
-          style={{ background: 'rgba(232,82,26,0.04)', border: '1px solid rgba(232,82,26,0.12)' }}>
-          <p className="text-[12px] font-semibold text-ink">Como funciona o rastreio</p>
-          <div className="flex flex-col gap-2.5 text-[11px] leading-relaxed text-ink-mute">
+          style={{ background: 'color-mix(in srgb, var(--laranja-acao) 4%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 12%, transparent)' }}>
+          <p className="text-[13px] font-semibold text-ink">Como funciona o rastreio</p>
+          <div className="flex flex-col gap-2.5 text-[13px] leading-relaxed text-ink-mute">
             <div className="flex gap-2">
-              <span className="text-[#E8521A] shrink-0 mt-0.5">①</span>
+              <span className="text-[var(--laranja-texto)] shrink-0 mt-0.5">①</span>
               <span>Os scripts (Pixel, GA4, GTM) são injetados quando o visitante abre o formulário.</span>
             </div>
             <div className="flex gap-2">
-              <span className="text-[#E8521A] shrink-0 mt-0.5">②</span>
+              <span className="text-[var(--laranja-texto)] shrink-0 mt-0.5">②</span>
               <span>Ao concluir o formulário (lead qualificado), o evento de <strong className="text-ink-sub">Lead</strong> é disparado automaticamente.</span>
             </div>
             <div className="flex gap-2">
-              <span className="text-[#E8521A] shrink-0 mt-0.5">③</span>
+              <span className="text-[var(--laranja-texto)] shrink-0 mt-0.5">③</span>
               <span>Leads desqualificados pelas regras de lógica <strong className="text-ink-sub">não disparam</strong> eventos de conversão.</span>
             </div>
             <div className="flex gap-2">
-              <span className="text-[#E8521A] shrink-0 mt-0.5">④</span>
+              <span className="text-[var(--laranja-texto)] shrink-0 mt-0.5">④</span>
               <span>O evento de <strong className="text-ink-sub">Purchase</strong> é disparado pelo webhook Stripe após pagamento confirmado.</span>
             </div>
           </div>
@@ -686,12 +686,12 @@ function RastreioPanel({
 
         {/* CRM info */}
         <div className="rounded-xl p-5 flex flex-col gap-3"
-          style={{ background: 'rgba(52,211,153,0.04)', border: '1px solid rgba(52,211,153,0.12)' }}>
-          <p className="text-[12px] font-semibold text-ink">CRM automático</p>
-          <p className="text-[11px] text-ink-mute leading-relaxed">
-            Todo lead que conclui o formulário é salvo automaticamente na tabela <code className="text-emerald-400/70">leads</code> com nome, e-mail, telefone, cidade, estado, respostas completas e status de qualificação.
+          style={{ background: 'color-mix(in srgb, var(--ok) 4%, transparent)', border: '1px solid color-mix(in srgb, var(--ok) 12%, transparent)' }}>
+          <p className="text-[13px] font-semibold text-ink">CRM automático</p>
+          <p className="text-[13px] text-ink-mute leading-relaxed">
+            Todo lead que conclui o formulário é salvo automaticamente na tabela <code className="text-[color-mix(in_srgb,var(--ok)_70%,transparent)]">leads</code> com nome, e-mail, telefone, cidade, estado, respostas completas e status de qualificação.
           </p>
-          <p className="text-[11px] text-emerald-400/60">
+          <p className="text-[13px] text-[color-mix(in_srgb,var(--ok)_60%,transparent)]">
             Acesse os leads em breve na seção CRM do painel Bridge.
           </p>
         </div>
@@ -706,8 +706,8 @@ function VendasPanel({ productId, productSlug }: { productId: string; productSlu
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center gap-6">
       <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
-        style={{ background: 'rgba(232,82,26,0.1)', border: '1px solid rgba(232,82,26,0.15)' }}>
-        <LayoutTemplate className="w-7 h-7 text-[#E8521A]" />
+        style={{ background: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 15%, transparent)' }}>
+        <LayoutTemplate className="w-7 h-7 text-[var(--laranja-texto)]" />
       </div>
       <div>
         <h3 className="text-[15px] font-bold text-ink tracking-tight">Editor Visual de Página de Vendas</h3>
@@ -719,10 +719,10 @@ function VendasPanel({ productId, productSlug }: { productId: string; productSlu
       <div className="flex items-center gap-3">
         <Link
           to={`/admin/products/${productId}/edit`}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-semibold text-white transition-all"
-          style={{ background: '#E8521A', boxShadow: '0 4px 24px rgba(232,82,26,0.2)' }}
-          onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = '#C43E10' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = '#E8521A' }}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-semibold text-on-laranja transition-all"
+          style={{ background: 'var(--laranja-acao)', boxShadow: '0 4px 24px color-mix(in srgb, var(--laranja-acao) 20%, transparent)' }}
+          onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'var(--laranja-acao)' }}
+          onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'var(--laranja-acao)' }}
         >
           <Globe className="w-3.5 h-3.5" />
           Abrir Editor Visual
@@ -737,7 +737,7 @@ function VendasPanel({ productId, productSlug }: { productId: string; productSlu
             style={{
               background: 'rgba(var(--tint), 0.04)',
               border: '1px solid rgba(var(--tint), 0.08)',
-              color: 'rgba(var(--tint), 0.4)',
+              color: 'var(--texto-mute)',
             }}
           >
             <ExternalLink className="w-3.5 h-3.5" />
@@ -822,7 +822,7 @@ export default function ProductConfigPage() {
   if (isLoading || (!product && !!id && id !== 'new')) {
     return (
       <div className="flex items-center justify-center h-full" style={{ background: BG_PAGE }}>
-        <div className="w-5 h-5 rounded-full border-2 border-[#E8521A] border-t-transparent animate-spin" />
+        <div className="w-5 h-5 rounded-full border-2 border-[var(--laranja-acao)] border-t-transparent animate-spin" />
       </div>
     )
   }
@@ -848,19 +848,19 @@ export default function ProductConfigPage() {
       >
         <button
           onClick={() => navigate('/admin/products')}
-          className="flex items-center gap-1.5 text-[12px] text-ink-mute hover:text-ink transition-colors"
+          className="flex items-center gap-1.5 text-[13px] text-ink-mute hover:text-ink transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Produtos
         </button>
 
-        <span className="text-ink-ghost">/</span>
+        <span className="text-ink-mute">/</span>
 
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <h1 className="text-[15px] font-bold text-ink tracking-tight truncate">
             {displayProduct.name}
           </h1>
-          <span className={cn('text-[11px] font-semibold px-2 py-0.5 rounded-md shrink-0', statusStyle.cls)}>
+          <span className={cn('text-[13px] font-semibold px-2 py-0.5 rounded-md shrink-0', statusStyle.cls)}>
             {statusStyle.label}
           </span>
         </div>
@@ -868,9 +868,9 @@ export default function ProductConfigPage() {
         <button
           onClick={saveNow}
           disabled={isSaving || showSaved}
-          className="flex items-center gap-2 px-4 py-1.5 rounded-lg text-[12px] font-semibold
-                     text-white transition-all disabled:opacity-70"
-          style={{ background: showSaved ? '#16A34A' : '#E8521A', boxShadow: '0 4px 16px rgba(232,82,26,0.2)' }}
+          className="flex items-center gap-2 px-4 py-1.5 rounded-lg text-[13px] font-semibold
+                     text-on-laranja transition-all disabled:opacity-70"
+          style={{ background: showSaved ? 'var(--ok)' : 'var(--laranja-acao)', boxShadow: '0 4px 16px color-mix(in srgb, var(--laranja-acao) 20%, transparent)' }}
         >
           {isSaving   ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
           : showSaved  ? <Check   className="w-3.5 h-3.5" />
@@ -896,11 +896,11 @@ export default function ProductConfigPage() {
                 active ? 'text-ink' : 'text-ink-mute hover:text-ink-sub',
               )}
             >
-              <Icon className={cn('w-3.5 h-3.5', active ? 'text-[#E8521A]' : 'text-ink-faint')} />
+              <Icon className={cn('w-3.5 h-3.5', active ? 'text-[var(--laranja-texto)]' : 'text-ink-faint')} />
               {t.label}
               {active && (
                 <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full"
-                  style={{ background: '#E8521A' }} />
+                  style={{ background: 'var(--laranja-acao)' }} />
               )}
             </button>
           )

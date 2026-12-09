@@ -1,3 +1,4 @@
+import Cabecalho from '@/components/ui/Cabecalho'
 import { useState, useRef, useEffect } from 'react'
 import {
   User, Bell, Shield, Camera, Save,
@@ -50,7 +51,7 @@ function SectionHeader({ title, description }: { title: string; description?: st
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <label className="block text-[12px] font-semibold text-ink-mute mb-1.5 uppercase tracking-wider">
+    <label className="block text-[13px] font-semibold text-ink-mute mb-1.5">
       {children}
     </label>
   )
@@ -80,7 +81,7 @@ function TextInput({
           disabled && 'opacity-40 cursor-not-allowed',
         )}
         style={{ background: BG_INPUT, border: `1px solid ${BORDER}` }}
-        onFocus={e => { if (!disabled) (e.target as HTMLInputElement).style.borderColor = 'rgba(232,82,26,0.4)' }}
+        onFocus={e => { if (!disabled) (e.target as HTMLInputElement).style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 40%, transparent)' }}
         onBlur={e  => {               (e.target as HTMLInputElement).style.borderColor = BORDER }}
       />
     </div>
@@ -101,7 +102,7 @@ function PasswordInput({ value, onChange, placeholder }: {
         placeholder={placeholder}
         className="w-full rounded-xl pl-10 pr-10 py-2.5 text-[13px] text-ink placeholder:text-ink-faint outline-none transition-all"
         style={{ background: BG_INPUT, border: `1px solid ${BORDER}` }}
-        onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'rgba(232,82,26,0.4)' }}
+        onFocus={e => { (e.target as HTMLInputElement).style.borderColor = 'color-mix(in srgb, var(--laranja-acao) 40%, transparent)' }}
         onBlur={e  => { (e.target as HTMLInputElement).style.borderColor = BORDER }}
       />
       <button
@@ -124,10 +125,10 @@ function SaveButton({ loading, saved, onClick, label = 'Salvar alterações' }: 
       disabled={loading}
       className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[13px] font-semibold transition-all"
       style={{
-        background: saved ? 'rgba(52,211,153,0.12)' : ACCENT,
-        color:      saved ? '#34D399' : '#fff',
+        background: saved ? 'color-mix(in srgb, var(--ok) 12%, transparent)' : ACCENT,
+        color:      saved ? 'var(--ok)' : 'var(--on-laranja)',
         opacity:    loading ? 0.7 : 1,
-        border:     saved ? '1px solid rgba(52,211,153,0.2)' : '1px solid transparent',
+        border:     saved ? '1px solid color-mix(in srgb, var(--ok) 20%, transparent)' : '1px solid transparent',
       }}
     >
       {loading  ? <Loader2     className="w-4 h-4 animate-spin" />
@@ -145,7 +146,7 @@ function Toggle({ value, onChange, label, description }: {
     <div className="flex items-center justify-between py-4" style={{ borderBottom: `1px solid ${BORDER}` }}>
       <div className="flex-1 min-w-0 pr-6">
         <p className="text-[13px] font-medium text-ink">{label}</p>
-        {description && <p className="text-[12px] text-ink-mute mt-0.5">{description}</p>}
+        {description && <p className="text-[13px] text-ink-mute mt-0.5">{description}</p>}
       </div>
       <button
         role="switch"
@@ -155,7 +156,7 @@ function Toggle({ value, onChange, label, description }: {
         style={{ width: 40, height: 22, background: value ? ACCENT : 'rgba(var(--tint), 0.1)' }}
       >
         <span
-          className="absolute top-0.5 left-0.5 rounded-full bg-white transition-transform duration-200"
+          className="absolute top-0.5 left-0.5 rounded-full bg-superficie transition-transform duration-200"
           style={{ width: 18, height: 18, transform: value ? 'translateX(18px)' : 'translateX(0)' }}
         />
       </button>
@@ -230,8 +231,8 @@ function AvatarEditor({ user, onUpdate }: { user: SupabaseUser; onUpdate: () => 
             style={{ border: `2px solid ${BORDER}`, opacity: loading ? 0.5 : 1, transition: 'opacity .2s' }} />
         ) : (
           <div
-            className="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-bold text-white"
-            style={{ background: 'linear-gradient(135deg, #E8521A, #C23F12)', opacity: loading ? 0.5 : 1 }}
+            className="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-bold text-on-laranja"
+            style={{ background: 'var(--laranja-acao)', opacity: loading ? 0.5 : 1 }}
           >
             {initial}
           </div>
@@ -240,7 +241,7 @@ function AvatarEditor({ user, onUpdate }: { user: SupabaseUser; onUpdate: () => 
           onClick={() => fileRef.current?.click()}
           disabled={loading}
           className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-lg flex items-center justify-center transition-all hover:bg-tint/10"
-          style={{ background: '#2A2D38', border: `1px solid ${BORDER}` }}
+          style={{ background: 'var(--superficie)', border: `1px solid ${BORDER}` }}
         >
           {loading
             ? <Loader2 className="w-3.5 h-3.5 text-ink-mute animate-spin" />
@@ -251,16 +252,16 @@ function AvatarEditor({ user, onUpdate }: { user: SupabaseUser; onUpdate: () => 
       </div>
       <div>
         <p className="text-[14px] font-semibold text-ink">{name || user.email}</p>
-        <p className="text-[12px] text-ink-mute mt-0.5">{user.email}</p>
+        <p className="text-[13px] text-ink-mute mt-0.5">{user.email}</p>
         <button
           onClick={() => fileRef.current?.click()}
           disabled={loading}
-          className="text-[12px] mt-2 hover:underline transition-colors disabled:opacity-40"
+          className="text-[13px] mt-2 hover:underline transition-colors disabled:opacity-40"
           style={{ color: ACCENT }}
         >
           {loading ? 'Enviando…' : 'Trocar foto'}
         </button>
-        <p className="text-[10px] text-ink-faint mt-0.5">PNG, JPG ou WebP · máx. 3 MB</p>
+        <p className="text-[13px] text-ink-faint mt-0.5">PNG, JPG ou WebP · máx. 3 MB</p>
       </div>
     </div>
   )
@@ -299,7 +300,7 @@ function PerfilTab({ user, onRefresh }: { user: SupabaseUser; onRefresh: () => v
         <div>
           <Label>E-mail</Label>
           <TextInput value={user.email ?? ''} disabled icon={Mail} />
-          <p className="text-[11px] text-ink-faint mt-1.5">
+          <p className="text-[13px] text-ink-faint mt-1.5">
             O e-mail é gerenciado pelo provedor de autenticação.
           </p>
         </div>
@@ -445,7 +446,7 @@ function SegurancaTab({ user }: { user: SupabaseUser }) {
             <PasswordInput value={confirm} onChange={setConfirm} placeholder="Repita a nova senha" />
           </div>
           {error && (
-            <p className="text-[12px] text-red-400">{error}</p>
+            <p className="text-[13px] text-[var(--erro)]">{error}</p>
           )}
         </div>
         <div className="mt-6">
@@ -455,7 +456,7 @@ function SegurancaTab({ user }: { user: SupabaseUser }) {
 
       {/* Account info card */}
       <div className="max-w-lg">
-        <p className="text-[12px] font-semibold uppercase tracking-widest text-ink-faint mb-4">
+        <p className="text-[13px] font-semibold text-ink-faint mb-4">
           Informações da conta
         </p>
         <div
@@ -469,8 +470,8 @@ function SegurancaTab({ user }: { user: SupabaseUser }) {
             { label: 'Papel (role)',  value: (user.app_metadata?.role as string) ?? 'user' },
           ].map(({ label, value }) => (
             <div key={label} className="flex items-start justify-between gap-4">
-              <span className="text-[12px] text-ink-mute shrink-0">{label}</span>
-              <span className="text-[12px] text-ink text-right font-mono break-all">{value}</span>
+              <span className="text-[13px] text-ink-mute shrink-0">{label}</span>
+              <span className="text-[13px] text-ink text-right font-mono break-all">{value}</span>
             </div>
           ))}
         </div>
@@ -512,10 +513,10 @@ function CuponsTab() {
   const [saving,    setSaving]    = useState(false)
   const [form,      setForm]      = useState(BLANK_FORM)
 
-  const labelCls  = 'block text-[12px] font-semibold text-ink-mute mb-1.5 uppercase tracking-wider'
+  const labelCls  = 'block text-[13px] font-semibold text-ink-mute mb-1.5'
   const inputCls  = 'w-full rounded-xl px-4 py-2.5 text-[13px] text-ink placeholder:text-ink-faint outline-none transition-all'
   const inputSty  = { background: BG_INPUT, border: `1px solid ${BORDER}` }
-  const focusBdr  = 'rgba(232,82,26,0.4)'
+  const focusBdr  = 'color-mix(in srgb, var(--laranja-acao) 40%, transparent)'
 
   async function load() {
     setLoading(true)
@@ -585,9 +586,9 @@ function CuponsTab() {
         {!creating && (
           <button
             onClick={() => setCreating(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-semibold text-white transition-all"
-            style={{ background: ACCENT, boxShadow: '0 6px 20px rgba(232,82,26,0.25)' }}
-            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#C43E10' }}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-semibold text-on-laranja transition-all"
+            style={{ background: ACCENT, boxShadow: '0 6px 20px color-mix(in srgb, var(--laranja-acao) 25%, transparent)' }}
+            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'var(--laranja-acao)' }}
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = ACCENT }}
           >
             <Plus className="w-3.5 h-3.5" /> Novo Cupom
@@ -599,7 +600,7 @@ function CuponsTab() {
       {creating && (
         <form onSubmit={handleCreate}
           className="mb-6 rounded-xl p-5 flex flex-col gap-4"
-          style={{ background: 'rgba(232,82,26,0.05)', border: '1px solid rgba(232,82,26,0.15)' }}>
+          style={{ background: 'color-mix(in srgb, var(--laranja-acao) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 15%, transparent)' }}>
           <div className="flex items-center justify-between">
             <p className="text-[13px] font-semibold text-ink">Novo Cupom</p>
             <button type="button" onClick={() => { setCreating(false); setForm(BLANK_FORM) }}
@@ -713,9 +714,9 @@ function CuponsTab() {
               Cancelar
             </button>
             <button type="submit" disabled={saving}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl text-[13px] font-semibold text-white transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2 rounded-xl text-[13px] font-semibold text-on-laranja transition-all disabled:opacity-50"
               style={{ background: ACCENT }}
-              onMouseEnter={e => { if (!saving) (e.currentTarget as HTMLButtonElement).style.background = '#C43E10' }}
+              onMouseEnter={e => { if (!saving) (e.currentTarget as HTMLButtonElement).style.background = 'var(--laranja-acao)' }}
               onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = ACCENT }}>
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
               Salvar Cupom
@@ -732,8 +733,8 @@ function CuponsTab() {
       ) : coupons.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 gap-3">
           <div className="w-12 h-12 rounded-xl flex items-center justify-center"
-            style={{ background: 'rgba(232,82,26,0.08)', border: '1px solid rgba(232,82,26,0.15)' }}>
-            <Tag className="w-5 h-5 text-[#E8521A]" />
+            style={{ background: 'color-mix(in srgb, var(--laranja-acao) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--laranja-acao) 15%, transparent)' }}>
+            <Tag className="w-5 h-5 text-[var(--laranja-texto)]" />
           </div>
           <p className="text-[13px] text-ink-mute">Nenhum cupom criado ainda.</p>
         </div>
@@ -747,9 +748,9 @@ function CuponsTab() {
               {/* Code badge */}
               <span className="font-mono font-bold text-[13px] px-2.5 py-1 rounded-lg shrink-0"
                 style={{
-                  background: c.active ? 'rgba(232,82,26,0.1)' : 'rgba(var(--tint), 0.05)',
-                  color:      c.active ? '#E8521A'              : 'rgba(var(--tint), 0.3)',
-                  border:     `1px solid ${c.active ? 'rgba(232,82,26,0.2)' : 'rgba(var(--tint), 0.08)'}`,
+                  background: c.active ? 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)' : 'rgba(var(--tint), 0.05)',
+                  color:      c.active ? 'var(--laranja-texto)'              : 'rgba(var(--tint), 0.3)',
+                  border:     `1px solid ${c.active ? 'color-mix(in srgb, var(--laranja-acao) 20%, transparent)' : 'rgba(var(--tint), 0.08)'}`,
                 }}>
                 {c.code}
               </span>
@@ -758,23 +759,23 @@ function CuponsTab() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-[13px] font-semibold text-ink">{discountLabel(c)}</span>
-                  <span className="text-[11px] px-2 py-0.5 rounded-md text-ink-mute"
+                  <span className="text-[13px] px-2 py-0.5 rounded-md text-ink-mute"
                     style={{ background: 'rgba(var(--tint), 0.05)' }}>
                     {appliesToLabel(c.applies_to)}
                   </span>
                   {c.max_uses !== null && (
-                    <span className="text-[11px] text-ink-mute">
+                    <span className="text-[13px] text-ink-mute">
                       {c.uses_count}/{c.max_uses} usos
                     </span>
                   )}
                   {c.expires_at && (
-                    <span className="text-[11px] text-ink-mute">
+                    <span className="text-[13px] text-ink-mute">
                       Expira {new Date(c.expires_at).toLocaleDateString('pt-BR', { timeZone: TZ })}
                     </span>
                   )}
                 </div>
                 {c.description && (
-                  <p className="text-[11px] text-ink-faint mt-0.5 truncate">{c.description}</p>
+                  <p className="text-[13px] text-ink-faint mt-0.5 truncate">{c.description}</p>
                 )}
               </div>
 
@@ -784,13 +785,13 @@ function CuponsTab() {
                 title={c.active ? 'Desativar' : 'Ativar'}
                 className="relative rounded-full transition-all duration-200 shrink-0"
                 style={{ width: 36, height: 20, background: c.active ? ACCENT : 'rgba(var(--tint), 0.1)' }}>
-                <span className="absolute top-0.5 left-0.5 rounded-full bg-white transition-transform duration-200"
+                <span className="absolute top-0.5 left-0.5 rounded-full bg-superficie transition-transform duration-200"
                   style={{ width: 16, height: 16, transform: c.active ? 'translateX(16px)' : 'none' }} />
               </button>
 
               {/* Delete */}
               <button onClick={() => handleDelete(c.id)}
-                className="text-ink-faint hover:text-red-400 transition-colors shrink-0">
+                className="text-ink-faint hover:text-[var(--erro)] transition-colors shrink-0">
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
@@ -825,7 +826,7 @@ export default function SettingsPage() {
 
   if (loading) return (
     <div className="flex items-center justify-center h-full" style={{ background: BG_PAGE }}>
-      <div className="w-5 h-5 rounded-full border-2 border-[#E8521A] border-t-transparent animate-spin" />
+      <div className="w-5 h-5 rounded-full border-2 border-[var(--laranja-acao)] border-t-transparent animate-spin" />
     </div>
   )
   if (!user) return null
@@ -835,12 +836,13 @@ export default function SettingsPage() {
       <div className="max-w-4xl w-full mx-auto px-8 py-8">
 
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-xl font-bold text-ink tracking-tight">Configurações</h1>
-          <p className="text-[13px] text-ink-mute mt-0.5">
+        <Cabecalho
+          titulo="Configurações"
+          className="mb-8"
+          descricao={<>
             Gerencie seu perfil, notificações e segurança
-          </p>
-        </div>
+          </>}
+        />
 
         <div className="flex gap-8 items-start">
           {/* Sidebar nav */}
@@ -858,11 +860,11 @@ export default function SettingsPage() {
               >
                 <t.icon className={cn(
                   'w-4 h-4 shrink-0',
-                  tab === t.id ? 'text-[#E8521A]' : 'text-ink-faint',
+                  tab === t.id ? 'text-[var(--laranja-texto)]' : 'text-ink-faint',
                 )} />
                 {t.label}
                 {tab === t.id && (
-                  <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#E8521A] shrink-0" />
+                  <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[var(--laranja-acao)] shrink-0" />
                 )}
               </button>
             ))}

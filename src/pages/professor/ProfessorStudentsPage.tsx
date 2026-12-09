@@ -1,3 +1,5 @@
+import Cabecalho from '@/components/ui/Cabecalho'
+import { alfa } from '@/lib/alfa'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Users, Search, X, Loader2, Phone, Mail, CalendarDays, ChevronRight } from 'lucide-react'
@@ -6,10 +8,10 @@ import { formatSchedule } from '@/hooks/useClasses'
 import { BG_CARD, BORDER2, BORDER, ACCENT } from '@/lib/theme'
 
 const STATUS: Record<string, { label: string; color: string }> = {
-  rascunho:  { label: 'Rascunho',  color: '#FDBA74' },
-  ativo:     { label: 'Ativo',     color: '#34D399' },
-  trancado:  { label: 'Trancado',  color: '#FCD34D' },
-  cancelado: { label: 'Cancelado', color: '#F87171' },
+  rascunho:  { label: 'Rascunho',  color: 'var(--atencao)' },
+  ativo:     { label: 'Ativo',     color: 'var(--ok)' },
+  trancado:  { label: 'Trancado',  color: 'var(--atencao)' },
+  cancelado: { label: 'Cancelado', color: 'var(--erro)' },
 }
 
 const SUBJECT_LABEL: Record<string, string> = {
@@ -54,15 +56,12 @@ export default function ProfessorStudentsPage() {
 
   return (
     <div className="flex flex-col gap-5 max-w-[900px] mx-auto">
-      <div>
-        <h1 className="text-[20px] font-semibold text-ink flex items-center gap-2">
-          <Users className="w-5 h-5" style={{ color: ACCENT }} />
-          Meus alunos
-        </h1>
-        <p className="text-[12.5px] text-ink-mute mt-1">
+      <Cabecalho
+        titulo="Meus alunos"
+        descricao={<>
           Todos os alunos das aulas sob sua responsabilidade.
-        </p>
-      </div>
+        </>}
+      />
 
       <div className="rounded-2xl px-4 py-3 flex items-center gap-3 flex-wrap"
         style={{ background: BG_CARD, border: `1px solid ${BORDER}` }}>
@@ -78,20 +77,20 @@ export default function ProfessorStudentsPage() {
           )}
         </div>
         <button onClick={() => setOnlyActive(a => !a)}
-          className="px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium transition-all"
+          className="px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-all"
           style={onlyActive
-            ? { background: 'rgba(52,211,153,0.1)', color: '#34D399', border: '1px solid rgba(52,211,153,0.22)' }
-            : { background: 'transparent', color: 'rgba(var(--tint), 0.35)', border: `1px solid ${BORDER}` }}>
+            ? { background: 'color-mix(in srgb, var(--ok) 10%, transparent)', color: 'var(--ok)', border: '1px solid color-mix(in srgb, var(--ok) 22%, transparent)' }
+            : { background: 'transparent', color: 'var(--texto-mute)', border: `1px solid ${BORDER}` }}>
           Só ativos
         </button>
-        <span className="text-[11.5px] text-ink-faint tabular-nums">
+        <span className="text-[13px] text-ink-faint tabular-nums">
           {filtered.length} aluno{filtered.length !== 1 ? 's' : ''}
         </span>
       </div>
 
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 gap-3">
-          <Users className="w-10 h-10 text-ink-ghost" />
+          <Users className="w-10 h-10 text-ink-mute" />
           <p className="text-[13px] text-ink-mute">
             {search || !onlyActive ? 'Nenhum aluno encontrado' : 'Nenhum aluno ativo nas suas aulas'}
           </p>
@@ -104,26 +103,26 @@ export default function ProfessorStudentsPage() {
             return (
               <button key={s.id}
                 onClick={() => s.class_id && navigate(`/professor/turmas/${s.class_id}`)}
-                className="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-white/[0.02] transition-colors"
+                className="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-tint/[0.02] transition-colors"
                 style={i === 0 ? undefined : { borderTop: `1px solid ${BORDER2}` }}>
-                <div className="w-8 h-8 rounded-xl grid place-items-center shrink-0 text-[12px] font-semibold"
-                  style={{ background: 'rgba(232,82,26,0.1)', color: ACCENT }}>
+                <div className="w-8 h-8 rounded-xl grid place-items-center shrink-0 text-[13px] font-semibold"
+                  style={{ background: 'color-mix(in srgb, var(--laranja-acao) 10%, transparent)', color: ACCENT }}>
                   {s.student_name.trim().charAt(0).toUpperCase()}
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12.5px] font-medium text-ink truncate">{s.student_name}</p>
+                  <p className="text-[13px] font-medium text-ink truncate">{s.student_name}</p>
                   <div className="flex items-center gap-2.5 mt-0.5 flex-wrap">
                     {s.responsible_name && (
-                      <span className="text-[10.5px] text-ink-faint truncate">{s.responsible_name}</span>
+                      <span className="text-[13px] text-ink-faint truncate">{s.responsible_name}</span>
                     )}
                     {s.phone_responsible && (
-                      <span className="text-[10.5px] text-ink-faint flex items-center gap-1 tabular-nums">
+                      <span className="text-[13px] text-ink-faint flex items-center gap-1 tabular-nums">
                         <Phone className="w-2.5 h-2.5" /> {s.phone_responsible}
                       </span>
                     )}
                     {s.email && (
-                      <span className="text-[10.5px] text-ink-faint flex items-center gap-1 truncate">
+                      <span className="text-[13px] text-ink-faint flex items-center gap-1 truncate">
                         <Mail className="w-2.5 h-2.5 shrink-0" /> {s.email}
                       </span>
                     )}
@@ -133,8 +132,8 @@ export default function ProfessorStudentsPage() {
                 <div className="hidden sm:block text-right shrink-0 min-w-0">
                   {turma && (
                     <>
-                      <p className="text-[11.5px] text-ink-sub truncate max-w-[170px]">{turma.name}</p>
-                      <p className="text-[10.5px] text-ink-faint tabular-nums flex items-center gap-1 justify-end">
+                      <p className="text-[13px] text-ink-sub truncate max-w-[170px]">{turma.name}</p>
+                      <p className="text-[13px] text-ink-faint tabular-nums flex items-center gap-1 justify-end">
                         <CalendarDays className="w-2.5 h-2.5" /> {turma.schedule}
                       </p>
                     </>
@@ -143,16 +142,16 @@ export default function ProfessorStudentsPage() {
 
                 <div className="flex items-center gap-2 shrink-0">
                   {s.subject && (
-                    <span className="hidden md:inline text-[10.5px] text-ink-mute">
+                    <span className="hidden md:inline text-[13px] text-ink-mute">
                       {SUBJECT_LABEL[s.subject] ?? s.subject}
                       {s.jlpt_level ? ` ${s.jlpt_level}` : ''}
                     </span>
                   )}
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                    style={{ background: `${st.color}14`, color: st.color, border: `1px solid ${st.color}2E` }}>
+                  <span className="text-[13px] font-semibold px-2 py-0.5 rounded-full"
+                    style={{ background: `${alfa(st.color, 8)}`, color: st.color, border: `1px solid ${alfa(st.color, 18)}` }}>
                     {st.label}
                   </span>
-                  <ChevronRight className="w-3.5 h-3.5 text-ink-ghost" />
+                  <ChevronRight className="w-3.5 h-3.5 text-ink-mute" />
                 </div>
               </button>
             )
